@@ -26,6 +26,7 @@ TEST_ROOM = RoomData(
             baseline=0,
             walk_to_interact=True,
             interactions=(),
+            background=False,
             main_light_image=None,
         ),
         PropData(
@@ -57,6 +58,7 @@ TEST_ROOM = RoomData(
                     once=False,
                 ),
             ),
+            background=False,
             main_light_image=None,
         ),
     ),
@@ -156,6 +158,7 @@ TOWN_ENTRANCE = RoomData(
             baseline=0,
             walk_to_interact=True,
             interactions=(),
+            background=False,
             main_light_image=None,
         ),
         PropData(
@@ -276,6 +279,7 @@ TOWN_ENTRANCE = RoomData(
             position=(390, 104),
             walk_image=Images.CHAR_MERCHANT,
             normal_walk_image=None,
+            portrait=Images.GRNDK_FACE1,
             scale=1.0,
             size=None,
             speed=200.0,
@@ -525,6 +529,7 @@ INN_INTERIOR = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            background=False,
             main_light_image=None,
         ),
         PropData(
@@ -543,6 +548,7 @@ INN_INTERIOR = RoomData(
             baseline=0,
             walk_to_interact=True,
             interactions=(),
+            background=False,
             main_light_image=None,
         ),
         PropData(
@@ -561,6 +567,7 @@ INN_INTERIOR = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            background=False,
             main_light_image=None,
         ),
         PropData(
@@ -579,6 +586,7 @@ INN_INTERIOR = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            background=False,
             main_light_image=None,
         ),
     ),
@@ -591,6 +599,7 @@ INN_INTERIOR = RoomData(
             position=(76, 79),
             walk_image=Images.CHAR_INNK,
             normal_walk_image=None,
+            portrait=Images.INNK_FACE1,
             scale=1.0,
             size=None,
             speed=200.0,
@@ -700,6 +709,7 @@ INN_EXTERIOR = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            background=False,
             main_light_image=None,
         ),
         PropData(
@@ -718,6 +728,7 @@ INN_EXTERIOR = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            background=False,
             main_light_image=None,
         ),
         PropData(
@@ -736,6 +747,7 @@ INN_EXTERIOR = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            background=False,
             main_light_image=None,
         ),
         PropData(
@@ -754,6 +766,7 @@ INN_EXTERIOR = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            background=False,
             main_light_image=None,
         ),
         PropData(
@@ -790,6 +803,7 @@ INN_EXTERIOR = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            background=False,
             main_light_image=None,
         ),
     ),
@@ -923,6 +937,7 @@ TOWN_HALL_INTERIOR = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            background=False,
             main_light_image=None,
         ),
         PropData(
@@ -1052,6 +1067,7 @@ TOWN_HALL_EXTERIOR = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            background=False,
             main_light_image=None,
         ),
         PropData(
@@ -1070,6 +1086,7 @@ TOWN_HALL_EXTERIOR = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            background=False,
             main_light_image=None,
         ),
         PropData(
@@ -1106,6 +1123,7 @@ TOWN_HALL_EXTERIOR = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            background=False,
             main_light_image=None,
         ),
     ),
@@ -1216,6 +1234,7 @@ CHURCH_INTERIOR = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            background=False,
             main_light_image=None,
         ),
         PropData(
@@ -1234,6 +1253,7 @@ CHURCH_INTERIOR = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            background=False,
             main_light_image=None,
         ),
     ),
@@ -1304,6 +1324,7 @@ CHURCH_EXTERIOR = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            background=False,
             main_light_image=None,
         ),
         PropData(
@@ -1322,6 +1343,7 @@ CHURCH_EXTERIOR = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            background=False,
             main_light_image=None,
         ),
         PropData(
@@ -1340,6 +1362,7 @@ CHURCH_EXTERIOR = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            background=False,
             main_light_image=None,
         ),
         PropData(
@@ -1358,6 +1381,7 @@ CHURCH_EXTERIOR = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            background=False,
             main_light_image=None,
         ),
         PropData(
@@ -1376,6 +1400,7 @@ CHURCH_EXTERIOR = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            background=False,
             main_light_image=None,
         ),
     ),
@@ -1502,6 +1527,7 @@ CHURCH_CEMETARY = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            background=False,
             main_light_image=None,
         ),
         PropData(
@@ -1520,6 +1546,7 @@ CHURCH_CEMETARY = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            background=False,
             main_light_image=None,
         ),
         PropData(
@@ -1626,6 +1653,7 @@ CHURCH_SHED = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            background=False,
             main_light_image=None,
         ),
         PropData(
@@ -1644,6 +1672,7 @@ CHURCH_SHED = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            background=False,
             main_light_image=None,
         ),
         PropData(
@@ -1662,6 +1691,7 @@ CHURCH_SHED = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            background=False,
             main_light_image=None,
         ),
         PropData(
@@ -1680,6 +1710,7 @@ CHURCH_SHED = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            background=False,
             main_light_image=None,
         ),
         PropData(
@@ -1698,6 +1729,7 @@ CHURCH_SHED = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            background=False,
             main_light_image=None,
         ),
     ),
