@@ -1,8 +1,8 @@
 """Room definitions for the werewolf game."""
 
-from my_game.werewolf.assets import Dialogue, Images
+from my_game.werewolf.room import characters, props, regions  # noqa: F401
 from my_game.werewolf.interactions.definitions import ChangeRoom, Describe, EnterDialogue, InteractionData, Verb, WalkTo
-from my_game.werewolf.room import props
+from my_game.werewolf.assets import DialogueFile, Images
 from my_game.werewolf.room.loaders import CharacterData, NamedPointData, PropData, RegionData, RoomData
 
 TEST_ROOM = RoomData(
@@ -603,7 +603,7 @@ INN_INTERIOR = RoomData(
                     verb=Verb.INTERACT,
                     effects=(
                         EnterDialogue(
-                            dialogue=Dialogue.INNKEEPER,
+                            dialogue=DialogueFile.INNKEEPER,
                         ),
                     ),
                     priority=0,
