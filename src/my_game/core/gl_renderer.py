@@ -179,7 +179,7 @@ class GLRenderer:
 
     # create a render object to use with the draw queue.
     def create_outline_render_object(
-        self, surf: pg.Surface, intensity: float, _z_index: int, offset: tuple, pixel_size: tuple
+        self, surf: pg.Surface, intensity: float, _z_index: int, offset: tuple[int, int], pixel_size: tuple[int, int]
     ):
         """Create an outline render object for drawing objects that need to have per-instance shader variables.
 
@@ -187,8 +187,8 @@ class GLRenderer:
             surf (pg.Surface): The surface to draw.
             intensity (float): 0-1 Scale for the outline strength of the shader to draw.
             z_index (int): The draw order of the object. Higher number will be drawn on top.
-            offset (tuple): Offset position in pixels.
-            pixel_size (tuple): Surface size in pixels.
+            offset (tuple[float, float]): Offset position in pixels.
+            pixel_size (tuple[int, int]): Surface size in pixels.
         """
         screen_size = self.pixel_to_screen_size(pixel_size)
         return OutlinedRenderObject(
@@ -232,6 +232,7 @@ class GLRenderer:
         mask_tex.release()
         normal_tex.release()
         self.normal_surface.fill(pg.Color(0, 0, 0, 0))
+        self.mask_surface.fill(pg.Color(0, 0, 0, 0))
 
     # run the unlit shader
     def draw_unlit(self):
@@ -353,18 +354,18 @@ class GLRenderer:
         self.outline_render_list.clear()
 
     # convert pixels into screen size units
-    def pixel_to_screen_size(self, pixel_size: tuple):
+    def pixel_to_screen_size(self, pixel_size: tuple[int, int]) -> tuple[int, int]:
         screen_size = constants.SCREEN_SIZE
-        return [
+        return (
             (pixel_size[0] / screen_size[0]) * self.RENDER_SCALE[0] / 2,
             (pixel_size[1] / screen_size[1]) * self.RENDER_SCALE[1] / 2,
-        ]
+        )
 
     # converts pygame's pixel offset to the renderer's screen offset
-    def pixel_to_screen_offset(self, pixel_position: tuple, screen_size: tuple):
-        scaled = self.pixel_to_screen_size(pixel_position)
+    def pixel_to_screen_offset(self, pixel_position: tuple[int, int], screen_size: tuple[int, int]) -> tuple[int, int]:
+        scaled = list(self.pixel_to_screen_size(pixel_position))
         scaled[1] *= -1
-        return [scaled[0] + (screen_size[0]) - 1, scaled[1] - screen_size[1] + 1]
+        return (scaled[0] + (screen_size[0]) - 1, scaled[1] - screen_size[1] + 1)
 
     # set the light position of the lit shader.
     def set_light_position(self, index: int, x: float, y: float, z: float = 1):
@@ -400,7 +401,9 @@ class GLRenderer:
         """
         self.light_flicker_intensity_array[index] = flicker
 
-    def set_light_color_intensity(self, index: int, color: tuple = DEFAULT_POINT_LIGHT_COLOR, intensity: float = 1):
+    def set_light_color_intensity(
+        self, index: int, color: tuple[float, float, float] = DEFAULT_POINT_LIGHT_COLOR[:-1], intensity: float = 1
+    ):
         """Set the color and intensity of a light.
 
         Args:
@@ -409,6 +412,24 @@ class GLRenderer:
             intensity (float): intensity of a light, multiplies the color by this before it's added to the lit surface.
         """
         self.light_color_intensity_array[index] = (color[0], color[1], color[2], intensity)
+
+    def set_main_light_intensity(self, intensity: float = 1):
+        """Set the intensity of the main light.
+
+        Args:
+            intensity (float): intensity of a light, multiplies the color by this before it's added to the lit surface.
+        """
+        self.program["main_light_intensity"] = intensity
+
+    def set_main_light_position(self, x: float, y: float, z: float = 1):
+        """Set the position of a light.
+
+        Args:
+            x (float): x position of a light in screen space
+            y (float): y position of light in screen space
+            z (float): < 0 means this is a direction.
+        """
+        self.program["main_light_position"] = (x, y, z)
 
     # draw a surface to the the unlit surface
     def blit_to_unlit(self, surf: pg.Surface, rect: pg.Rect):
@@ -430,7 +451,7 @@ class GLRenderer:
 
     # uses normalized value! 1 = screen size, 0.25 is 25% of the screen size, etc.
     # can be larger than 1
-    def set_light_size(self, radius: float):
+    def set_main_light_size(self, radius: float):
         self.program["light_size"] = radius
 
     # does the distance to a light influence the intensity of the lit effect?
@@ -457,15 +478,15 @@ class GLRenderer:
 
     # reset the lit material to default values
     def reset_lit_to_defaults(self):
-        # self.set_light_size(0.5)
-        # self.set_intensity(1)
+        self.set_main_light_size(1)
+        self.set_main_light_intensity(1)
         self.set_light_position(0, 0.5, 0.2, self.light_z)
         for i in range(6):
             self.set_light_radius(i, 0)
         # self.set_light_mode(self.LIGHT_MODE_POINT)
-        # self.set_pixel_per_sample(1)
-        # self.set_sample_count(128)
-        # self.set_ignore_distance(do_ignore=False)
+        self.set_pixel_per_sample(1)
+        self.set_sample_count(128)
+        self.set_ignore_distance(do_ignore=False)
         pass
 
     # scales a surface to fit based on current render scale and window scale

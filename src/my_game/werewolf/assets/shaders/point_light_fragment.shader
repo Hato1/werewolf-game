@@ -10,7 +10,7 @@ uniform vec3 main_light_position;
 uniform vec2 screen_size;
 uniform float sample_count;
 uniform float px_per_sample;
-uniform float intensity;
+uniform float main_light_intensity;
 uniform float light_size;
 uniform bool ignore_distance;
 
@@ -70,14 +70,14 @@ vec3 direction_light(){
     vec2 sample_dir = vec2(-screen_size.y, -screen_size.y);
 
     //if the direction is normalized, every pixel gets to do it :)
-    bool static_direction = length(main_light_position.xy) == 1;
+    bool static_direction = main_light_position.z == 0;
 
     if(main_light_position != vec3(0,0, 0) && !static_direction){
         vec2 new_dir = -normalize(uvs - main_light_position.xy) * screen_size;
         sample_dir = new_dir;
     }
     float start_distance = distance(main_light_position.xy, uvs);
-    vec3 sample_total = texture(tex,uvs).rgb;
+    vec3 sample_total = vec3(0,0,0);
     vec3 sample_bonus = vec3(0,0,0);
     float weight = 1;
 
@@ -104,7 +104,7 @@ vec3 direction_light(){
         else
             weight *= 0.99;
     }
-    sample_total += sample_bonus * intensity;
+    sample_total += sample_bonus * main_light_intensity;
     return sample_total;
 }
 
@@ -127,6 +127,8 @@ vec3 process_light(int index, vec2 uvs){
 
     vec4 normal_sample = texture(normals, uvs);
     vec3 sample_normals = vec3(remap(normal_sample.r, 0, 1, -1, 1), -remap(normal_sample.g, 0, 1, -1, 1), -remap(normal_sample.b, 0, 1, -1, 1));
+
+
     vec3 world_position = vec3(
         corrected_uvs.x + ((sample_normals.r * normal_sample.a) * screen_size.x),
         corrected_uvs.y + ((sample_normals.g * normal_sample.a) * screen_size.y),
@@ -137,8 +139,11 @@ vec3 process_light(int index, vec2 uvs){
     float weight = 1;
     vec3 sample_dir_to_light = normalize(light_pos - world_position);
     float normal_influence = clamp(dot(sample_normals, sample_dir_to_light), 0, 1);
-    if(normal_sample.rgb == vec3(0,0,0))
+
+    if(normal_sample == vec4(0,0,0,0)){
         normal_influence = 1;
+        start_distance = distance(light_pos.xy, world_position.xy);
+    }
 
     float dist_weight = clamp(1 - ((start_distance)/light_radius), 0, 1);
     return _light_color * ((dist_weight * normal_influence) * evaluate_flicker(light_intensity, flicker, index));

@@ -1,7 +1,7 @@
 """Object representing a room in the game."""
 
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from functools import cache
 from typing import ClassVar, Self
 
@@ -459,20 +459,15 @@ class Region:
 
     @classmethod
     def from_region_data(cls, data: RegionData) -> Self:
-        region = cls(
-            id=data.id,
-            description=data.description,
-            polygon=data.polygon,
-            depth=data.depth,
-            clickable=data.clickable,
-            interactions=data.interactions,
-        )
-        return region
+        values = asdict(data)
+        values["interactions"] = data.interactions
+        return cls(**values)
 
 
 @dataclass(frozen=True)
 class NamedPoint:
     """A named location in a room.
+
 
     Attributes:
         name: Point's display name.
@@ -483,18 +478,31 @@ class NamedPoint:
     """
 
     id: str
-    description: str = ""
-    position: tuple[int, int] = (0, 0)
-    interactions: tuple[InteractionData, ...] = ()
+    description: str
+    position: tuple[int, int]
+    interactions: tuple[InteractionData, ...]
+
+    # Lighting properties for the point. Set light index to -1 to disable the light.
+    light_index: int
+    light_z_position: float
+    light_color: tuple[float, float, float]
+    light_intensity: float
+    light_flicker_intensity: float
+    light_radius: float
 
     @classmethod
     def from_point_data(cls, data: NamedPointData) -> Self:
-        return cls(
-            id=data.id,
-            description=data.description,
-            position=data.position,
-            interactions=data.interactions,
-        )
+        values = asdict(data)
+        values["interactions"] = data.interactions
+        return cls(**values)
+
+    def get_normalised_position(self) -> tuple[float, float]:
+        """Return the position of the point normalised to the range [0, 1]."""
+        # Assuming the room's coordinate system is known and has width and height
+        # Replace ROOM_WIDTH and ROOM_HEIGHT with actual values or parameters
+        room_size = SCREEN_SIZE
+        x, y = self.position
+        return (x / room_size[0], y / room_size[1])
 
 
 @dataclass
@@ -544,6 +552,8 @@ class Room:
 
     def draw(self, renderer: Renderer) -> None:
         """Draw the room and its contents."""
+        for prop in sorted(self.props, key=lambda p: p.depth, reverse=True):
+            prop.draw(renderer)
 
         prop_and_character: list[Prop | Character] = [*self.props, *self.characters]
         for sorted_prop_and_character in sorted(prop_and_character, key=lambda p: p.depth, reverse=True):
@@ -561,8 +571,31 @@ class Room:
 
     def on_enter(self, renderer: Renderer) -> None:
         """Hook for when the player enters the room."""
-        pass
+        self.point_setup(renderer)
+
+    def point_setup(self, renderer: Renderer) -> None:
+        if renderer.gl_renderer is None:
+            return
+        for point in self.points:
+            light_limit = 6
+            if point.light_index >= 0 and point.light_index < light_limit:
+                norm = point.get_normalised_position()
+                renderer.gl_renderer.set_light_position(point.light_index, norm[0], norm[1], point.light_z_position)
+                renderer.gl_renderer.set_light_radius(point.light_index, point.light_radius)
+                renderer.gl_renderer.set_light_color_intensity(
+                    point.light_index, point.light_color, point.light_intensity * 1.0
+                )
+                renderer.gl_renderer.set_light_radius(point.light_index, point.light_radius)
+                renderer.gl_renderer.set_light_flicker_intensity(point.light_index, point.light_flicker_intensity)
+            else:
+                norm = point.get_normalised_position()
+                renderer.gl_renderer.set_main_light_intensity(point.light_intensity)
+                renderer.gl_renderer.set_main_light_position(norm[0], norm[1], point.light_z_position)
 
     def on_exit(self, renderer: Renderer) -> None:
         """Hook for when the player exits the room."""
-        pass
+        # clear light data
+        if renderer.gl_renderer is not None:
+            for _i in range(6):
+                renderer.gl_renderer.set_light_radius(_i, 0)
+            renderer.gl_renderer.set_main_light_intensity(0)

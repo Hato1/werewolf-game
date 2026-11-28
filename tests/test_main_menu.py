@@ -25,11 +25,14 @@ def _input_state() -> InputState:
 def _draw_calls(menu: MainMenu) -> list[tuple[pg.Surface, pg.Rect, dict[str, Any]]]:
     calls: list[tuple[pg.Surface, pg.Rect, dict[str, Any]]] = []
 
-    def renderer(surface: pg.Surface, rect: pg.Rect | None = None, **kwargs: Any) -> None:
-        target = rect.copy() if rect is not None else surface.get_rect().copy()
-        calls.append((surface, target, kwargs))
+    class RecordingRenderer:
+        gl_renderer = None
 
-    menu.draw(cast(Renderer, renderer), 0.0)
+        def __call__(self, surface: pg.Surface, rect: pg.Rect | None = None, **kwargs: Any) -> None:
+            target = rect.copy() if rect is not None else surface.get_rect().copy()
+            calls.append((surface, target, kwargs))
+
+    menu.draw(cast(Renderer, RecordingRenderer()), 0.0)
     return calls
 
 

@@ -165,7 +165,8 @@ class MainMenu(State[WerewolfState, WerewolfTransitionData]):
         return surface.get_rect(center=center)
 
     def _draw_parallax_layer(self, renderer: Renderer, surface: pg.Surface, depth: float) -> None:
-        renderer(surface, self._parallax_rect(surface, depth))
+        rect = self._parallax_rect(surface, depth)
+        renderer(surface, rect)
 
     def press_button(self) -> None:
         """Switch to the state of the currently selected button.
@@ -219,6 +220,12 @@ class MainMenu(State[WerewolfState, WerewolfTransitionData]):
 
         for image, depth in self.PARALLAX_LAYERS_BEFORE_CLOUDS:
             self._draw_parallax_layer(renderer, self.parallax_surfaces[image], depth)
+            # set the main light to the moon
+            moon_depth = 4.0
+            if depth == moon_depth:
+                if renderer.gl_renderer is not None:
+                    renderer.gl_renderer.set_main_light_position(0.66, 0.1, 1)
+                    renderer.gl_renderer.set_main_light_intensity(0.1)
 
         renderer(self.clouds, self.clouds_rect)
         renderer(self.clouds, second_clouds_rect)
