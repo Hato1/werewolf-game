@@ -232,6 +232,7 @@ class GLRenderer:
         mask_tex.release()
         normal_tex.release()
         self.normal_surface.fill(pg.Color(0, 0, 0, 0))
+        self.mask_surface.fill(pg.Color(0, 0, 0, 0))
 
     # run the unlit shader
     def draw_unlit(self):
@@ -412,6 +413,24 @@ class GLRenderer:
         """
         self.light_color_intensity_array[index] = (color[0], color[1], color[2], intensity)
 
+    def set_main_light_intensity(self, intensity: float = 1):
+        """Set the intensity of the main light.
+
+        Args:
+            intensity (float): intensity of a light, multiplies the color by this before it's added to the lit surface.
+        """
+        self.program["main_light_intensity"] = intensity
+
+    def set_main_light_position(self, x: float, y: float, z: float = 1):
+        """Set the position of a light.
+
+        Args:
+            x (float): x position of a light in screen space
+            y (float): y position of light in screen space
+            z (float): < 0 means this is a direction.
+        """
+        self.program["main_light_position"] = (x, y, z)
+
     # draw a surface to the the unlit surface
     def blit_to_unlit(self, surf: pg.Surface, rect: pg.Rect):
         self.unlit_surface.blit(surf, rect)
@@ -432,7 +451,7 @@ class GLRenderer:
 
     # uses normalized value! 1 = screen size, 0.25 is 25% of the screen size, etc.
     # can be larger than 1
-    def set_light_size(self, radius: float):
+    def set_main_light_size(self, radius: float):
         self.program["light_size"] = radius
 
     # does the distance to a light influence the intensity of the lit effect?
@@ -459,15 +478,15 @@ class GLRenderer:
 
     # reset the lit material to default values
     def reset_lit_to_defaults(self):
-        # self.set_light_size(0.5)
-        # self.set_intensity(1)
+        self.set_main_light_size(1)
+        self.set_main_light_intensity(1)
         self.set_light_position(0, 0.5, 0.2, self.light_z)
         for i in range(6):
             self.set_light_radius(i, 0)
         # self.set_light_mode(self.LIGHT_MODE_POINT)
-        # self.set_pixel_per_sample(1)
-        # self.set_sample_count(128)
-        # self.set_ignore_distance(do_ignore=False)
+        self.set_pixel_per_sample(1)
+        self.set_sample_count(128)
+        self.set_ignore_distance(do_ignore=False)
         pass
 
     # scales a surface to fit based on current render scale and window scale

@@ -10,7 +10,7 @@ uniform vec3 main_light_position;
 uniform vec2 screen_size;
 uniform float sample_count;
 uniform float px_per_sample;
-uniform float intensity;
+uniform float main_light_intensity;
 uniform float light_size;
 uniform bool ignore_distance;
 
@@ -70,14 +70,14 @@ vec3 direction_light(){
     vec2 sample_dir = vec2(-screen_size.y, -screen_size.y);
 
     //if the direction is normalized, every pixel gets to do it :)
-    bool static_direction = length(main_light_position.xy) == 1;
+    bool static_direction = main_light_position.z == 0;
 
     if(main_light_position != vec3(0,0, 0) && !static_direction){
         vec2 new_dir = -normalize(uvs - main_light_position.xy) * screen_size;
         sample_dir = new_dir;
     }
     float start_distance = distance(main_light_position.xy, uvs);
-    vec3 sample_total = texture(tex,uvs).rgb;
+    vec3 sample_total = vec3(0,0,0);
     vec3 sample_bonus = vec3(0,0,0);
     float weight = 1;
 
@@ -104,7 +104,7 @@ vec3 direction_light(){
         else
             weight *= 0.99;
     }
-    sample_total += sample_bonus * intensity;
+    sample_total += sample_bonus * main_light_intensity;
     return sample_total;
 }
 

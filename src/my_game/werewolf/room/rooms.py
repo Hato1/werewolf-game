@@ -26,6 +26,7 @@ TEST_ROOM = RoomData(
             baseline=0,
             walk_to_interact=True,
             interactions=(),
+            main_light_image=None,
         ),
         PropData(
             id="Prop2",
@@ -56,6 +57,7 @@ TEST_ROOM = RoomData(
                     once=False,
                 ),
             ),
+            main_light_image=None,
         ),
     ),
     characters=(),
@@ -74,25 +76,25 @@ TEST_ROOM = RoomData(
             id="Test Point",
             description="A test named point.",
             position=(324, 100),
-            interactions=(),
             light_index=-1,
             light_z_position=1.0,
             light_color=(1.0, 0.7, 0.1),
             light_intensity=1,
             light_flicker_intensity=0.1,
             light_radius=0.5,
+            interactions=(),
         ),
         NamedPointData(
             id="Point1",
             description="New point",
             position=(186, 70),
-            interactions=(),
             light_index=0,
             light_z_position=1.0,
             light_color=(1.0, 0.7, 0.1),
             light_intensity=1.0,
             light_flicker_intensity=0.1,
             light_radius=0.5,
+            interactions=(),
         ),
     ),
     walkable_areas=(),
@@ -118,6 +120,7 @@ TOWN_ENTRANCE = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            main_light_image=None,
         ),
         PropData(
             id="ammo",
@@ -135,6 +138,7 @@ TOWN_ENTRANCE = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            main_light_image=None,
         ),
         PropData(
             id="supplies",
@@ -152,6 +156,7 @@ TOWN_ENTRANCE = RoomData(
             baseline=0,
             walk_to_interact=True,
             interactions=(),
+            main_light_image=None,
         ),
         PropData(
             id="oil jug",
@@ -169,6 +174,7 @@ TOWN_ENTRANCE = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            main_light_image=None,
         ),
         PropData(
             id="peddler stall",
@@ -186,6 +192,7 @@ TOWN_ENTRANCE = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            main_light_image=None,
         ),
         PropData(
             id="tree",
@@ -203,6 +210,7 @@ TOWN_ENTRANCE = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            main_light_image=None,
         ),
         PropData(
             id="night_sky",
@@ -220,6 +228,7 @@ TOWN_ENTRANCE = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            main_light_image=None,
         ),
         PropData(
             id="clouds",
@@ -237,6 +246,7 @@ TOWN_ENTRANCE = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            main_light_image=None,
         ),
         PropData(
             id="geo",
@@ -254,6 +264,7 @@ TOWN_ENTRANCE = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            main_light_image=None,
         ),
     ),
     characters=(
@@ -309,7 +320,20 @@ TOWN_ENTRANCE = RoomData(
             ),
         ),
     ),
-    points=(),
+    points=(
+        NamedPointData(
+            id="point_0",
+            description="New point",
+            position=(240, 75),
+            light_index=-1,
+            light_z_position=1.0,
+            light_color=(1.0, 0.7, 0.1),
+            light_intensity=1,
+            light_flicker_intensity=0.1,
+            light_radius=0.5,
+            interactions=(),
+        ),
+    ),
     walkable_areas=(),
 )
 
@@ -343,6 +367,7 @@ WOODS = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            main_light_image=None,
         ),
         PropData(
             id="pie tin",
@@ -360,6 +385,7 @@ WOODS = RoomData(
             baseline=0,
             walk_to_interact=True,
             interactions=(),
+            main_light_image=None,
         ),
         PropData(
             id="tax collector corpse",
@@ -377,6 +403,7 @@ WOODS = RoomData(
             baseline=0,
             walk_to_interact=True,
             interactions=(),
+            main_light_image=None,
         ),
         PropData(
             id="box of coins",
@@ -394,6 +421,7 @@ WOODS = RoomData(
             baseline=0,
             walk_to_interact=True,
             interactions=(),
+            main_light_image=None,
         ),
         PropData(
             id="branch pile",
@@ -411,6 +439,7 @@ WOODS = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            main_light_image=None,
         ),
         PropData(
             id="nightsky",
@@ -428,6 +457,7 @@ WOODS = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            main_light_image=None,
         ),
         PropData(
             id="prop_6",
@@ -445,6 +475,7 @@ WOODS = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            main_light_image=None,
         ),
     ),
     characters=(),
@@ -494,6 +525,7 @@ INN_INTERIOR = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            main_light_image=None,
         ),
         PropData(
             id="tankard",
@@ -511,6 +543,7 @@ INN_INTERIOR = RoomData(
             baseline=0,
             walk_to_interact=True,
             interactions=(),
+            main_light_image=None,
         ),
         PropData(
             id="table",
@@ -528,6 +561,7 @@ INN_INTERIOR = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            main_light_image=None,
         ),
         PropData(
             id="lamp",
@@ -545,6 +579,7 @@ INN_INTERIOR = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            main_light_image=None,
         ),
     ),
     characters=(
@@ -621,25 +656,25 @@ INN_INTERIOR = RoomData(
             id="lamp_lightsource",
             description="New point",
             position=(180, 124),
-            interactions=(),
             light_index=0,
             light_z_position=0.9,
             light_color=(1.0, 0.7, 0.1),
             light_intensity=0.7,
             light_flicker_intensity=0.2,
             light_radius=0.5,
+            interactions=(),
         ),
         NamedPointData(
             id="moonlight_source",
             description="New point",
             position=(368, 70),
-            interactions=(),
             light_index=1,
             light_z_position=1.0,
             light_color=(0.64, 0.78, 1.0),
             light_intensity=0.2,
             light_flicker_intensity=0.1,
             light_radius=0.7,
+            interactions=(),
         ),
     ),
     walkable_areas=(),
@@ -665,6 +700,7 @@ INN_EXTERIOR = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            main_light_image=None,
         ),
         PropData(
             id="night_sky",
@@ -682,6 +718,7 @@ INN_EXTERIOR = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            main_light_image=None,
         ),
         PropData(
             id="ground_marks",
@@ -699,6 +736,7 @@ INN_EXTERIOR = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            main_light_image=None,
         ),
         PropData(
             id="clouds",
@@ -716,6 +754,7 @@ INN_EXTERIOR = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            main_light_image=None,
         ),
         PropData(
             id="geo",
@@ -733,6 +772,7 @@ INN_EXTERIOR = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            main_light_image=None,
         ),
         PropData(
             id="prop_5",
@@ -750,6 +790,7 @@ INN_EXTERIOR = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            main_light_image=None,
         ),
     ),
     characters=(),
@@ -815,7 +856,32 @@ INN_EXTERIOR = RoomData(
             ),
         ),
     ),
-    points=(),
+    points=(
+        NamedPointData(
+            id="point_0",
+            description="New point",
+            position=(240, 75),
+            light_index=-1,
+            light_z_position=1.0,
+            light_color=(1.0, 0.7, 0.1),
+            light_intensity=1,
+            light_flicker_intensity=0.1,
+            light_radius=0.5,
+            interactions=(),
+        ),
+        NamedPointData(
+            id="point_1",
+            description="New point",
+            position=(275, 113),
+            light_index=0,
+            light_z_position=1.0,
+            light_color=(1.0, 0.7, 0.1),
+            light_intensity=1,
+            light_flicker_intensity=0.1,
+            light_radius=0.5,
+            interactions=(),
+        ),
+    ),
     walkable_areas=(),
 )
 
@@ -839,6 +905,7 @@ TOWN_HALL_INTERIOR = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            main_light_image=None,
         ),
         PropData(
             id="dresser",
@@ -856,6 +923,7 @@ TOWN_HALL_INTERIOR = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            main_light_image=None,
         ),
         PropData(
             id="boots",
@@ -886,6 +954,7 @@ TOWN_HALL_INTERIOR = RoomData(
                     once=False,
                 ),
             ),
+            main_light_image=None,
         ),
     ),
     characters=(
@@ -965,6 +1034,7 @@ TOWN_HALL_EXTERIOR = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            main_light_image=None,
         ),
         PropData(
             id="Sky",
@@ -982,6 +1052,7 @@ TOWN_HALL_EXTERIOR = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            main_light_image=None,
         ),
         PropData(
             id="Tree and Cart",
@@ -999,6 +1070,7 @@ TOWN_HALL_EXTERIOR = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            main_light_image=None,
         ),
         PropData(
             id="clouds",
@@ -1016,6 +1088,7 @@ TOWN_HALL_EXTERIOR = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            main_light_image=None,
         ),
         PropData(
             id="geo",
@@ -1033,6 +1106,7 @@ TOWN_HALL_EXTERIOR = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            main_light_image=None,
         ),
     ),
     characters=(),
@@ -1142,6 +1216,7 @@ CHURCH_INTERIOR = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            main_light_image=None,
         ),
         PropData(
             id="clothes basket",
@@ -1159,6 +1234,7 @@ CHURCH_INTERIOR = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            main_light_image=None,
         ),
     ),
     characters=(),
@@ -1228,6 +1304,7 @@ CHURCH_EXTERIOR = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            main_light_image=None,
         ),
         PropData(
             id="clouds",
@@ -1245,6 +1322,7 @@ CHURCH_EXTERIOR = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            main_light_image=None,
         ),
         PropData(
             id="prop_2",
@@ -1262,6 +1340,7 @@ CHURCH_EXTERIOR = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            main_light_image=None,
         ),
         PropData(
             id="prop_3",
@@ -1279,6 +1358,7 @@ CHURCH_EXTERIOR = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            main_light_image=None,
         ),
         PropData(
             id="prop_4",
@@ -1296,6 +1376,7 @@ CHURCH_EXTERIOR = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            main_light_image=None,
         ),
     ),
     characters=(),
@@ -1385,6 +1466,7 @@ CHURCH_CEMETARY = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            main_light_image=None,
         ),
         PropData(
             id="chains",
@@ -1402,6 +1484,7 @@ CHURCH_CEMETARY = RoomData(
             baseline=0,
             walk_to_interact=True,
             interactions=(),
+            main_light_image=None,
         ),
         PropData(
             id="nightsky",
@@ -1419,6 +1502,7 @@ CHURCH_CEMETARY = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            main_light_image=None,
         ),
         PropData(
             id="clouds",
@@ -1436,6 +1520,7 @@ CHURCH_CEMETARY = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            main_light_image=None,
         ),
         PropData(
             id="geo",
@@ -1453,6 +1538,7 @@ CHURCH_CEMETARY = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            main_light_image=None,
         ),
     ),
     characters=(
@@ -1540,6 +1626,7 @@ CHURCH_SHED = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            main_light_image=None,
         ),
         PropData(
             id="door handle",
@@ -1557,6 +1644,7 @@ CHURCH_SHED = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            main_light_image=None,
         ),
         PropData(
             id="hook",
@@ -1574,6 +1662,7 @@ CHURCH_SHED = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            main_light_image=None,
         ),
         PropData(
             id="chest",
@@ -1591,6 +1680,7 @@ CHURCH_SHED = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            main_light_image=None,
         ),
         PropData(
             id="rags",
@@ -1608,6 +1698,7 @@ CHURCH_SHED = RoomData(
             baseline=0,
             walk_to_interact=False,
             interactions=(),
+            main_light_image=None,
         ),
     ),
     characters=(),
