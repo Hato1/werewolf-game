@@ -1105,7 +1105,7 @@ CHURCH_INTERIOR = RoomData(
             description="New prop",
             image=Images.CLOTHES_BASKET_1,
             normal_image=None,
-            position=(415, 171),
+            position=(160, 117),
             visible=True,
             clickable=True,
             clickable_area=None,
@@ -1123,7 +1123,7 @@ CHURCH_INTERIOR = RoomData(
         RegionData(
             id="to_church_outdoors_from_indoors",
             description="",
-            polygon=((1, 206), (28, 198), (70, 200), (63, 207)),
+            polygon=((48, 164), (127, 163), (126, 145), (62, 141)),
             depth=0,
             clickable=False,
             interactions=(
@@ -1132,6 +1132,26 @@ CHURCH_INTERIOR = RoomData(
                     effects=(
                         ChangeRoom(
                             room_id="CHURCH_EXTERIOR",
+                        ),
+                    ),
+                    priority=0,
+                    conditions=(),
+                    once=False,
+                ),
+            ),
+        ),
+        RegionData(
+            id="to_the_altar",
+            description="to_the_altar",
+            polygon=((479, 135), (454, 134), (450, 206), (479, 204)),
+            depth=0,
+            clickable=True,
+            interactions=(
+                InteractionData(
+                    verb=Verb.ENTER,
+                    effects=(
+                        ChangeRoom(
+                            room_id="CHURCH_INTERIOR_2",
                         ),
                     ),
                     priority=0,
@@ -1556,6 +1576,86 @@ CHURCH_SHED = RoomData(
             depth=0,
             clickable=True,
             interactions=(),
+        ),
+    ),
+    points=(),
+    walkable_areas=(),
+)
+
+CHURCH_INTERIOR_2 = RoomData(
+    id="CHURCH_INTERIOR_2",
+    description="",
+    props=(
+        PropData(
+            id="CHURCH_BACKGROUND_2",
+            description="New prop",
+            image=Images.CHURCH_INSIDE_2,
+            normal_image=None,
+            position=(0, 0),
+            visible=True,
+            clickable=True,
+            clickable_area=None,
+            scale=1.0,
+            size=None,
+            parallax=0.0,
+            depth=99,
+            baseline=0,
+            walk_to_interact=False,
+            interactions=(),
+            main_light_image=None,
+        ),
+    ),
+    characters=(
+        CharacterData(
+            id="Nun",
+            description="Nun",
+            image=Images.CHAR_NUN,
+            normal_image=None,
+            position=(372, 51),
+            walk_image=Images.MC_WALK,
+            normal_walk_image=None,
+            scale=1.0,
+            size=None,
+            speed=200.0,
+            depth=0,
+            path=(),
+            loop=False,
+            clickable=True,
+            interactions=(
+                InteractionData(
+                    verb=Verb.INTERACT,
+                    effects=(
+                        EnterDialogue(
+                            dialogue=Dialogue.NUN,
+                        ),
+                    ),
+                    priority=0,
+                    conditions=(),
+                    once=False,
+                ),
+            ),
+        ),
+    ),
+    regions=(
+        RegionData(
+            id="to_the_church_entrance",
+            description="to_the_church_entrance",
+            polygon=((23, 134), (0, 135), (3, 205), (33, 206)),
+            depth=0,
+            clickable=True,
+            interactions=(
+                InteractionData(
+                    verb=Verb.ENTER,
+                    effects=(
+                        ChangeRoom(
+                            room_id="church_interior",
+                        ),
+                    ),
+                    priority=0,
+                    conditions=(),
+                    once=False,
+                ),
+            ),
         ),
     ),
     points=(),
