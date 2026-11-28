@@ -1792,7 +1792,7 @@ CHURCH_INTERIOR_2 = RoomData(
                     verb=Verb.INTERACT,
                     effects=(
                         EnterDialogue(
-                            dialogue=Dialogue.NUN,
+                            dialogue=DialogueFile.NUN,
                         ),
                     ),
                     priority=0,
