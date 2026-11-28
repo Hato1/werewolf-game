@@ -214,8 +214,8 @@ class DialogueView(State[WerewolfState, WerewolfTransitionData]):
         if not self.dialogue_parser:
             logger.error("No dialogue object")
             return
-        if self.player.line and self.player.line.options and len(self.player.line.options) > 0:
-            print(self.player.line.options[pos])
+        # if self.player.line and self.player.line.options and len(self.player.line.options) > 0:
+        # print(self.player.line.options[pos])
         line = self.dialogue_parser.get_next_line(selected=pos)
 
         if not line:
