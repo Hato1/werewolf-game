@@ -1087,7 +1087,7 @@ CHURCH_INTERIOR = RoomData(
             id="church_background",
             description="New prop",
             image=Images.BACKGROUND_CHURCH,
-            normal_image=None,
+            normal_image=Images.CHURCH_INSIDE_1,
             position=(0, 0),
             visible=True,
             clickable=True,
@@ -1118,37 +1118,7 @@ CHURCH_INTERIOR = RoomData(
             interactions=(),
         ),
     ),
-    characters=(
-        CharacterData(
-            id="nun",
-            description="New character",
-            image=Images.CHAR_NUN,
-            normal_image=None,
-            position=(166, 84),
-            walk_image=Images.CHAR_NUN,
-            normal_walk_image=None,
-            scale=1.0,
-            size=None,
-            speed=200.0,
-            depth=0,
-            path=(),
-            loop=False,
-            clickable=True,
-            interactions=(
-                InteractionData(
-                    verb=Verb.INTERACT,
-                    effects=(
-                        EnterDialogue(
-                            dialogue=Dialogue.NUN,
-                        ),
-                    ),
-                    priority=0,
-                    conditions=(),
-                    once=False,
-                ),
-            ),
-        ),
-    ),
+    characters=(),
     regions=(
         RegionData(
             id="to_church_outdoors_from_indoors",
