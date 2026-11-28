@@ -33,7 +33,7 @@ def _build_character_registry() -> dict[str, CharacterData]:
 
     for character in characters:
         if character.id in registry and registry[character.id] != character:
-            logger.warning("Duplicate character ID.", character_id=character.id, definition=character.name)
+            logger.warning("Duplicate character ID.", character_id=character.id, definition=character.id)
         registry[character.id] = character
     return registry
 
