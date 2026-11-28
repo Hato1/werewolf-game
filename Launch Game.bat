@@ -1,6 +1,6 @@
 @echo off
 setlocal
-title Beast of Temerev - Room Editor
+title Beast of Temerev - Game
 
 cd /d "%~dp0"
 if errorlevel 1 goto :failed
@@ -44,7 +44,7 @@ goto :failed
 
 :failed
 echo.
-echo The room editor could not be started.
+echo The game could not be started.
 echo Please send this window's contents to a developer.
 pause
 exit /b 1
