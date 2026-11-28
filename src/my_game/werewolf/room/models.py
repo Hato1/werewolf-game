@@ -84,6 +84,7 @@ class Prop:
     description: str
     sprite: pg.Surface
     normal_sprite: pg.Surface | None
+    main_light_mask_sprite: pg.Surface | None
     position: Point
     visible: bool
     clickable: bool
@@ -105,6 +106,10 @@ class Prop:
                 "Sprite size mismatch.", size=sprite.get_size(), normal_size=normal_sprite.get_size(), sprite=data.id
             )
             raise ValueError("Sprite size does not match normal sprite size (See above log for details).")
+        main_light_mask_sprite = (
+            load_image(data.main_light_image, data.size, data.scale) if data.main_light_image else None
+        )
+
         prop = cls(
             id=data.id,
             description=data.description,
@@ -121,6 +126,7 @@ class Prop:
             baseline=data.baseline,
             walk_to_interact=data.walk_to_interact,
             interactions=data.interactions,
+            main_light_mask_sprite=main_light_mask_sprite,
         )
         return prop
 
@@ -141,6 +147,8 @@ class Prop:
         renderer(self.sprite, rect)
         if self.normal_sprite:
             renderer(self.normal_sprite, rect, to_normal=True)
+        if self.main_light_mask_sprite:
+            renderer(self.main_light_mask_sprite, rect, to_mask=True)
 
     def get_inventory_sprite(self) -> pg.Surface:
         """Return the sprite used for the inventory."""
@@ -342,8 +350,15 @@ class Character:
     def draw(self, renderer: Renderer) -> None:
         """Draw the character in the room."""
         renderer(self.sprite, self.rect)
+
         if self.normal_sprite:
             renderer(self.normal_sprite, self.rect, to_normal=True)
+
+        # draw a shadow over any main light backgrounds
+        shadow = pg.mask.from_surface(self.sprite).to_surface()
+        shadow.set_colorkey((0, 0, 0))
+        shadow.set_alpha(self.sprite.get_alpha())
+        renderer(shadow, self.rect, to_mask=True)
 
         # Draw a rect at the character's feet for debugging purposes.
         # surface = pg.Surface(self.feet_rect.size)

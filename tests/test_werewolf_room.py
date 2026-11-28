@@ -46,6 +46,7 @@ def test_room_draws_visible_props_at_their_positions() -> None:
         depth=0,
         baseline=0,
         walk_to_interact=False,
+        main_light_mask_sprite=None,
     )
     room = Room("test", "A test room.", props=[prop], characters=[])
 
@@ -75,6 +76,7 @@ def test_hidden_props_are_not_drawn() -> None:
         depth=0,
         baseline=0,
         walk_to_interact=False,
+        main_light_mask_sprite=None,
     )
     room = Room("test", "A test room.", props=[prop], characters=[])
 

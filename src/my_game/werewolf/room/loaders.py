@@ -54,6 +54,8 @@ class PropData:
     baseline: int = 0
     walk_to_interact: bool = False
     interactions: tuple[InteractionData, ...] = ()
+    # main light mask image for lighting engine
+    main_light_image: Images | None = None
 
 
 @dataclass(frozen=True)

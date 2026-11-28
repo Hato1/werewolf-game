@@ -6,13 +6,12 @@ uniform sampler2D normals;
 
 
 uniform bool ignore_mask;
-uniform vec3 light_position;
+uniform vec3 main_light_position;
 uniform vec2 screen_size;
 uniform float sample_count;
 uniform float px_per_sample;
 uniform float intensity;
 uniform float light_size;
-uniform bool static_direction;
 uniform bool ignore_distance;
 
 
@@ -69,19 +68,23 @@ float evaluate_flicker(float light_intensity, float flicker_amount, int index){
 
 vec3 direction_light(){
     vec2 sample_dir = vec2(-screen_size.y, -screen_size.y);
-    if(light_position != vec3(0,0, 0) && !static_direction){
-        vec2 new_dir = -normalize(uvs - light_position.xy) * screen_size;
+
+    //if the direction is normalized, every pixel gets to do it :)
+    bool static_direction = length(main_light_position.xy) == 1;
+
+    if(main_light_position != vec3(0,0, 0) && !static_direction){
+        vec2 new_dir = -normalize(uvs - main_light_position.xy) * screen_size;
         sample_dir = new_dir;
     }
-    float start_distance = distance(light_position.xy, uvs);
+    float start_distance = distance(main_light_position.xy, uvs);
     vec3 sample_total = texture(tex,uvs).rgb;
     vec3 sample_bonus = vec3(0,0,0);
     float weight = 1;
 
     for(int i = 0; i < sample_count; i++){
         vec2 sample_pos = uvs + ((sample_dir.xy) * (i * px_per_sample));
-        float distance = distance(sample_pos, light_position.xy);
-        vec2 sample_dir_to_light = normalize(light_position.xy - sample_pos);
+        float distance = distance(sample_pos, main_light_position.xy);
+        vec2 sample_dir_to_light = normalize(main_light_position.xy - sample_pos);
         if(dot(sample_dir_to_light, normalize(sample_dir)) < 0.7 && !static_direction){
             //end early
             float percent_left = 1 - (i / (sample_count));
@@ -151,7 +154,7 @@ void main() {
         light_samples += light;
         light_mask += light.x + light.y + light.z;
     }
-    vec3 sample_total = sample_base + (light_samples);
+    vec3 sample_total = sample_base + (light_samples) + direction_light();
 
     f_color = vec4(sample_total.r , sample_total.g , sample_total.b , 1.0);
 }
