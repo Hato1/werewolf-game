@@ -1086,7 +1086,7 @@ CHURCH_INTERIOR = RoomData(
         PropData(
             id="church_background",
             description="New prop",
-            image=Images.BACKGROUND_CHURCH,
+            image=Images.CHURCH_INSIDE_1,
             normal_image=Images.CHURCH_INSIDE_1,
             position=(0, 0),
             visible=True,
