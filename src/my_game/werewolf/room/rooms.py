@@ -1532,7 +1532,7 @@ CHURCH_CEMETARY = RoomData(
             walk_to_interact=False,
             interactions=(),
             main_light_image=None,
-            background=False,
+            background=True,
         ),
         PropData(
             id="chains",
@@ -1611,7 +1611,7 @@ CHURCH_CEMETARY = RoomData(
             background=False,
         ),
         PropData(
-            id="prop_5",
+            id="foreground_grass",
             description="New prop",
             image=Images.CHURCH_CEMETARY_2,
             normal_image=None,
@@ -1627,7 +1627,7 @@ CHURCH_CEMETARY = RoomData(
             walk_to_interact=False,
             interactions=(),
             main_light_image=None,
-            background=False,
+            background=True,
         ),
     ),
     characters=(
