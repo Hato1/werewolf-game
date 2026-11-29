@@ -68,6 +68,7 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
     def exit(self) -> WerewolfTransitionData:
         """Persist flags before leaving this state."""
         self.transition_data.flags = self.flags.as_dict()
+        self.transition_data.current_room = self.room
         return super().exit()
 
     def change_room(self, room: RoomData) -> None:
