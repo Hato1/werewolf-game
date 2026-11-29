@@ -19,7 +19,7 @@ logger = get_logger(__name__)
 class Converser:
     BORDER = 4
     OUTLINE = "#b2972a"
-    FILL = "sienna4"
+    FILL = "#231509"
     FONT = Fonts.PICO8.load(DIALOGUE_FONT_SIZE)
     BUTTON_FONT = Fonts.PICO8.load(24)
     OPT_DISP_MAX = 2
@@ -78,11 +78,13 @@ class Converser:
 
         self.pos = -1
 
-        self.up_surf = pg.Font.render(self.BUTTON_FONT, "up", DIALOGUE_ANTI_ALIAS, pg.Color("White"))
+        self.up_surf = Images.ARROW_UP.load()
         self.up_rect = self.up_surf.get_rect(topright=(self.textbox_rect.topright))
+        self.up_pressed = False
 
-        self.down_surf = pg.Font.render(self.BUTTON_FONT, "dn", DIALOGUE_ANTI_ALIAS, pg.Color("White"))
+        self.down_surf = Images.ARROW_DOWN.load()
         self.down_rect = self.down_surf.get_rect(bottomright=(self.textbox_rect.bottomright))
+        self.down_pressed = False
 
     def set_line(self, line: Line):
         self.line = line
@@ -151,6 +153,22 @@ class Converser:
             self.opt_2 = ""
 
     def change_option(self, *, down=True):
+
+        if down:
+            self.down_surf = Images.ARROW_DOWN_PRESSED.load()
+            self.up_surf = Images.ARROW_UP.load()
+            self.down_rect = self.down_surf.get_rect(bottomright=(self.textbox_rect.bottomright))
+            self.up_rect = self.down_surf.get_rect(topright=(self.textbox_rect.topright))
+            self.down_pressed = True
+            self.up_pressed = False
+        else:
+            self.down_surf = Images.ARROW_DOWN.load()
+            self.up_surf = Images.ARROW_UP_PRESSED.load()
+            self.down_rect = self.down_surf.get_rect(bottomright=(self.textbox_rect.bottomright))
+            self.up_rect = self.down_surf.get_rect(topright=(self.textbox_rect.topright))
+            self.down_pressed = False
+            self.up_pressed = True
+
         if not self.line or len(self.line.options) <= 0:
             return
         elif self.pos > 0 and not down:
@@ -158,6 +176,14 @@ class Converser:
         elif self.pos < len(self.line.options) - 1 and down:
             self.pos += 1
         self.display_option()
+
+    def clear_buttons(self):
+        self.down_surf = Images.ARROW_DOWN.load()
+        self.up_surf = Images.ARROW_UP.load()
+        self.down_rect = self.down_surf.get_rect(bottomright=(self.textbox_rect.bottomright))
+        self.up_rect = self.down_surf.get_rect(topright=(self.textbox_rect.topright))
+        self.down_pressed = False
+        self.up_pressed = False
 
     @property
     def image(self) -> pg.Surface:
@@ -246,27 +272,32 @@ class DialogueView(State[WerewolfState, WerewolfTransitionData]):
         elif Action.DOWN in actions:
             self.player.change_option(down=True)
 
+    def handle_mouse_dialogue(self, event):
+        if self.player.opt_1_rect.collidepoint(event.pos):
+            if self.player.pos % 2 == 0:
+                self.next_line(self.player.pos)
+            else:
+                self.next_line(self.player.pos - 1)
+        elif self.player.opt_2_rect.collidepoint(event.pos):
+            if self.player.pos % 2 == 0:
+                self.next_line(self.player.pos + 1)
+            else:
+                self.next_line(self.player.pos)
+        elif self.player.up_rect.collidepoint(event.pos):
+            self.player.change_option(down=False)
+        elif self.player.down_rect.collidepoint(event.pos):
+            self.player.change_option(down=True)
+
     def handle_mouse(self, actions: set[Enum], event: pg.Event) -> None:
         if Action.MOUSE_SELECT in actions:
             if len(self.player.line.options) > 0:
-                if self.player.opt_1_rect.collidepoint(event.pos):
-                    if self.player.pos % 2 == 0:
-                        self.next_line(self.player.pos)
-                    else:
-                        self.next_line(self.player.pos - 1)
-                elif self.player.opt_2_rect.collidepoint(event.pos):
-                    if self.player.pos % 2 == 0:
-                        self.next_line(self.player.pos + 1)
-                    else:
-                        self.next_line(self.player.pos)
-                elif self.player.up_rect.collidepoint(event.pos):
-                    self.player.change_option(down=False)
-                elif self.player.down_rect.collidepoint(event.pos):
-                    self.player.change_option(down=True)
+                self.handle_mouse_dialogue(event)
             elif len(self.player.line.options) == 0 and (
                 self.talker.textbox_rect.collidepoint(event.pos) or self.player.textbox_rect.collidepoint(event.pos)
             ):
                 self.next_line()
+        elif self.player.up_pressed or self.player.down_pressed:
+            self.player.clear_buttons()
 
     def handle_event(self, actions, event):
         self.handle_keyboard(actions)

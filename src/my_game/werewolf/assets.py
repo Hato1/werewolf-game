@@ -197,6 +197,12 @@ class Images(StrEnum, metaclass=_ImagesMeta):
     SEQUENCE_HEUG_TO_WEREWOLF_6 = "sequences/heug_to_werewolf/image_6.png"
     SEQUENCE_HEUG_TO_WEREWOLF_7 = "sequences/heug_to_werewolf/image_7.png"
 
+    # Interfaces
+    ARROW_UP = "arrow_up.png"
+    ARROW_DOWN = "arrow_down.png"
+    ARROW_UP_PRESSED = "arrow_up_pressed.png"
+    ARROW_DOWN_PRESSED = "arrow_down_pressed.png"
+
     @cache
     def load(self) -> pg.Surface:
         return load_image(IMAGES_PATH / self.value)
