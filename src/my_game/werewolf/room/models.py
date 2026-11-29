@@ -283,6 +283,13 @@ class Character:
         return None
 
     @property
+    def left_normal_sprite(self) -> pg.Surface | None:
+        if frames := self.normal_frames():
+            sprite = frames[self.frame_index % len(frames)]
+            return pg.transform.flip(sprite, flip_x=True, flip_y=False) if self.facing_left else sprite
+        return None
+
+    @property
     def rect(self) -> pg.Rect:
         return self.sprite.get_rect(topleft=self.position)
 
@@ -349,18 +356,30 @@ class Character:
             self.frame_time -= self.FRAME_DURATION
             self.frame_index = (self.frame_index + 1) % len(self.frames)
 
+    def get_flipped_normals(self) -> pg.Surface:
+        """Flips the character normal data on the x axis. Ideally only ran once during init."""
+        assert self.normal_sprite is not None
+        inverted_red_sprite = self.normal_sprite.copy()
+        for x in range(self.normal_sprite.get_rect().size[0]):
+            for y in range(self.normal_sprite.get_rect().size[1]):
+                r = inverted_red_sprite.get_at((x, y))
+                inverted_red_sprite.set_at((x, y), (255 - r.r, r.g, r.b, r.a))
+        return inverted_red_sprite
+
     def draw(self, renderer: Renderer) -> None:
         """Draw the character in the room."""
         renderer(self.sprite, self.rect)
 
         if self.normal_sprite:
-            renderer(self.normal_sprite, self.rect, to_normal=True)
+            if not self.facing_left:
+                renderer(self.normal_sprite, self.rect, to_normal=True)
+            else:
+                renderer(self.get_flipped_normals(), self.rect, to_normal=True)
 
         # draw a shadow over any main light backgrounds
-        shadow = pg.mask.from_surface(self.sprite).to_surface()
-        shadow.set_colorkey((0, 0, 0))
-        shadow.set_alpha(self.sprite.get_alpha())
-        renderer(shadow, self.rect, to_mask=True)
+        mask = pg.mask.from_surface(self.sprite)
+        shadow = mask.to_surface(setcolor=(0, 0, 0, 255), unsetcolor=(0, 0, 0, 0))
+        renderer(shadow, self.sprite.get_rect(), to_mask=True)
 
         # Draw a rect at the character's feet for debugging purposes.
         # surface = pg.Surface(self.feet_rect.size)

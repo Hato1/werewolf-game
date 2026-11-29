@@ -146,5 +146,8 @@ void main() {
     }
     vec3 sample_total = sample_base + (light_samples) + main_light();
 
+    bool show_normals = true;
+    //if(!ignore_distance)
+    //  sample_total = texture(normals,uvs).rgb;
     f_color = vec4(sample_total.r , sample_total.g , sample_total.b , 1.0);
 }

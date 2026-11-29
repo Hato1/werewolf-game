@@ -8,6 +8,8 @@ PLAYER = CharacterData(
     image=Images.MC_IDLE,
     position=(240, 75),
     walk_image=Images.MC_WALK,
+    normal_walk_image=Images.MC_WALK_NORMAL,
+    normal_image=Images.MC_IDLE_NORMAL,
     scale=1,
     id="player",
 )

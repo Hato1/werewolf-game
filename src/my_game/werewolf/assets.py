@@ -124,6 +124,7 @@ class Images(StrEnum, metaclass=_ImagesMeta):
     CHAR_NUN_NORMAL = "characters/char_nun-Normal.png"
     CHAR_NUN = "characters/char_nun.png"
     MC_IDLE = "characters/mc_idle.png"
+    MC_IDLE_NORMAL = "characters/mc_idle-Normal.png"
     MC_IDLE_SMALL = "characters/mc_idle_small.png"
     MC_WALK_NORMAL = "characters/mc_walk-Normal.png"
     MC_WALK = "characters/mc_walk.png"
