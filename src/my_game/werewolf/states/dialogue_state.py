@@ -23,6 +23,7 @@ class Converser:
     FONT = Fonts.PICO8.load(DIALOGUE_FONT_SIZE)
     BUTTON_FONT = Fonts.PICO8.load(24)
     OPT_DISP_MAX = 2
+    TEXTBOX_HEIGHT = 80
 
     def __init__(self, name, *, is_player: bool = False, flipx: bool = False, flipy: bool = False):
         self.outline_loc = (0, 0)
@@ -51,14 +52,14 @@ class Converser:
 
         self.textbox_loc = (0, 0)
         self.text_loc = (0, 0)
-        self.textbox_height = int(self.surf.get_size()[1] * 5 / 8)
+        print(self.surf.get_size()[1])
         self.textbox_width = SCREEN_SIZE[0] - self.surf.get_size()[0] - self.BORDER * 2
         if is_player:
             self.textbox_loc = (0, SCREEN_SIZE[1])
         else:
-            self.textbox_loc = (self.surf.get_size()[0] + self.BORDER * 2, self.textbox_height)
+            self.textbox_loc = (self.surf.get_size()[0] + self.BORDER * 2, self.TEXTBOX_HEIGHT)
 
-        self.textbox_surf = pg.Surface((self.textbox_width, self.textbox_height))
+        self.textbox_surf = pg.Surface((self.textbox_width, self.TEXTBOX_HEIGHT))
         self.textbox_surf.fill(self.FILL)
         self.textbox_rect = self.textbox_surf.get_rect(bottomleft=self.textbox_loc)
 
@@ -131,7 +132,7 @@ class Converser:
                 self.textbox_width - self.BORDER * 2 - self.up_rect.width,
             )
             self.opt_1_rect = self.opt_1_surf.get_rect(
-                topleft=textbox_topleft, size=(self.textbox_width - self.up_rect.width, int(self.textbox_height / 2))
+                topleft=textbox_topleft, size=(self.textbox_width - self.up_rect.width, int(self.TEXTBOX_HEIGHT / 2))
             )
 
             self.opt_2_surf = pg.Font.render(
@@ -143,8 +144,8 @@ class Converser:
                 self.textbox_width - self.BORDER * 2 - self.down_rect.width,
             )
             self.opt_2_rect = self.opt_2_surf.get_rect(
-                topleft=(textbox_topleft[0], int(textbox_topleft[1] + self.textbox_height / 2)),
-                size=(self.textbox_width - self.down_rect.width, int(self.textbox_height / 2)),
+                topleft=(textbox_topleft[0], int(textbox_topleft[1] + self.TEXTBOX_HEIGHT / 2)),
+                size=(self.textbox_width - self.down_rect.width, int(self.TEXTBOX_HEIGHT / 2)),
             )
         else:
             self.opt_1 = ""

@@ -16,7 +16,7 @@ Test Character: You tell me!
 ===
 title: Help
 ---
-Test Character: What are you doing here?
+Test Character: Well you shouldn't be.
 Test Character: We don't need your help.
 <<jump End>>
 ===
