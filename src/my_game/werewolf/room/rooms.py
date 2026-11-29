@@ -1368,7 +1368,7 @@ CHURCH_EXTERIOR = RoomData(
             background=False,
         ),
         PropData(
-            id="clouds",
+            id="clouds2",
             description="New prop",
             image=Images.BACKGROUND_NIGHTSKY,
             normal_image=None,
