@@ -209,7 +209,7 @@ class GLRenderer:
         normal_tex.use(2)
         # set uniform tex to using 0
         self.program["tex"] = 0
-        # self.program["mask"] = 1
+        self.program["mask"] = 1
         self.program["normals"] = 2
         # self.program["ignore_mask"] = True
         # mouse_position_on_screen = (

@@ -51,6 +51,8 @@ class Images(StrEnum, metaclass=_ImagesMeta):
     SPLASH_TF_END = "splash_tf_end.png"
     UI_TEST_ONLY = "ui_test_only.png"
 
+    GAME_TITLE = "misc/title_black.png"
+
     # Backgrounds
     BACKGROUND_CLOUDS = "backgrounds/background_clouds.png"
     BACKGROUND_FULLMOON = "backgrounds/background_fullmoon.png"

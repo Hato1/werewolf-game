@@ -3,7 +3,7 @@ from enum import Enum
 
 import pygame as pg
 
-from my_game.constants import MENU_ANTI_ALIAS, MENU_FONT_SIZE, SCREEN_SIZE
+from my_game.constants import MENU_FONT_SIZE, SCREEN_SIZE
 from my_game.core.input_manager import InputState
 from my_game.core.renderer import Renderer
 from my_game.core.state_manager import State
@@ -133,9 +133,10 @@ class MainMenu(State[WerewolfState, WerewolfTransitionData]):
         self.plaque = Images.PLAQUE1.load()
 
         # title
-        title = "Beast of \nTemerev"
-        self.title_surface = self.TITLE_FONT.render(title, MENU_ANTI_ALIAS, pg.Color("gray70"))
-        self.title_surface = add_outline_to_image(self.title_surface, 2, pg.Color("darkred"))
+        # title = "Beast of \nTemerev"
+        self.title_surface = Images.GAME_TITLE.load()
+        # self.title_surface = self.TITLE_FONT.render(title, MENU_ANTI_ALIAS, pg.Color("gray70"))
+        # self.title_surface = add_outline_to_image(self.title_surface, 2, pg.Color("darkred"))
         self.title_rect = self.title_surface.get_rect(topleft=(5, 5))
 
         # buttons
@@ -164,9 +165,17 @@ class MainMenu(State[WerewolfState, WerewolfTransitionData]):
         )
         return surface.get_rect(center=center)
 
-    def _draw_parallax_layer(self, renderer: Renderer, surface: pg.Surface, depth: float) -> None:
+    def _draw_parallax_layer(self, renderer: Renderer, surface: pg.Surface, depth: float, *, do_shadow: bool) -> None:
         rect = self._parallax_rect(surface, depth)
         renderer(surface, rect)
+        if do_shadow:
+            mask = pg.mask.from_surface(surface)
+            shadow = mask.to_surface(setcolor=(0, 0, 0, 255), unsetcolor=(0, 0, 0, 0))
+            renderer(shadow, rect, to_mask=True)
+        # put the moon's texture into the main light mask
+        moon_depth = 4.0
+        if depth is moon_depth:
+            renderer(surface, rect, to_mask=True)
 
     def press_button(self) -> None:
         """Switch to the state of the currently selected button.
@@ -219,19 +228,24 @@ class MainMenu(State[WerewolfState, WerewolfTransitionData]):
         second_clouds_rect.x -= self.clouds.get_width()
 
         for image, depth in self.PARALLAX_LAYERS_BEFORE_CLOUDS:
-            self._draw_parallax_layer(renderer, self.parallax_surfaces[image], depth)
+            self._draw_parallax_layer(renderer, self.parallax_surfaces[image], depth, do_shadow=False)
             # set the main light to the moon
             moon_depth = 4.0
             if depth == moon_depth:
                 if renderer.gl_renderer is not None:
                     renderer.gl_renderer.set_main_light_position(0.66, 0.1, 1)
-                    renderer.gl_renderer.set_main_light_intensity(0.1)
+                    renderer.gl_renderer.set_main_light_intensity(0.01)
 
         renderer(self.clouds, self.clouds_rect)
+        mask = pg.mask.from_surface(self.clouds)
+        shadow = mask.to_surface(setcolor=(0, 0, 0, 255), unsetcolor=(0, 0, 0, 0))
+        renderer(shadow, self.clouds_rect, to_mask=True)
+
         renderer(self.clouds, second_clouds_rect)
+        renderer(shadow, second_clouds_rect, to_mask=True)
 
         for image, depth in self.PARALLAX_LAYERS_AFTER_CLOUDS:
-            self._draw_parallax_layer(renderer, self.parallax_surfaces[image], depth)
+            self._draw_parallax_layer(renderer, self.parallax_surfaces[image], depth, do_shadow=True)
 
         plaque_x = round(350 + self.parallax.x * self.PLAQUE_PARALLAX[0])
         plaque_y = round(self.parallax.y * self.PLAQUE_PARALLAX[1])

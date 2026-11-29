@@ -66,46 +66,31 @@ float evaluate_flicker(float light_intensity, float flicker_amount, int index){
     return mix(light_intensity,light_intensity * remap(snoise(vec2(Time,index * 16.0)), -1, 1, 0, 1), flicker_amount); //
 }
 
-vec3 direction_light(){
-    vec2 sample_dir = vec2(-screen_size.y, -screen_size.y);
+vec3 main_light()
+{
+  vec2 deltaTexCoord = (uvs - main_light_position.xy);
+  deltaTexCoord *= 1.0f / sample_count * px_per_sample;
+  vec3 color = vec3(0,0,0);
 
-    //if the direction is normalized, every pixel gets to do it :)
-    bool static_direction = main_light_position.z == 0;
+  float illuminationDecay = 1.0f;
+  float Decay = 0.99;
+    float distance = distance(uvs, main_light_position.xy);
 
-    if(main_light_position != vec3(0,0, 0) && !static_direction){
-        vec2 new_dir = -normalize(uvs - main_light_position.xy) * screen_size;
-        sample_dir = new_dir;
-    }
-    float start_distance = distance(main_light_position.xy, uvs);
-    vec3 sample_total = vec3(0,0,0);
-    vec3 sample_bonus = vec3(0,0,0);
-    float weight = 1;
+  float Weight = 1.0;
+    if(!ignore_distance)
+        Weight = clamp(1 - ((distance)/light_size), 0, 1);
+  vec2 texCoord = uvs;
 
-    for(int i = 0; i < sample_count; i++){
-        vec2 sample_pos = uvs + ((sample_dir.xy) * (i * px_per_sample));
-        float distance = distance(sample_pos, main_light_position.xy);
-        vec2 sample_dir_to_light = normalize(main_light_position.xy - sample_pos);
-        if(dot(sample_dir_to_light, normalize(sample_dir)) < 0.7 && !static_direction){
-            //end early
-            float percent_left = 1 - (i / (sample_count));
-            sample_bonus += texture(mask, sample_pos).rgb * percent_left;
-            if(ignore_mask)
-                sample_bonus += vec3(sample_total.x, sample_total.y, sample_total.z) * percent_left;
-            break;
-        }
-        vec3 sample = texture(mask, sample_pos).rgb;
-        if(ignore_mask)
-            sample = texture(tex, sample_pos).rgb;
-        //sample_total += vec3(light_size - (distance), 0 ,0);
-        float dist_weight = clamp(1 - ((distance + start_distance)/light_size), 0, 1);
-        sample_bonus += vec3(sample.x, sample.y, sample.z) * weight / (i + 1);
-        if(!static_direction && !ignore_distance)
-            weight = mix(0, 1, dist_weight);
-        else
-            weight *= 0.99;
-    }
-    sample_total += sample_bonus * main_light_intensity;
-    return sample_total;
+
+  for (int i = 0; i < sample_count; i++)
+  {
+    texCoord -= deltaTexCoord;
+    vec3 sample = texture(mask, texCoord).xyz;
+    sample *= illuminationDecay * Weight;
+    color += sample;
+    illuminationDecay *= Decay;
+  }
+  return (color * main_light_intensity);
 }
 
 vec3 process_light(int index, vec2 uvs){
@@ -159,7 +144,7 @@ void main() {
         light_samples += light;
         light_mask += light.x + light.y + light.z;
     }
-    vec3 sample_total = sample_base + (light_samples) + direction_light();
+    vec3 sample_total = sample_base + (light_samples) + main_light();
 
     f_color = vec4(sample_total.r , sample_total.g , sample_total.b , 1.0);
 }
