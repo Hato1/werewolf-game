@@ -1678,8 +1678,8 @@ CHURCH_CEMETARY = RoomData(
 )
 
 CHURCH_SHED = RoomData(
-    id="to_graveyard_from_shed",
-    description="",
+    id="church_shed",
+    description="church_shed",
     props=(
         PropData(
             id="shed background",
@@ -1780,12 +1780,24 @@ CHURCH_SHED = RoomData(
     characters=(),
     regions=(
         RegionData(
-            id="region_1",
-            description="",
+            id="from_shed_to_graveyard",
+            description="from_shed_to_graveyard",
             polygon=((113, 206), (146, 185), (98, 183), (96, 206)),
             depth=0,
             clickable=True,
-            interactions=(),
+            interactions=(
+                InteractionData(
+                    verb=Verb.ENTER,
+                    effects=(
+                        ChangeRoom(
+                            room_id="church_cemetary",
+                        ),
+                    ),
+                    priority=0,
+                    conditions=(),
+                    once=False,
+                ),
+            ),
         ),
     ),
     points=(),
