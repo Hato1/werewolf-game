@@ -52,7 +52,6 @@ class Converser:
 
         self.textbox_loc = (0, 0)
         self.text_loc = (0, 0)
-        print(self.surf.get_size()[1])
         self.textbox_width = SCREEN_SIZE[0] - self.surf.get_size()[0] - self.BORDER * 2
         if is_player:
             self.textbox_loc = (0, SCREEN_SIZE[1])
@@ -223,8 +222,6 @@ class DialogueView(State[WerewolfState, WerewolfTransitionData]):
         if not self.dialogue_parser:
             logger.error("No dialogue object")
             return
-        # if self.player.line and self.player.line.options and len(self.player.line.options) > 0:
-        # print(self.player.line.options[pos])
         line = self.dialogue_parser.get_next_line(selected=pos)
 
         if not line:
