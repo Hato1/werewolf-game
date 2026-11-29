@@ -9,7 +9,7 @@ from my_game.core.state_manager import State
 from my_game.werewolf.assets import Fonts
 from my_game.werewolf.controllers.dialogue import DialogueParser, Line
 from my_game.werewolf.inputs import Action
-from my_game.werewolf.room.characters import PLAYER, TEST_CHARACTER
+from my_game.werewolf.interactions import registry
 from my_game.werewolf.room.props import BACKGROUND_TOWN_HALL
 from my_game.werewolf.state_data import WerewolfState, WerewolfTransitionData
 
@@ -24,19 +24,19 @@ class Converser:
     BUTTON_FONT = Fonts.PICO8.load(24)
     OPT_DISP_MAX = 2
 
-    def __init__(self, name, image: pg.Surface, *, is_player: bool = False, flipx: bool = False, flipy: bool = False):
+    def __init__(self, name, *, is_player: bool = False, flipx: bool = False, flipy: bool = False):
         self.outline_loc = (0, 0)
         self.pic_loc = (0, 0)
+        self.name = name
 
         if is_player:
             self.outline_loc = SCREEN_SIZE
             self.pic_loc = (SCREEN_SIZE[0] - self.BORDER, SCREEN_SIZE[1] - self.BORDER)
         else:
-            self.pic_loc = (image.get_size()[0] + self.BORDER, image.get_size()[1] + self.BORDER)
+            self.pic_loc = (self.image.get_size()[0] + self.BORDER, self.image.get_size()[1] + self.BORDER)
             self.outline_loc = (self.pic_loc[0] + self.BORDER, self.pic_loc[1] + self.BORDER)
 
-        self.name = name
-        self.surf = pg.transform.flip(image, flipx, flipy)
+        self.surf = pg.transform.flip(self.image, flipx, flipy)
         self.rect = self.surf.get_rect(bottomright=self.pic_loc)
 
         self.outline_surf = pg.Surface(
@@ -159,6 +159,14 @@ class Converser:
             self.pos += 1
         self.display_option()
 
+    @property
+    def image(self) -> pg.Surface:
+        character = registry.get_character("innkeeper")
+        portrait = character.portrait
+        if not portrait:
+            raise ValueError()
+        return portrait.load()
+
     def draw(self, renderer):
         renderer(self.outline_surf, self.outline_rect, unlit=True)
         renderer(self.background_surf, self.background_rect, unlit=True)
@@ -201,8 +209,8 @@ class DialogueView(State[WerewolfState, WerewolfTransitionData]):
         self.bg_rect = self.bg_surf.get_rect(topleft=(0, 0))
 
         # characters
-        self.player = Converser("Player", PLAYER.image.load(), is_player=True, flipx=True)
-        self.talker = Converser("Test Character", TEST_CHARACTER.image.load())
+        self.player = Converser("Player", is_player=True)
+        self.talker = Converser("Test Character", flipx=True)
 
         # dialogue
         if not self.transition_data.dialogue:
