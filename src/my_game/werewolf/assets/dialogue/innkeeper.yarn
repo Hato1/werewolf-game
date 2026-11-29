@@ -1,6 +1,6 @@
 title: Start
 ---
-Test Character: Rooms are 50 french shillings
+innkeeper: Rooms are 50 french shillings
 -> Can I get a room here?
 <<jump Rooms>>
 -> I'm here to help with your werewolf problem actually
@@ -9,23 +9,23 @@ Test Character: Rooms are 50 french shillings
 -> This town really is strange
 -> I suddenly have a lot to say so am going to talk until you make me stop talking because this is actually a very interesting place to be, especially because of the werewolf, but also because traveling is a very fun activity, if somewhat dangerous, but that is what makes it so interesting to do also...
 -> I suddenly have a lot to say so am going to talk until you make me stop talking because this is actually a very interesting place to be, especially because of the werewolf, but also because traveling is a very fun activity, if somewhat dangerous, but that is what makes it so interesting to do
-Test Character: Well look, I'm confused too
-Test Character: But that's no reason to be rude
-Player: Well what should we do now?
-Test Character: You tell me!
+innkeeper: Well look, I'm confused too
+innkeeper: But that's no reason to be rude
+player: Well what should we do now?
+innkeeper: You tell me!
 ===
 title: Help
 ---
-Test Character: Well you shouldn't be.
-Test Character: We don't need your help.
+innkeeper: Well you shouldn't be.
+innkeeper: We don't need your help.
 <<jump End>>
 ===
 title: Rooms
 ---
-Test Character: We don't have any rooms for you here.
+innkeeper: We don't have any rooms for you here.
 <<jump End>>
 ===
 title: End
 ---
-Test Character: Please leave.
+innkeeper: Please leave.
 ===
