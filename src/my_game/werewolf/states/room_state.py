@@ -17,7 +17,7 @@ from my_game.werewolf.inputs import Action
 from my_game.werewolf.interactions.definitions import ObjectKind, Verb
 from my_game.werewolf.interactions.executor import InteractionSystem, InteractionTarget
 from my_game.werewolf.interactions.flags import Flags
-from my_game.werewolf.room import props, rooms
+from my_game.werewolf.room import rooms
 from my_game.werewolf.room.characters import PLAYER
 from my_game.werewolf.room.loaders import RoomData
 from my_game.werewolf.room.models import Character, Player, Prop, Region, Room
@@ -149,28 +149,34 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
         if clicked_object := self.room.get_clicked(pos):
             self.interact_with(clicked_object)
 
-    def handle_event(self, actions: set[Enum], event: pg.Event) -> None:
+    def handle_event(self, actions: set[Enum], event: pg.Event) -> None:  # noqa: C901, PLR0912
         """Can also have custom functions passed in, if we want to do that later for some reason"""
         self.ui.handle_mouse(actions, event)
 
         if Action.MOUSE_SELECT in actions:
             self.handle_mouse_select(event.pos)
         elif Action.DEBUG_ROOM_1 in actions:
-            self.change_room(rooms.CHURCH_CEMETARY)
-        elif Action.DEBUG_ROOM_2 in actions:
-            self.change_room(rooms.INN_INTERIOR)
-        elif Action.DEBUG_ROOM_3 in actions:
-            self.change_room(rooms.TOWN_CENTER)
-        elif Action.DEBUG_ROOM_4 in actions:
             self.change_room(rooms.TOWN_ENTRANCE)
-        elif Action.DEBUG_ROOM_5 in actions:
+        elif Action.DEBUG_ROOM_2 in actions:
             self.change_room(rooms.TOWN_HALL_EXTERIOR)
+        elif Action.DEBUG_ROOM_3 in actions:
+            self.change_room(rooms.TOWN_HALL_INTERIOR)
+        elif Action.DEBUG_ROOM_4 in actions:
+            self.change_room(rooms.INN_EXTERIOR)
+        elif Action.DEBUG_ROOM_5 in actions:
+            self.change_room(rooms.INN_INTERIOR)
         elif Action.DEBUG_ROOM_6 in actions:
+            self.change_room(rooms.CHURCH_EXTERIOR)
+        elif Action.DEBUG_ROOM_7 in actions:
+            self.change_room(rooms.CHURCH_INTERIOR)
+        elif Action.DEBUG_ROOM_8 in actions:
+            self.change_room(rooms.CHURCH_INTERIOR_2)
+        elif Action.DEBUG_ROOM_9 in actions:
+            self.change_room(rooms.CHURCH_CEMETARY)
+        elif Action.DEBUG_ROOM_10 in actions:
+            self.change_room(rooms.CHURCH_SHED)
+        elif Action.DEBUG_ROOM_11 in actions:
             self.change_room(rooms.WOODS)
-        elif Action.DEBUG_ADD_ITEM in actions:
-            # Example: Add a test item to the inventory
-            test_prop = Prop.from_prop_data(props.GRAVEYARD_CHAINS)
-            self.ui.inventory.add_item(test_prop)
         elif Action.UI_CANCEL in actions:
             self.done = True
             self.next_state = WerewolfState.MAIN_MENU
