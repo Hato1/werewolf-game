@@ -1305,9 +1305,16 @@ class ObjectForm(CTkFrame):
             label.pack(side="left", padx=(0, 5))
 
             # Create appropriate input widget (right side)
-            widget: CTkSwitch | CTkEntry | CTkButton
+            widget: CTkSwitch | CTkEntry | CTkButton | CTkOptionMenu
 
-            if isinstance(field_value, bool):
+            literal_options = tuple(option for option in get_args(field_info.type) if isinstance(option, str))
+            if literal_options and len(literal_options) == len(get_args(field_info.type)):
+                # Literal string field: restrict input to the supported values.
+                widget = CTkOptionMenu(field_frame, values=list(literal_options))
+                widget.set(str(field_value) if str(field_value) in literal_options else literal_options[0])
+                self.field_widgets[field_name] = widget
+
+            elif isinstance(field_value, bool):
                 # Boolean: use switch
                 widget = CTkSwitch(
                     field_frame,
@@ -1453,7 +1460,7 @@ class ObjectForm(CTkFrame):
 
     def _get_widget_value(self, widget: object, field_type: object) -> object:
         """Extract the value from a widget based on its type."""
-        if isinstance(widget, CTkSwitch):
+        if isinstance(widget, (CTkSwitch, CTkOptionMenu)):
             return widget.get()
         elif isinstance(widget, Images):
             return widget

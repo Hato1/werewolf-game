@@ -18,6 +18,7 @@ from my_game.werewolf.room.geometry import Point, Polygon, point_in_polygon
 from my_game.werewolf.room.loaders import (
     CharacterData,
     NamedPointData,
+    PlayerVariant,
     PropData,
     RegionData,
     RoomData,
@@ -231,8 +232,11 @@ class Character:
     interactions: tuple[InteractionData, ...] = ()
     clickable: bool = True
 
-    @classmethod
-    def from_character_data(cls, data: CharacterData) -> Self:
+    @staticmethod
+    def _load_animation_frames(
+        data: CharacterData,
+    ) -> tuple[list[pg.Surface], list[pg.Surface] | None, list[pg.Surface], list[pg.Surface] | None]:
+        """Load and validate a character's idle/walk frames from serialisable data."""
         # Walk sheets are made of frames the same size as the idle frame.
         frame_width = data.image.load().get_width()
         idle = load_spritesheet(data.image, data.size, data.scale, frame_width)
@@ -263,7 +267,12 @@ class Character:
             )
             raise ValueError("Walk Sprite size does not match normal sprite size (See above log for details).")
 
-        character = cls(
+        return idle, normal_idle, walk, normal_walk
+
+    @classmethod
+    def from_character_data(cls, data: CharacterData) -> Self:
+        idle, normal_idle, walk, normal_walk = cls._load_animation_frames(data)
+        return cls(
             id=data.id,
             description=data.description,
             idle_frames=idle,
@@ -279,7 +288,19 @@ class Character:
             clickable=data.clickable,
             base_draw_order=data.draw_order,
         )
-        return character
+
+    def set_appearance(self, data: CharacterData) -> None:
+        """Swap this character's sprites while preserving its current position and movement."""
+        idle, normal_idle, walk, normal_walk = self._load_animation_frames(data)
+        feet = self.feet_position
+
+        self.idle_frames = idle
+        self.normal_idle_frames = normal_idle
+        self.walk_frames = walk
+        self.normal_walk_frames = normal_walk
+        self.description = data.description
+        self.portrait = data.portrait.load() if data.portrait else None
+        self.feet_position = feet
 
     @property
     def frames(self) -> list[pg.Surface]:
@@ -555,6 +576,7 @@ class Room:
         regions: Distinct areas within the room with specific properties or rules.
         points: Specific coordinates within the room of interest.
         walkable_areas: Regions where the player can move freely.
+        player_variant: Player sprite variant used in this room.
     """
 
     registry: ClassVar[dict[RoomData, Self]] = {}
@@ -566,6 +588,7 @@ class Room:
     regions: list[Region] = field(default_factory=list)
     points: list[NamedPoint] = field(default_factory=list)
     walkable_areas: list[Polygon] = field(default_factory=list)
+    player_variant: PlayerVariant = "default"
 
     @classmethod
     def from_room_data(cls, data: RoomData, *, overwrite=False) -> Self:
@@ -579,6 +602,7 @@ class Room:
             regions=[Region.from_region_data(r) for r in data.regions],
             points=[NamedPoint.from_point_data(p) for p in data.points],
             walkable_areas=list(data.walkable_areas),
+            player_variant=data.player_variant,
         )
         cls.registry[data] = room
         return room

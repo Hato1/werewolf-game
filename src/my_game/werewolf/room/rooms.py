@@ -122,6 +122,7 @@ TEST_ROOM = RoomData(
         ),
     ),
     walkable_areas=(),
+    player_variant="default",
 )
 
 TOWN_ENTRANCE = RoomData(
@@ -379,6 +380,7 @@ TOWN_ENTRANCE = RoomData(
         ),
     ),
     walkable_areas=(),
+    player_variant="small",
 )
 
 WOODS = RoomData(
@@ -552,6 +554,7 @@ WOODS = RoomData(
     ),
     points=(),
     walkable_areas=(),
+    player_variant="small",
 )
 
 INN_INTERIOR = RoomData(
@@ -737,6 +740,7 @@ INN_INTERIOR = RoomData(
         ),
     ),
     walkable_areas=(),
+    player_variant="default",
 )
 
 INN_EXTERIOR = RoomData(
@@ -957,6 +961,7 @@ INN_EXTERIOR = RoomData(
         ),
     ),
     walkable_areas=(),
+    player_variant="small",
 )
 
 TOWN_HALL_INTERIOR = RoomData(
@@ -1094,6 +1099,7 @@ TOWN_HALL_INTERIOR = RoomData(
     ),
     points=(),
     walkable_areas=(),
+    player_variant="default",
 )
 
 TOWN_HALL_EXTERIOR = RoomData(
@@ -1323,6 +1329,7 @@ TOWN_HALL_EXTERIOR = RoomData(
         ),
     ),
     walkable_areas=(),
+    player_variant="small",
 )
 
 CHURCH_INTERIOR = RoomData(
@@ -1502,6 +1509,7 @@ CHURCH_INTERIOR = RoomData(
         ),
     ),
     walkable_areas=(),
+    player_variant="default",
 )
 
 CHURCH_EXTERIOR = RoomData(
@@ -1677,6 +1685,7 @@ CHURCH_EXTERIOR = RoomData(
     ),
     points=(),
     walkable_areas=(),
+    player_variant="small",
 )
 
 CHURCH_CEMETARY = RoomData(
@@ -1882,6 +1891,7 @@ CHURCH_CEMETARY = RoomData(
     ),
     points=(),
     walkable_areas=(),
+    player_variant="small",
 )
 
 CHURCH_SHED = RoomData(
@@ -2015,6 +2025,7 @@ CHURCH_SHED = RoomData(
     ),
     points=(),
     walkable_areas=(),
+    player_variant="default",
 )
 
 CHURCH_INTERIOR_2 = RoomData(
@@ -2119,4 +2130,5 @@ CHURCH_INTERIOR_2 = RoomData(
     ),
     points=(),
     walkable_areas=(),
+    player_variant="default",
 )

@@ -10,6 +10,7 @@ from enum import Enum
 import pygame as pg
 
 from my_game.core.input_manager import InputState
+from my_game.core.logger import get_logger
 from my_game.core.renderer import Renderer
 from my_game.core.state_manager import State
 from my_game.werewolf.assets import DialogueFile, Fonts
@@ -18,12 +19,14 @@ from my_game.werewolf.interactions.definitions import ChangeRoom, ObjectKind, Ve
 from my_game.werewolf.interactions.executor import InteractionSystem, InteractionTarget
 from my_game.werewolf.interactions.flags import Flags
 from my_game.werewolf.room import rooms
-from my_game.werewolf.room.characters import PLAYER
+from my_game.werewolf.room.characters import PLAYER, PLAYER_VARIANTS
 from my_game.werewolf.room.geometry import Point, get_polygon_centroid
 from my_game.werewolf.room.loaders import RoomData
 from my_game.werewolf.room.models import Character, Player, Prop, Region, Room
 from my_game.werewolf.state_data import WerewolfState, WerewolfTransitionData
 from my_game.werewolf.ui.player_ui import UIPanel
+
+logger = get_logger(__name__)
 
 
 def get_object_kind(target: object) -> ObjectKind:
@@ -52,12 +55,28 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
         self.message_surface: pg.Surface | None = None
         self.message_expires_at = 0
         self.player = Player.from_character_data(PLAYER)
+        self._player_variant: str | None = None
         self.ui = UIPanel()
         self.interactions = InteractionSystem()
         self.renderer: Renderer
         self.flags = Flags()
         self.active_region_ids: set[str] = set()
+        self._apply_player_variant()
         self._reset_proximity_state()
+
+    def _apply_player_variant(self) -> None:
+        """Match the player's sprites to the active room's requested variant."""
+        variant = self.room.player_variant
+        if variant == self._player_variant:
+            return
+
+        data = PLAYER_VARIANTS.get(variant)
+        if data is None:
+            logger.warning("Unknown player variant %r in room %r; using default.", variant, self.room.id)
+            data = PLAYER_VARIANTS["default"]
+
+        self.player.set_appearance(data)
+        self._player_variant = variant
 
     def enter(self, transition_data: WerewolfTransitionData, renderer: Renderer) -> None:
         super().enter(transition_data, renderer)
@@ -66,6 +85,7 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
             self.flags = Flags.from_mapping(transition_data.flags)
         if transition_data.current_room is not None:
             self.room = transition_data.current_room
+        self._apply_player_variant()
         self.room.on_enter(renderer)
 
     def exit(self) -> WerewolfTransitionData:
@@ -102,6 +122,7 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
             entry_point = self.guess_entry_point(room)
         self.room.on_exit(self.renderer)
         self.room = Room.from_room_data(room)
+        self._apply_player_variant()
         self.room.on_enter(self.renderer)
         self._place_player_at_entry(entry_point)
         self._reset_proximity_state()

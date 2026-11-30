@@ -1,3 +1,4 @@
+import ast
 from enum import Enum
 
 import pygame as pg
@@ -8,9 +9,11 @@ from my_game.core.renderer import Renderer
 from my_game.werewolf.assets import Images
 from my_game.werewolf.inputs import Action
 from my_game.werewolf.room import rooms
+from my_game.werewolf.room.characters import PLAYER, PLAYER_SMALL
+from my_game.werewolf.room.editor_data import update_room_source
 from my_game.werewolf.room.loaders import CharacterData, PropData, RoomData
-from my_game.werewolf.room.models import Character, Prop, Room
-from my_game.werewolf.state_data import WerewolfState
+from my_game.werewolf.room.models import Character, Player, Prop, Room
+from my_game.werewolf.state_data import WerewolfState, WerewolfTransitionData
 from my_game.werewolf.states.main_menu import MainMenu
 from my_game.werewolf.states.room_state import RoomState
 from my_game.werewolf.states.room_test import RoomTest
@@ -262,3 +265,74 @@ def test_prop_without_walk_to_interact_triggers_immediately() -> None:
 
     assert room_state.message_surface is not None
     assert room_state.player.target is None
+
+
+def test_player_set_appearance_swaps_sprites_and_preserves_runtime_state() -> None:
+    pg.init()
+    pg.display.set_mode((1, 1))
+    player = Player.from_character_data(PLAYER)
+    player.feet_position = (100, 150)
+    player.facing_left = True
+    player.walking = True
+    player.frame_index = 3
+
+    player.set_appearance(PLAYER_SMALL)
+
+    assert player.sprite.get_size() == Images.MC_IDLE_SMALL.load().get_size()
+    assert player.sprite.get_size() != PLAYER.image.load().get_size()
+    assert player.normal_sprite is None
+    assert player.feet_position == (100, 150)
+    assert player.facing_left
+    assert player.walking
+    assert player.frame_index == 3
+
+
+def test_room_state_applies_player_variant_from_initial_room() -> None:
+    pg.init()
+    pg.display.set_mode((1, 1))
+    room = RoomData("small room", "A room with a small player.", player_variant="small")
+
+    room_state = RoomState(room)
+
+    assert room_state.player.idle_frames[0].get_size() == Images.MC_IDLE_SMALL.load().get_size()
+    assert room_state.player.walk_frames[0].get_size() == Images.MC_IDLE_SMALL.load().get_size()
+
+
+def test_change_room_switches_player_variant_and_uses_entry_point() -> None:
+    pg.init()
+    pg.display.set_mode((1, 1))
+    input_manager = InputManager(Enum)
+    renderer = Renderer(input_manager=input_manager, open_gl=False, scale_factor=1, fullscreen=False)
+    room_state = RoomState(RoomData("default room", "A room with a default-sized player."))
+    room_state.enter(WerewolfTransitionData(), renderer)
+
+    room_state.change_room(
+        RoomData("small room", "A room with a small player.", player_variant="small"),
+        entry_point=(120, 200),
+    )
+
+    assert room_state.room.player_variant == "small"
+    assert room_state.player.idle_frames[0].get_size() == Images.MC_IDLE_SMALL.load().get_size()
+    assert room_state.player.feet_position == (120, 200)
+
+    room_state.change_room(
+        RoomData("default room", "A room with a default-sized player."),
+        entry_point=(40, 80),
+    )
+
+    assert room_state.room.player_variant == "default"
+    assert room_state.player.idle_frames[0].get_size() == Images.MC_IDLE.load().get_size()
+    assert room_state.player.feet_position == (40, 80)
+
+
+def test_church_cemetary_uses_small_player_variant() -> None:
+    assert rooms.CHURCH_CEMETARY.player_variant == "small"
+
+
+def test_player_variant_round_trips_through_room_source() -> None:
+    room = RoomData("small room", "A room with a small player.", player_variant="small")
+
+    updated = update_room_source("ROOM = None\n", {"ROOM": room})
+
+    ast.parse(updated)
+    assert 'player_variant="small"' in updated

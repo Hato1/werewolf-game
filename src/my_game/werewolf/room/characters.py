@@ -1,5 +1,7 @@
 """The player-controlled character that moves around rooms."""
 
+from dataclasses import replace
+
 from my_game.werewolf.assets import Images
 from my_game.werewolf.room.loaders import CharacterData
 
@@ -13,6 +15,19 @@ PLAYER = CharacterData(
     scale=1,
     id="player",
 )
+
+PLAYER_SMALL = replace(
+    PLAYER,
+    image=Images.MC_IDLE_SMALL,
+    walk_image=Images.MC_WALK_SMALL,
+    normal_image=None,
+    normal_walk_image=None,
+)
+
+PLAYER_VARIANTS: dict[str, CharacterData] = {
+    "default": PLAYER,
+    "small": PLAYER_SMALL,
+}
 
 
 TEST_CHARACTER = CharacterData(

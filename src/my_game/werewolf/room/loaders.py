@@ -4,12 +4,14 @@ Only plain data lives in the files; textures are referenced by their `Images` en
 """
 
 from dataclasses import dataclass, field
+from typing import Literal
 
 from my_game.werewolf.assets import Images
 from my_game.werewolf.interactions.definitions import InteractionData
 
 Point = tuple[int, int]
 Polygon = tuple[Point, ...]
+PlayerVariant = Literal["default", "small"]
 
 
 @dataclass(frozen=True)
@@ -103,3 +105,4 @@ class RoomData:
     regions: tuple[RegionData, ...] = field(default_factory=tuple)
     points: tuple[NamedPointData, ...] = field(default_factory=tuple)
     walkable_areas: tuple[Polygon, ...] = field(default_factory=tuple)
+    player_variant: PlayerVariant = "default"
