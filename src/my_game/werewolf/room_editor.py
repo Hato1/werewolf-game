@@ -390,6 +390,17 @@ class RoomViewport(CTkFrame):
                 outline="",
             )
 
+        if isinstance(self.app_state.selected, PropData):
+            depth_y = self.app_state.selected.depth * MULTIPLIER
+            self.room_canvas.create_line(
+                0,
+                depth_y,
+                SCALED_WINDOW_RESOLUTION[0],
+                depth_y,
+                fill="#ff9900",
+                width=int(2 * MULTIPLIER),
+            )
+
         if isinstance(self.app_state.selected, (PropData, CharacterData)):
             selected_item = self.app_state.selected
             image = self.get_prop_image(selected_item)
