@@ -182,3 +182,7 @@ cython_debug/
 
 # Settings file for the werewolf game (temp?)
 settings.json
+
+.idea/modules.xml
+
+.idea/my_game.iml

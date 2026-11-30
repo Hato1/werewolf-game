@@ -744,7 +744,7 @@ INN_INTERIOR = RoomData(
         RegionData(
             id="inn_floor",
             description="inn_floor",
-            polygon=((478, 208), (445, 162), (280, 161), (273, 178), (200, 179), (166, 206)),
+            polygon=((478, 210), (445, 162), (280, 161), (273, 178), (200, 179), (166, 210)),
             draw_order=0,
             clickable=False,
             interactions=(),
@@ -984,7 +984,7 @@ INN_EXTERIOR = RoomData(
             id="inn_ext_ground",
             description="inn_ext_ground",
             polygon=(
-                (478, 207),
+                (478, 210),
                 (478, 146),
                 (392, 147),
                 (388, 156),
@@ -998,7 +998,7 @@ INN_EXTERIOR = RoomData(
                 (122, 160),
                 (85, 195),
                 (0, 195),
-                (0, 207),
+                (0, 210),
             ),
             draw_order=0,
             clickable=True,
@@ -1306,6 +1306,7 @@ TOWN_HALL_EXTERIOR = RoomData(
             main_light_image=None,
             background=False,
             behind_area=None,
+            collision=False,
         ),
     ),
     characters=(),
@@ -1482,6 +1483,7 @@ CHURCH_INTERIOR = RoomData(
             main_light_image=None,
             background=False,
             behind_area=None,
+            collision=False,
         ),
         PropData(
             id="candle_wall_church_interior1",
@@ -1502,6 +1504,7 @@ CHURCH_INTERIOR = RoomData(
             main_light_image=None,
             background=False,
             behind_area=None,
+            collision=False,
         ),
         PropData(
             id="candle_wall_church_interior2",

@@ -12,7 +12,7 @@ import pygame as pg
 from my_game.core.input_manager import InputState
 from my_game.core.logger import get_logger
 from my_game.core.renderer import Renderer
-from my_game.core.state_manager import State, logger
+from my_game.core.state_manager import State
 from my_game.werewolf.assets import DialogueFile, Fonts
 from my_game.werewolf.inputs import Action
 from my_game.werewolf.interactions.definitions import ChangeRoom, ObjectKind, Verb
