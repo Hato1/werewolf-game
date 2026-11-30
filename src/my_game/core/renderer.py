@@ -190,3 +190,39 @@ class Renderer:
         # use self.gl_renderer.queue_outline_render_object(self.gl_renderer.create_outline_render_object(surface, intensity,z_index, offset, pixel_size))
         # to draw a surface at a position with outline, z index, and other variables
         # the queue is cleared every frame so you need to queue the render object each frame!
+
+
+class DummyRenderer(Renderer):
+    def __init__(self):
+        self.surface = pg.Surface(SCREEN_SIZE)
+
+    def get_rect(self) -> pg.Rect:
+        return self.surface.get_rect()
+
+    def __call__(  # noqa: PLR0913
+        self,
+        surface: pg.Surface,
+        rect: pg.Rect | None = None,
+        *,
+        fit: bool = False,
+        unlit: bool = False,
+        to_normal: bool = False,
+        to_mask: bool = False,
+    ) -> None:
+        """Draws the given surface to the target rectangle, using the appropriate render backend.
+
+        Args:
+            surface (pg.Surface): The surface to draw.
+            rect (pg.Rect | None): The target rectangle. If None, uses the surface's rect.
+            unlit (bool): If True, draws to the unlit buffer when using GLRenderer.
+            fit (bool): If True, scales the surface to fit the target rectangle.
+            to_normal (bool): If True, draws to the normal buffer when using GLRenderer.
+            to_mask (bool): If True, draws to the mask buffer when using GLRenderer.
+        """
+        if sum([to_normal, to_mask, unlit]) > 1:
+            raise ValueError("Only one of to_normal, to_mask, or unlit can be True at a time.")
+
+        target_rect = rect if rect is not None else surface.get_rect()
+
+        if not to_mask and not to_normal:
+            self.surface.blit(surface, target_rect)

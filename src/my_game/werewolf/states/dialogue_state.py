@@ -4,13 +4,12 @@ import pygame as pg
 
 from my_game.constants import DIALOGUE_ANTI_ALIAS, DIALOGUE_FONT_SIZE, SCREEN_SIZE
 from my_game.core.logger import get_logger
-from my_game.core.renderer import Renderer
+from my_game.core.renderer import DummyRenderer, Renderer
 from my_game.core.state_manager import State
 from my_game.werewolf.assets import Fonts, Images
 from my_game.werewolf.controllers.dialogue import DialogueParser, Line
 from my_game.werewolf.inputs import Action
 from my_game.werewolf.interactions import registry
-from my_game.werewolf.room.props import BACKGROUND_TOWN_HALL
 from my_game.werewolf.state_data import WerewolfState, WerewolfTransitionData
 
 logger = get_logger(__name__)
@@ -251,8 +250,14 @@ class DialogueView(State[WerewolfState, WerewolfTransitionData]):
         super().enter(transition_data, renderer)
         self.renderer = renderer
 
-        # backgrounds
-        self.bg_surf = pg.transform.box_blur(BACKGROUND_TOWN_HALL.image.load(), 2)
+        # Set backdrop
+        current_room = transition_data.current_room
+        if current_room is None:
+            raise ValueError("No current room provided in transition data to dialogue state")
+        dummy_renderer = DummyRenderer()
+        current_room.draw(dummy_renderer)
+        self.bg_surf = dummy_renderer.surface.copy()
+        self.bg_surf = pg.transform.box_blur(self.bg_surf, 2)
         self.bg_rect = self.bg_surf.get_rect(topleft=(0, 0))
 
         # dialogue
