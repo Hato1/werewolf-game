@@ -63,6 +63,9 @@ DEFAULT_THEME = "dark-blue"
 NATIVE_WINDOW_RESOLUTION = (480, 208)
 MULTIPLIER = args.scale
 SCALED_WINDOW_RESOLUTION = (NATIVE_WINDOW_RESOLUTION[0] * MULTIPLIER, NATIVE_WINDOW_RESOLUTION[1] * MULTIPLIER)
+VERTEX_RADIUS = 1
+VERTEX_HIT_RADIUS = 2
+MIN_POLYGON_POINTS_FOR_LINE = 2
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 ROOMS_FILE = PROJECT_ROOT / "src/my_game/werewolf/room/rooms.py"
 
@@ -184,11 +187,11 @@ class RoomViewport(CTkFrame):
         self.drag_start: tuple[int, int] | None = None
         self.drag_start_image_position: tuple[int, int] | None = None
 
-        # Region creation state
+        # Region creation and vertex-editing state
         self.creating_region = False
         self.region_vertices: list[tuple[int, int]] = []
         self.dragging_vertex: tuple[int, int] | None = None
-        self.selected_region_index: int | None = None
+        self.dragging_vertex_index: int | None = None
 
         ### Room Viewport ###
         self.room_top_menu = CTkFrame(self)
@@ -271,6 +274,39 @@ class RoomViewport(CTkFrame):
         if self.drag_start is None:
             self.on_selection_change()
 
+    def _update_region_vertex(self, index: int, new_position: tuple[int, int]) -> None:
+        """Move one vertex of the selected region and persist the change."""
+        old_region = self.app_state.selected
+        if not isinstance(old_region, RegionData) or not 0 <= index < len(old_region.polygon):
+            return
+
+        polygon = list(old_region.polygon)
+        polygon[index] = new_position
+        updated_region = replace(old_region, polygon=tuple(polygon))
+        self.app_state.selected = updated_region
+
+        current_room = self.app_state.current_room
+        new_regions = tuple(r if r != old_region else updated_region for r in current_room.regions)
+        updated_room = replace(current_room, regions=new_regions)
+        self.app_state.room_data[self.app_state.current_room_name] = updated_room
+        self.draw_room(updated_room)
+        if self.drag_start is None:
+            self.on_selection_change()
+
+    def _get_clicked_vertex_index(self, event: Event) -> int | None:
+        """Return the index of a selected region vertex under the cursor, if any."""
+        selected = self.app_state.selected
+        if not isinstance(selected, RegionData):
+            return None
+
+        hit_radius_squared = (VERTEX_HIT_RADIUS * MULTIPLIER) ** 2
+        for index, (x, y) in enumerate(selected.polygon):
+            canvas_x = x * MULTIPLIER
+            canvas_y = y * MULTIPLIER
+            if (event.x - canvas_x) ** 2 + (event.y - canvas_y) ** 2 <= hit_radius_squared:
+                return index
+        return None
+
     def _update_cursor_position(self, event: Event) -> None:
         """Show the cursor position in room coordinates."""
         room_x = round(event.x / MULTIPLIER)
@@ -278,7 +314,7 @@ class RoomViewport(CTkFrame):
         self.cursor_position_label.configure(text=f"Cursor: ({room_x}, {room_y})")
 
     def _on_canvas_press(self, event: Event) -> None:
-        """Handle canvas mouse press - add vertex if creating region, otherwise record drag start."""
+        """Handle canvas mouse press - add/drag vertices or record a position drag start."""
         self._update_cursor_position(event)
         if self.creating_region:
             # Add vertex to region
@@ -296,15 +332,25 @@ class RoomViewport(CTkFrame):
             return
 
         self.drag_start = (event.x, event.y)
+        self.dragging_vertex_index = None
+        self.dragging_vertex = None
+        self.drag_start_image_position = None
+
+        vertex_index = self._get_clicked_vertex_index(event)
+        if vertex_index is not None:
+            selected_region = cast(RegionData, self.app_state.selected)
+            self.dragging_vertex_index = vertex_index
+            self.dragging_vertex = selected_region.polygon[vertex_index]
+            return
 
         selected = self.app_state.selected
         if isinstance(selected, (PropData, CharacterData, NamedPointData)):
             self.drag_start_image_position = selected.position
 
     def _on_canvas_drag(self, event: Event) -> None:
-        """Handle canvas mouse drag - update prop position in real-time."""
+        """Handle canvas mouse drag - update a vertex or prop position in real-time."""
         self._update_cursor_position(event)
-        if self.drag_start is None or self.drag_start_image_position is None:
+        if self.drag_start is None:
             return
 
         event_x: int = event.x
@@ -312,6 +358,14 @@ class RoomViewport(CTkFrame):
 
         delta_x = round((event_x - self.drag_start[0]) / MULTIPLIER)
         delta_y = round((event_y - self.drag_start[1]) / MULTIPLIER)
+
+        if self.dragging_vertex_index is not None and self.dragging_vertex is not None:
+            new_vertex = (self.dragging_vertex[0] + delta_x, self.dragging_vertex[1] + delta_y)
+            self._update_region_vertex(self.dragging_vertex_index, new_vertex)
+            return
+
+        if self.drag_start_image_position is None:
+            return
 
         new_x = self.drag_start_image_position[0] + delta_x
         new_y = self.drag_start_image_position[1] + delta_y
@@ -323,6 +377,8 @@ class RoomViewport(CTkFrame):
         self._update_cursor_position(event)
         self.drag_start = None
         self.drag_start_image_position = None
+        self.dragging_vertex_index = None
+        self.dragging_vertex = None
         # Refresh form after drag is complete
         self.on_selection_change()
 
@@ -404,8 +460,14 @@ class RoomViewport(CTkFrame):
                 outline="",
             )
 
-        if isinstance(self.app_state.selected, PropData):
-            depth_y = self.app_state.selected.draw_order * MULTIPLIER
+        self._draw_selection_overlay()
+
+    def _draw_selection_overlay(self) -> None:
+        """Draw guides and handles for the currently selected room item."""
+        selected = self.app_state.selected
+
+        if isinstance(selected, PropData):
+            depth_y = selected.draw_order * MULTIPLIER
             self.room_canvas.create_line(
                 0,
                 depth_y,
@@ -415,10 +477,9 @@ class RoomViewport(CTkFrame):
                 width=int(2 * MULTIPLIER),
             )
 
-        if isinstance(self.app_state.selected, (PropData, CharacterData)):
-            selected_item = self.app_state.selected
-            image = self.get_prop_image(selected_item)
-            corrected_position = (selected_item.position[0] * MULTIPLIER, selected_item.position[1] * MULTIPLIER)
+        if isinstance(selected, (PropData, CharacterData)):
+            image = self.get_prop_image(selected)
+            corrected_position = (selected.position[0] * MULTIPLIER, selected.position[1] * MULTIPLIER)
             self.room_canvas.create_rectangle(
                 *corrected_position,
                 (corrected_position[0] + image.width()),
@@ -426,10 +487,9 @@ class RoomViewport(CTkFrame):
                 outline="#ffcc00",
                 width=int(1 * MULTIPLIER),
             )
-        elif isinstance(self.app_state.selected, NamedPointData):
-            selected_point = self.app_state.selected
-            corrected_position = (selected_point.position[0] * MULTIPLIER, selected_point.position[1] * MULTIPLIER)
-            radius = int(5 * MULTIPLIER)
+        elif isinstance(selected, NamedPointData):
+            corrected_position = (selected.position[0] * MULTIPLIER, selected.position[1] * MULTIPLIER)
+            radius = int(VERTEX_RADIUS * MULTIPLIER)
             self.room_canvas.create_oval(
                 corrected_position[0] - radius,
                 corrected_position[1] - radius,
@@ -439,6 +499,26 @@ class RoomViewport(CTkFrame):
                 outline="#ffcc00",
                 width=int(2 * MULTIPLIER),
             )
+        elif isinstance(selected, RegionData):
+            scaled_polygon = [(x * MULTIPLIER, y * MULTIPLIER) for x, y in selected.polygon]
+            if len(scaled_polygon) >= MIN_POLYGON_POINTS_FOR_LINE:
+                self.room_canvas.create_polygon(
+                    *sum(scaled_polygon, ()),
+                    outline="#ffcc00",
+                    fill="",
+                    width=int(2 * MULTIPLIER),
+                )
+            radius = int(VERTEX_RADIUS * MULTIPLIER)
+            for canvas_x, canvas_y in scaled_polygon:
+                self.room_canvas.create_oval(
+                    canvas_x - radius,
+                    canvas_y - radius,
+                    canvas_x + radius,
+                    canvas_y + radius,
+                    fill="#ffcc00",
+                    outline="white",
+                    width=int(2 * MULTIPLIER),
+                )
 
     def start_region_creation(self) -> None:
         """Start creating a new region by clicking vertices."""
@@ -481,8 +561,6 @@ class RoomViewport(CTkFrame):
         if not self.creating_region or not self.region_vertices:
             return
 
-        min_vertices_for_line = 2
-
         # Draw lines connecting vertices
         for i in range(len(self.region_vertices) - 1):
             x1, y1 = self.region_vertices[i]
@@ -500,7 +578,7 @@ class RoomViewport(CTkFrame):
         for x, y in self.region_vertices:
             canvas_x = x * MULTIPLIER
             canvas_y = y * MULTIPLIER
-            radius = int(5 * MULTIPLIER)
+            radius = int(VERTEX_RADIUS * MULTIPLIER)
             self.room_canvas.create_oval(
                 canvas_x - radius,
                 canvas_y - radius,
@@ -512,7 +590,7 @@ class RoomViewport(CTkFrame):
             )
 
         # Draw line back to first vertex if at least 2 vertices
-        if len(self.region_vertices) >= min_vertices_for_line:
+        if len(self.region_vertices) >= MIN_POLYGON_POINTS_FOR_LINE:
             x1, y1 = self.region_vertices[-1]
             x2, y2 = self.region_vertices[0]
             self.room_canvas.create_line(
