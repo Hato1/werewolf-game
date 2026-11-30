@@ -814,7 +814,7 @@ INN_EXTERIOR = RoomData(
         ),
         PropData(
             id="ground_marks",
-            description="marks on the ground",
+            description="Marks on the ground",
             image=Images.DRAG_MARKS,
             normal_image=Images.DRAG_MARKS_NORMAL,
             position=(133, 165),
@@ -869,7 +869,7 @@ INN_EXTERIOR = RoomData(
             walk_to_interact=False,
             interactions=(),
             main_light_image=None,
-            background=False,
+            background=True,
             behind_area=None,
         ),
         PropData(
