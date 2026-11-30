@@ -10,6 +10,7 @@ from my_game.werewolf.assets import Fonts, Images
 from my_game.werewolf.controllers.dialogue import DialogueParser, Line
 from my_game.werewolf.inputs import Action
 from my_game.werewolf.interactions import registry
+from my_game.werewolf.interactions.flags import Flags
 from my_game.werewolf.state_data import WerewolfState, WerewolfTransitionData
 
 logger = get_logger(__name__)
@@ -264,7 +265,6 @@ class DialogueView(State[WerewolfState, WerewolfTransitionData]):
         if not self.transition_data.dialogue:
             raise ValueError("No dialogue provided in transition data to dialogue state")
         self.dialogue_parser = DialogueParser(self.transition_data.dialogue)
-        self.dialogue_parser.set_node("Start")
         talkers = self.dialogue_parser.get_talkers()
         talker = ""
         for t in talkers:
@@ -274,13 +274,86 @@ class DialogueView(State[WerewolfState, WerewolfTransitionData]):
         # characters
         self.player = Converser("player", is_player=True)
         self.talker = Converser(talker, flipx=True)
+
+        if not self.transition_data.flags:
+            self.transition_data.flags = Flags({})
+
+        print(self.transition_data.flags)
+
+        if self.transition_data.flags and "ch1" not in self.transition_data.flags.values.values():
+            self.transition_data.flags.set("ch1", value=True)
+
+        self.dialogue_parser.set_node(self.determine_start())
         self.next_line()
+
+    def exit(self) -> WerewolfTransitionData:
+        if self.transition_data.flags:
+            self.transition_data.flags.set("use_item", value=False)
+
+        print(self.transition_data.flags)
+        return self.transition_data
+
+    def determine_start(self) -> str:
+        if self.transition_data.flags is None:
+            return "Start"
+        elif self.get_flag("ch1"):
+            match self.talker.id:
+                case "Peddler":
+                    return self.determine_start_peddler()
+                case "Mayor":
+                    return self.determine_start_mayor()
+                case _:
+                    return "Start"
+        elif self.get_flag("ch2"):
+            return "Start"
+        else:
+            return "Start"
+
+    def determine_start_mayor(self) -> str:
+        if self.transition_data.flags:
+            self.transition_data.flags.set("talked_mayor", value=True)
+
+        if self.get_flag("mayor_men") and self.get_flag("mayor_taxman") and self.get_flag("mayor_merchant"):
+            return "Done"
+        elif self.get_flag("has_lantern_oil"):
+            return "Ask_Lantern"
+
+        return "Start"
+
+    def determine_start_peddler(self) -> str:
+        if self.get_flag("use_item"):
+            return "Item"
+        elif not self.get_flag("talked_mayor"):
+            return "Pre-Mayor"
+        elif not self.get_flag("coin_bag_used"):
+            return "Coin_Bag"
+        else:
+            return "Start"
+
+    def get_flag(self, flag):
+        if not self.transition_data.flags or flag not in self.transition_data.flags.values:
+            return False
+        else:
+            return self.transition_data.flags.get(flag)
+
+    def temp_set_flags(self, pos):
+        if len(self.player.line.options) > 0 and self.transition_data.flags:
+            line = self.player.line.options[pos]
+            if self.talker.id == "Mayor":
+                match line.jump:
+                    case "Men":
+                        self.transition_data.flags.set("mayor_men", value=True)
+                    case "Taxman":
+                        self.transition_data.flags.set("mayor_taxman", value=True)
+                    case "Merchant":
+                        self.transition_data.flags.set("mayor_merchant", value=True)
 
     def next_line(self, pos=-1):
         if not self.dialogue_parser:
             logger.error("No dialogue object")
             return
         line = self.dialogue_parser.get_next_line(selected=pos)
+        self.temp_set_flags(pos)
 
         if not line:
             logger.error("No line returned")

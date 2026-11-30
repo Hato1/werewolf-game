@@ -137,7 +137,7 @@ class DialogueParser:
     def get_next_line(self, selected=-1) -> Line:
 
         prior_line = Line("", "", [])
-        if self._pos >= 0:
+        if self._pos > 0:
             prior_line = self._node.lines[self._pos]
 
         if prior_line.jump:

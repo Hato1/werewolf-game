@@ -9,6 +9,19 @@ Mayor: What is it now Heug.
 -> Exit
 ===
 
+title: Ask_Lantern
+---
+player: Hello Mayor.
+Mayor: What is it now Heug.
+-> Ask about the night the Taxman disappeared
+<<jump Taxman>>
+-> Ask about the lack of men
+<<jump Men>>
+-> Ask about the merchant
+<<jump Merchant>>
+-> Exit
+===
+
 title: Taxman
 ---
 player: What do you recall about the night the taxman disappeared? Spare no detail.
@@ -17,7 +30,7 @@ Mayor: Well, I'm afraid I don't know much. You see, I spent most of the night in
 
 player: [I suppose I'll have to ask her about those documents later.]
 
-player: So, he disappeared on the same day he arrived… When did you first see the man?
+player: So, he disappeared on the same day he arrived... When did you first see the man?
 
 Mayor: Oh, I suppose it would have been when he visited the town hall to collect his dues.
 
@@ -47,4 +60,28 @@ player: [Yet still, a mayor should know not to risk the lives of the last men in
 player: I see. Thank you.
 
 player: [Well, if that's true, that certainly explains some things.]
+===
+
+title: Merchant
+---
+player: What's the deal with that merchant I saw on the edge of town? He seems rather paranoid.
+
+Mayor: Oh, that'd be Sellsworth. His full name is Hayman Sellsworth, he's a traveling merchant. He has a hut right on the edge of town, though he only stays there when he's not out peddling his wares elsewhere. You probably saw his house on the way here. As for his nature the man's just a bit skeptical by nature is all. I suppose it takes a certain fastidiousness to make it as a merchant.
+
+player: He was packing up his cart when I arrived, he seemed in a rush to leave... Rather strange for a merchant to pack up and leave right as a potential customer arrives.
+
+Mayor: I suppose so... Perhaps he was a bit on edge after what happened to the taxman.
+
+player: [I'll have to ask the man myself later.]
+===
+
+title: Done
+---
+Mayor: Well then, is that all? I hate to rush off, especially given the situation, but I have much work to do. This whole debacle has put a lot on my plate.
+
+player: [That's probably enough to go off of for now. I may have more questions for her later, though. ]
+
+player: Yes, of course. I'd hate to keep you from your duties.
+
+Mayor: Thank you kindly.
 ===

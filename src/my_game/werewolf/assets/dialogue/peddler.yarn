@@ -1,7 +1,22 @@
 title: Start
 ---
-player: Greetings, my good man!
-Peddler: Greetings to you as well, my good sir. Need anything?
-player: As a matter of fact, yes. I lost some items in transit, and was hoping to see what I can restock.
-Peddler: Unfortunately I I lost some items in transit too and have nothing to sell to you right now.
+Peddler: Well, that all then? Best of luck on yer hunt, lad.
+===
+
+title: Item
+---
+Peddler: Evening.
+player: [I shouldn't show this to him... He'd just think I was trying to sell it.]
+===
+
+title: Coin_Bag
+---
+Peddler: Evening. I was just gettin' ready to pack up. Need anything?
+player: Now where did I put my coin purse...
+===
+
+title: Pre-Mayor
+---
+Peddler: Evening. I was just gettin' ready to pack up. Need anything?
+player: I see a few things on the man's cart I need, but It's best I talk to the Mayor first.
 ===
