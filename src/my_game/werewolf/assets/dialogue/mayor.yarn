@@ -1,5 +1,6 @@
 title: Start
 ---
+player: Hello Mayor.
 Mayor: What is it now Heug.
 -> Ask about the night the Taxman disappeared
 <<jump Taxman>>
@@ -27,7 +28,6 @@ Mayor: I knew the man was scheduled to arrive today, so I spent the morning in m
 Mayor: If you want the finer details, I'd have to refer you to Charlotte or Sister Artemisia. Charlotte's the tavern-keep in charge of the Broken Tooth. It's been closed since the disappearance, but she should still be there at this hour. Sister Artemisia rarely leaves the church, so she'll be easy to find as well. 
 
 player:I'll make sure to check in with them, then.
-<<jump Start>>
 ===
 
 title: Men
@@ -47,5 +47,4 @@ player: [Yet still, a mayor should know not to risk the lives of the last men in
 player: I see. Thank you.
 
 player: [Well, if that's true, that certainly explains some things.]
-<<jump Start>>
 ===

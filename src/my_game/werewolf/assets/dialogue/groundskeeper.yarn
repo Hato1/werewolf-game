@@ -1,15 +1,42 @@
 title: Start
 ---
-Test Character: Yarr! I be the groundskeeper
--> This is really confusing
--> Two of you? There are two of me!
-Test Character: Well look, I'm confused too
-Test Character: But that's no reason to be rude
--> Well what should we do now?
+player: Greetings.
+groundskeeper: Hello.
+-> Ask about the night the Taxman disappeared
+<<jump Taxman>>
+-> Ask about the lack of men
+<<jump Men>>
+-> Ask about the drag marks
+<<jump Drag_Marks>
+-> Exit
 ===
-title: Other
+
+title: Taxman
 ---
-Test Character: What are you doing here?
-Test Character: We don't need your help.
-Test Character: Please leave.
+player: Did you happen to see or hear anything the last night the taxman was seen?
+groundskeeper: Nope. Was working.
+player: At night?
+groundskeeper: Yep. Moon gives enough light.
+===
+
+title Men
+---
+player: I couldn't help but notice, there appears to be a lack of men in the town.
+groundskeeper: Ye?
+player: There a reason for that?
+groundskeeper: Do we need em?
+player: Men? I would say -
+groundskeeper: No, A reason. Just how it is here.
+player: I see.
+===
+
+title: Drag_Marks
+---
+player: Did you notice the drag marks towards the woods outside of town near the inn?
+groundskeeper: Drag marks? You sure that wasn't my wheelbarrow?
+player: Where was it placed?
+groundskeeper: Near the inn, like you said.
+player: And wehre is it now?
+groundskeeper: Lost it.
+player: I see.
 ===

@@ -1,15 +1,7 @@
 title: Start
 ---
-Test Character: I be the peddler, care to buy some wares?
--> This is really confusing
--> Two of you? There are two of me!
-Test Character: Well look, I'm confused too
-Test Character: But that's no reason to be rude
--> Well what should we do now?
-===
-title: Other
----
-Test Character: What are you doing here?
-Test Character: We don't need your help.
-Test Character: Please leave.
+player: Greetings, my good man!
+Peddler: Greetings to you as well, my good sir. Need anything?
+player: As a matter of fact, yes. I lost some items in transit, and was hoping to see what I can restock.
+Peddler: Unfortunately I I lost some items in transit too and have nothing to sell to you right now.
 ===
