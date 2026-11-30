@@ -21,8 +21,8 @@ PLAYER_SMALL = replace(
     PLAYER,
     image=Images.MC_IDLE_SMALL,
     walk_image=Images.MC_WALK_SMALL,
-    normal_image=None,
-    normal_walk_image=None,
+    normal_image=Images.MC_IDLE_SMALL_NORMAL,
+    normal_walk_image=Images.MC_WALK_SMALL_NORMAL,
     # The mini player moves at 60% of the normal speed.
     speed=PLAYER.speed * 0.6,
 )
