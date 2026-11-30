@@ -304,6 +304,21 @@ def test_small_player_walks_slower_than_default() -> None:
     assert small.feet_position[0] - small_start_x < default.feet_position[0] - default_start_x
 
 
+def test_small_player_moves_diagonally_upward() -> None:
+    pg.init()
+    pg.display.set_mode((1, 1))
+    player = Player.from_character_data(PLAYER_SMALL)
+    player.feet_position = (240, 180)
+    start = player.feet_position
+    up_right = InputState(frozenset({Action.UP, Action.RIGHT}), {})
+
+    for _ in range(10):
+        player.update(1 / 60, up_right)
+
+    assert player.feet_position[0] > start[0]
+    assert player.feet_position[1] < start[1]
+
+
 def test_room_state_applies_player_variant_from_initial_room() -> None:
     pg.init()
     pg.display.set_mode((1, 1))

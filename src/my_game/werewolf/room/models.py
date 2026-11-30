@@ -344,10 +344,17 @@ class Character:
         return self.sprite.get_rect(topleft=self.position)
 
     @property
+    def _feet_vector(self) -> pg.Vector2:
+        """Return the exact, unrounded feet point used for movement and clamping."""
+        return pg.Vector2(
+            self.position.x + self.rect.width * 0.5,
+            self.position.y + self.rect.height * 0.95,
+        )
+
+    @property
     def feet_position(self) -> tuple[int, int]:
-        x = self.position_int[0] + self.rect.width * 0.5
-        y = self.position_int[1] + self.rect.height * 0.95
-        return round(x), round(y)
+        feet = self._feet_vector
+        return round(feet.x), round(feet.y)
 
     @feet_position.setter
     def feet_position(self, value: tuple[float, float]) -> None:
@@ -382,11 +389,12 @@ class Character:
             self.position += direction * self.speed * dt
             if direction.x:
                 self.facing_left = direction.x < 0
-            # Clamp the character's position to the screen boundaries using feet_position.
-            self.feet_position = (
-                min(max(self.feet_position[0], 0), SCREEN_SIZE[0]),
-                min(max(self.feet_position[1], 0), SCREEN_SIZE[1]),
-            )
+            # Clamp the unrounded feet point so slow diagonal movement is not lost to rounding.
+            feet = self._feet_vector
+            feet.x = min(max(feet.x, 0), SCREEN_SIZE[0])
+            feet.y = min(max(feet.y, 0), SCREEN_SIZE[1])
+            self.position.x = feet.x - self.rect.width * 0.5
+            self.position.y = feet.y - self.rect.height * 0.95
 
         self.frame_time += dt
         while self.frame_time >= self.FRAME_DURATION:
