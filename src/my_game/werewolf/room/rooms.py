@@ -349,16 +349,6 @@ TOWN_ENTRANCE = RoomData(
     walkable_areas=(),
 )
 
-TOWN_CENTER = RoomData(
-    id="Town Center Room",
-    description="A room set in the town center.",
-    props=(),
-    characters=(),
-    regions=(),
-    points=(),
-    walkable_areas=(),
-)
-
 WOODS = RoomData(
     id="Woods Room",
     description="A room set in the woods.",
