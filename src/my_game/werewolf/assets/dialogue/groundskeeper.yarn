@@ -1,14 +1,26 @@
 title: Start
 ---
-player: Greetings.
-groundskeeper: Hello.
+-> Introduce yourself
+<<jump Intro>>
 -> Ask about the night the Taxman disappeared
 <<jump Taxman>>
 -> Ask about the lack of men
 <<jump Men>>
 -> Ask about the drag marks
-<<jump Drag_Marks>
+<<jump Drag_Marks>>
 -> Exit
+<<jump End>>
+===
+
+title: Intro
+---
+player: Greetings, My name is Heug Budock, Hunter.
+groundskeeper: Just call me M.
+player: Just M?
+groundskeeper: Yep.
+player: ...
+groundskeeper: ...
+player: [I guess she's a woman of few words?]
 ===
 
 title: Taxman
@@ -17,9 +29,10 @@ player: Did you happen to see or hear anything the last night the taxman was see
 groundskeeper: Nope. Was working.
 player: At night?
 groundskeeper: Yep. Moon gives enough light.
+<<jump Start>>
 ===
 
-title Men
+title: Men
 ---
 player: I couldn't help but notice, there appears to be a lack of men in the town.
 groundskeeper: Ye?
@@ -28,6 +41,7 @@ groundskeeper: Do we need em?
 player: Men? I would say -
 groundskeeper: No, A reason. Just how it is here.
 player: I see.
+<<jump Start>>
 ===
 
 title: Drag_Marks
@@ -36,7 +50,16 @@ player: Did you notice the drag marks towards the woods outside of town near the
 groundskeeper: Drag marks? You sure that wasn't my wheelbarrow?
 player: Where was it placed?
 groundskeeper: Near the inn, like you said.
-player: And wehre is it now?
+player: And where is it now?
 groundskeeper: Lost it.
 player: I see.
+<<jump Start>>
+===
+
+title: End
+---
+groundskeeper: That all?
+player: I think so. There's nothing else I can think of.
+groundskeeper: I'll be off, then.
+player: Right...
 ===

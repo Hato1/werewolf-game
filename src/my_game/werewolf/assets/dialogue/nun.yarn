@@ -1,12 +1,24 @@
 title: Start
 ---
-player: Greetings Sister.
-Nun: Welcome, Child of the Two.
+-> Introduce yourself
+<<jump Intro>>
 -> Ask about the night the Taxman disappeared
 <<jump Taxman>>
 -> Ask about the lack of men
 <<jump Men>>
 -> Exit
+<<jump End>>
+===
+
+title: Intro
+---
+player:Greetings Sister. My name is Heug Budock and I am a hunter.
+Nun:Welcome, Child of the Two. The Goddess welcomes any and all into her holy church. I am Sister Artemisia.
+player:Goddess?
+Nun:Ah, yes. The Goddess Artemis. The Great Hunter; Mistress of Change, Nature and the Bow. I believe you must be at least partially familiar.
+player:I see. I didn't realize a Hellenist was the local faith leader.
+Nun:Does my position concern you, hunter? I believe my years of service show I am certainly loyal to this village and its people.
+<<jump Start>>
 ===
 
 title: Taxman
@@ -14,8 +26,10 @@ title: Taxman
 player: Could I ask what you saw the night the Tax Collector was last seen? Spare nothing.
 Nun: I could not guide you towards your truth should I desire it. You seek an answer only the goddess might provide. The evening night preceding the full moon is a time of devout prayer for sisters of the huntress.
 player: Moon? I thought that was the domain of Selene, not Artemis..
-Nun: A scholar's duty is to put forth the same lore passed down through generations. Yet those who are not connected to the divine are mystified to the truth, and retell the that which has been twisted and misinterpreted. As such, the scholar's methods are liable to breed falsehood and fiction, rather than a divine truth, often more complex than many could understand.
+Nun: A scholar's duty is to put forth the same lore passed down through generations. Yet those who are not connected to the divine are mystified to the truth, and retell the that which has been twisted and misinterpreted.
+Nun: As such, the scholar's methods are liable to breed falsehood and fiction, rather than a divine truth, often more complex than many could understand.
 [I do not fully get what she means, but this is going nowhere. In site of what the mayor said, she claims to have seen nothing, so I should probably drop this.]
+<<jump Start>>
 ===
 
 title: Men
@@ -25,14 +39,10 @@ Nun: Indeed, our village has been blessed with many mothers. One might think we 
 player: But where are the men?
 Nun: It matters not. We need only turn to the goddess for our needs.
 player: Right...
+<<jump Start>>
 ===
 
-title: New_Start
+title: End
 ---
-player: Greetings Sister. My name is Heug Budock and I am a hunter.
-Nun: Welcome, Child of the Two. The Goddess welcomes any and all into her holy church. I am Sister Artemisia.
-player: Goddess?
-Nun: Ah, yes. The Goddess Artemis. The Great Hunter; Mistress of Change, Nature,  and the Bow. I believe you must be at least partially familiar.
-player: I see. I didn't realize a Hellenist was the local faith leader.
-Nun: Does my position concern you, hunter? I believe my years of service show I am certainly loyal to this village and its people.
+Nun: May Artemis go with you on your hunts.
 ===

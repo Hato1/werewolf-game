@@ -20,6 +20,7 @@ Mayor: What is it now Heug.
 -> Ask about the merchant
 <<jump Merchant>>
 -> Exit
+<<jump Done>>
 ===
 
 title: Taxman
@@ -73,6 +74,8 @@ player: He was packing up his cart when I arrived, he seemed in a rush to leave.
 Mayor: I suppose so... Perhaps he was a bit on edge after what happened to the taxman.
 
 player: [I'll have to ask the man myself later.]
+
+<<jump Done>>
 ===
 
 title: Done

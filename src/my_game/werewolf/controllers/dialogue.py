@@ -137,7 +137,7 @@ class DialogueParser:
     def get_next_line(self, selected=-1) -> Line:
 
         prior_line = Line("", "", [])
-        if self._pos > 0:
+        if self._pos >= 0:
             prior_line = self._node.lines[self._pos]
 
         if prior_line.jump:
@@ -223,7 +223,7 @@ class DialogueParser:
         lines = dialogue_parsed.split("\n")
         talkers = []
         for line in lines:
-            if ":" in line:
+            if ":" in line and line.strip()[:7] != "title: ":
                 talker = line[: line.index(":")].strip()
                 talker = talker.strip("-> ")
                 if talker:

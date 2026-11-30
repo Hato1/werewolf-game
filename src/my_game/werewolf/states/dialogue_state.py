@@ -278,9 +278,7 @@ class DialogueView(State[WerewolfState, WerewolfTransitionData]):
         if not self.transition_data.flags:
             self.transition_data.flags = Flags({})
 
-        print(self.transition_data.flags)
-
-        if self.transition_data.flags and "ch1" not in self.transition_data.flags.values.values():
+        if self.transition_data.flags and "ch1" not in self.transition_data.flags.values:
             self.transition_data.flags.set("ch1", value=True)
 
         self.dialogue_parser.set_node(self.determine_start())
@@ -289,8 +287,8 @@ class DialogueView(State[WerewolfState, WerewolfTransitionData]):
     def exit(self) -> WerewolfTransitionData:
         if self.transition_data.flags:
             self.transition_data.flags.set("use_item", value=False)
+            self.transition_data.flags.set("coin_bag_used", value=False)
 
-        print(self.transition_data.flags)
         return self.transition_data
 
     def determine_start(self) -> str:
@@ -302,20 +300,21 @@ class DialogueView(State[WerewolfState, WerewolfTransitionData]):
                     return self.determine_start_peddler()
                 case "Mayor":
                     return self.determine_start_mayor()
-                case _:
-                    return "Start"
-        elif self.get_flag("ch2"):
-            return "Start"
-        else:
-            return "Start"
+                case "innkeeper":
+                    return self.determine_start_innkeeper()
+        return "Start"
 
     def determine_start_mayor(self) -> str:
         if self.transition_data.flags:
             self.transition_data.flags.set("talked_mayor", value=True)
 
-        if self.get_flag("mayor_men") and self.get_flag("mayor_taxman") and self.get_flag("mayor_merchant"):
-            return "Done"
-        elif self.get_flag("has_lantern_oil"):
+        if self.get_flag("has_lantern_oil"):
+            return "Ask_Lantern"
+
+        return "Start"
+
+    def determine_start_innkeeper(self) -> str:
+        if self.get_flag("has_lantern_oil"):
             return "Ask_Lantern"
 
         return "Start"
@@ -336,24 +335,11 @@ class DialogueView(State[WerewolfState, WerewolfTransitionData]):
         else:
             return self.transition_data.flags.get(flag)
 
-    def temp_set_flags(self, pos):
-        if len(self.player.line.options) > 0 and self.transition_data.flags:
-            line = self.player.line.options[pos]
-            if self.talker.id == "Mayor":
-                match line.jump:
-                    case "Men":
-                        self.transition_data.flags.set("mayor_men", value=True)
-                    case "Taxman":
-                        self.transition_data.flags.set("mayor_taxman", value=True)
-                    case "Merchant":
-                        self.transition_data.flags.set("mayor_merchant", value=True)
-
     def next_line(self, pos=-1):
         if not self.dialogue_parser:
             logger.error("No dialogue object")
             return
         line = self.dialogue_parser.get_next_line(selected=pos)
-        self.temp_set_flags(pos)
 
         if not line:
             logger.error("No line returned")
