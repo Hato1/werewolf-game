@@ -58,17 +58,23 @@ class Images(StrEnum, metaclass=_ImagesMeta):
     BACKGROUND_FULLMOON = "backgrounds/background_fullmoon.png"
     BACKGROUND_GEO = "backgrounds/background_geo.png"
     BACKGROUND_NIGHTSKY = "backgrounds/background_nightsky.png"
+    BG_GEO2 = "backgrounds/bg_geo2.png"
+    BG_GEO3 = "backgrounds/bg_geo3.png"
+    BG_GRAVEYARD_1 = "backgrounds/bg_graveyard_1.png"
     BACKGROUNDTEST1 = "backgrounds/backgroundtest1.png"
     BACKGROUNDTEST2 = "backgrounds/backgroundtest2.png"
     BACKGROUNDTEST3 = "backgrounds/backgroundtest3.png"
 
     # Church - Cemetary
     CHURCH_CEMETARY = "backgrounds/church-cemetary/church_cemetary.png"
+    CHURCH_CEMETARY_2 = "backgrounds/church-cemetary/church_cemetary_2.png"
 
     # Church - Inside
     BACKGROUND_CHURCH = "backgrounds/church-inside/background_church.png"
     BACKGROUND_CHURCH_NORMALS = "backgrounds/church-inside/background_church_normals.png"
     CHURCH = "backgrounds/church-inside/church.png"
+    CHURCH_INSIDE_1 = "backgrounds/church-inside/church_inside_1.png"
+    CHURCH_INSIDE_2 = "backgrounds/church-inside/church_inside_2.png"
 
     # Church - Outside
     BACKGROUND_TOWN_CHURCH1 = "backgrounds/church-outside/background_town_church1.png"
@@ -103,6 +109,35 @@ class Images(StrEnum, metaclass=_ImagesMeta):
     BACKGROUND_HALL = "backgrounds/town-hall/background_hall.png"
     BACKGROUND_TOWN_HALL_1 = "backgrounds/town-hall/background_town_hall_1.png"
     BACKGROUND_TOWN_HALL_2 = "backgrounds/town-hall/background_town_hall_2.png"
+    BG_HALL_NORMAL = "backgrounds/town-hall/bg_hall_normal.png"
+
+    # Main menu
+    PLAQUE1 = "backgrounds/main_menu/plaque1.png"
+    PLAQUE2 = "backgrounds/main_menu/plaque2.png"
+    PLAQUE_CREDITS = "backgrounds/main_menu/plaque_credits.png"
+    PLAQUE_EXIT = "backgrounds/main_menu/plaque_exit.png"
+    PLAQUE_LOAD = "backgrounds/main_menu/plaque_load.png"
+    PLAQUE_OPTIONS = "backgrounds/main_menu/plaque_options.png"
+    PLAQUE_START = "backgrounds/main_menu/plaque_start.png"
+    TITLE_SCREEN = "backgrounds/main_menu/title_screen.png"
+    TITLE_TEMEREV = "backgrounds/main_menu/title_temerev.png"
+    TITLE_TREE = "backgrounds/main_menu/title_tree.png"
+
+    # Background normals
+    BGS_NORMALS_BACKGROUND1_NORMALS = "backgrounds/bgs_normals/background1_normals.png"
+    BGS_NORMALS_BACKGROUND_INN_DEPTH_MASK = "backgrounds/bgs_normals/background_inn_depth_mask.png"
+    BGS_NORMALS_BACKGROUND_INN_NN = "backgrounds/bgs_normals/background_inn_nn.png"
+    BG_TOWN_CHURCH1_NORMAL = "backgrounds/bgs_normals/bg_town_church1-Normal.png"
+    BG_TOWN_ENTRANCE_NORMAL = "backgrounds/bgs_normals/bg_town_entrance-Normal.png"
+    BG_TOWN_ENTRANCE2_NORMAL = "backgrounds/bgs_normals/bg_town_entrance2-Normal.png"
+    BG_TOWN_HALL_1_NORMAL = "backgrounds/bgs_normals/bg_town_hall_1-Normal.png"
+    BG_TOWN_HALL_2_NORMAL = "backgrounds/bgs_normals/bg_town_hall_2-Normal.png"
+    BG_TOWN_INN1_NORMAL = "backgrounds/bgs_normals/bg_town_inn1-Normal.png"
+    CEMETARY_SHED_NORMAL = "backgrounds/bgs_normals/cemetary_shed-Normal.png"
+    CHURCH_CEMETARY_NORMAL = "backgrounds/bgs_normals/church_cemetary-Normal.png"
+    CHURCH_INSIDE_1_NORMAL = "backgrounds/bgs_normals/church_inside_1-Normal.png"
+    CHURCH_INSIDE_2_NORMAL = "backgrounds/bgs_normals/church_inside_2-Normal.png"
+    WOODS_1_NORMAL = "backgrounds/bgs_normals/woods_1-Normal.png"
 
     # Woods
     WOODS = "backgrounds/woods/woods.png"
@@ -114,6 +149,7 @@ class Images(StrEnum, metaclass=_ImagesMeta):
     CHAR_ELDER_NORMAL = "characters/char_elder_Normal.png"
     CHAR_GRNDK_LIGHT_MASK = "characters/char_grndk-Light Mask.png"
     CHAR_GRNDK_NORMAL = "characters/char_grndk-Normal.png"
+    CHAR_GRNDK_SMALL = "characters/char_grndk_small.png"
     CHAR_GRNDK = "characters/char_grndk.png"
     CHAR_INNK_LIGHT_MASK = "characters/char_innk-Light Mask.png"
     CHAR_INNK = "characters/char_innk.png"
@@ -131,7 +167,10 @@ class Images(StrEnum, metaclass=_ImagesMeta):
     MC_WALK_SMALL = "characters/mc_walk_small.png"
 
     # Miscellaneous
+    JAM_SPLASH = "misc/jam_splash.png"
     PLAYER_PORTRAIT_WOLF = "krita_files/player_portrait_wolf.png"
+    TEMEREV_ICON = "misc/temerev_icon.png"
+    TITLE_WHITE = "misc/title_white.png"
     STUDIO_LIGHT = "misc/studio-light.png"
     STUDIO = "misc/studio.png"
 
@@ -152,6 +191,8 @@ class Images(StrEnum, metaclass=_ImagesMeta):
     BRANCHES1 = "props/branches1.png"
     CHAINS_1 = "props/chains_1.png"
     CHEST_1 = "props/chest_1.png"
+    CHURCH_BENCHES_1 = "props/church_benches_1.png"
+    CHURCH_BENCHES_2 = "props/church_benches_2.png"
     CLOTHES_BASKET_1 = "props/clothes_basket_1.png"
     CLOTHES_BASKET_EMPTY = "props/clothes_basket_empty.png"
     CLOTHES_BASKET_FULL = "props/clothes_basket_full.png"
@@ -163,6 +204,7 @@ class Images(StrEnum, metaclass=_ImagesMeta):
     FLINTLOCK_1 = "props/flintlock_1.png"
     INN_LAMP = "props/inn_lamp.png"
     INN_TABLE = "props/inn_table.png"
+    INN_TABLE_NORMALS = "props/inn_table_normals.png"
     INTERACTABLE_CHURCH_CLOTHES_BASKET = "props/interactable_church_clothes_basket.png"
     INTERACTABLE_GRAVEYARD_CHAINS = "props/interactable_graveyard_chains.png"
     INTERACTABLE_SHED_CHEST = "props/interactable_shed_chest.png"
@@ -177,6 +219,8 @@ class Images(StrEnum, metaclass=_ImagesMeta):
     PIE_TIN1 = "props/pie_tin1.png"
     PIE_TIN2 = "props/pie_tin2.png"
     RAGS_1 = "props/rags_1.png"
+    SIGN1 = "props/sign1.png"
+    SIGN2 = "props/sign2.png"
     SMALL_TREES = "props/small_trees.png"
     SUPPLIES1 = "props/supplies1.png"
     TANKARD_1 = "props/tankard_1.png"
@@ -187,6 +231,28 @@ class Images(StrEnum, metaclass=_ImagesMeta):
     TREE_LARGE_2 = "props/tree_large_2.png"
     TREE_TOPS_TILE = "props/tree_tops_tile.png"
 
+    # Props - normals
+    AMMO_2_NORMAL = "props/props_normals/ammo_2-Normal.png"
+    BOOTS_1_NORMAL = "props/props_normals/boots_1-Normal.png"
+    BOX_COINS_NORMAL = "props/props_normals/box_coins-Normal.png"
+    BRANCHES1_NORMAL = "props/props_normals/branches1-Normal.png"
+    CHAINS_1_NORMAL = "props/props_normals/chains_1-Normal.png"
+    CHEST_1_NORMAL = "props/props_normals/chest_1-Normal.png"
+    CLOTHES_BASKET_FULL_NORMAL = "props/props_normals/clothes_basket_full-Normal.png"
+    DRAG_MARKS_NORMAL = "props/props_normals/drag_marks-Normal.png"
+    INN_LAMP_NORMAL = "props/props_normals/inn_lamp-Normal.png"
+    INN_TABLE_NORMAL = "props/props_normals/inn_table-Normal.png"
+    PROPS_NORMALS_INN_TABLE_NORMALS = "props/props_normals/inn_table_normals.png"
+    PROPS_NORMALS_INTERACTABLE_SHED_HOOK_NN = "props/props_normals/interactable_shed_hook_nn.png"
+    RAGS_1_NORMAL = "props/props_normals/rags_1-Normal.png"
+    SIGN1_NORMAL = "props/props_normals/sign1-Normal.png"
+    SIGN2_NORMAL = "props/props_normals/sign2-Normal.png"
+    TANKARD_2_NORMAL = "props/props_normals/tankard_2-Normal.png"
+
+    # Sequences - Ending
+    IMAGE_0 = "sequences/ending/image_0.png"
+    IMAGE_0_SFW = "sequences/ending/image_0_sfw.png"
+
     # Sequences - Transformation
     SEQUENCE_HEUG_TO_WEREWOLF_0 = "sequences/heug_to_werewolf/image_0.png"
     SEQUENCE_HEUG_TO_WEREWOLF_1 = "sequences/heug_to_werewolf/image_1.png"
@@ -196,6 +262,8 @@ class Images(StrEnum, metaclass=_ImagesMeta):
     SEQUENCE_HEUG_TO_WEREWOLF_5 = "sequences/heug_to_werewolf/image_5.png"
     SEQUENCE_HEUG_TO_WEREWOLF_6 = "sequences/heug_to_werewolf/image_6.png"
     SEQUENCE_HEUG_TO_WEREWOLF_7 = "sequences/heug_to_werewolf/image_7.png"
+    IMAGE_6_SFW = "sequences/heug_to_werewolf/image_6_sfw.png"
+    IMAGE_7_SFW = "sequences/heug_to_werewolf/image_7_sfw.png"
 
     # Interfaces
     ARROW_UP = "arrow_up.png"
