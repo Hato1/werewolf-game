@@ -21,3 +21,31 @@ def point_in_polygon(point: Point, polygon: Polygon) -> bool:
             if x < crossing_x:
                 inside = not inside
     return inside
+
+
+def get_polygon_centroid(vertices: Polygon) -> Point:
+    # Ensure the polygon is closed (first and last vertex match)
+    if vertices[0] != vertices[-1]:
+        vertices = (*vertices, vertices[0])
+
+    area = 0.0
+    cx = 0.0
+    cy = 0.0
+
+    for i in range(len(vertices) - 1):
+        x0, y0 = vertices[i]
+        x1, y1 = vertices[i + 1]
+
+        cross = (x0 * y1) - (x1 * y0)
+        area += cross
+        cx += (x0 + x1) * cross
+        cy += (y0 + y1) * cross
+
+    area *= 0.5
+    if area == 0:
+        raise ValueError("Polygon has zero area (collinear vertices).")
+
+    cx /= 6.0 * area
+    cy /= 6.0 * area
+
+    return (cx, cy)

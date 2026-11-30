@@ -14,11 +14,12 @@ from my_game.core.renderer import Renderer
 from my_game.core.state_manager import State
 from my_game.werewolf.assets import DialogueFile, Fonts
 from my_game.werewolf.inputs import Action
-from my_game.werewolf.interactions.definitions import ObjectKind, Verb
+from my_game.werewolf.interactions.definitions import ChangeRoom, ObjectKind, Verb
 from my_game.werewolf.interactions.executor import InteractionSystem, InteractionTarget
 from my_game.werewolf.interactions.flags import Flags
 from my_game.werewolf.room import rooms
 from my_game.werewolf.room.characters import PLAYER
+from my_game.werewolf.room.geometry import Point, get_polygon_centroid
 from my_game.werewolf.room.loaders import RoomData
 from my_game.werewolf.room.models import Character, Player, Prop, Region, Room
 from my_game.werewolf.state_data import WerewolfState, WerewolfTransitionData
@@ -71,15 +72,32 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
         self.transition_data.current_room = self.room
         return super().exit()
 
-    def _place_player_at_entry(self, entry_point: str | None) -> None:
-        if entry_point is not None:
+    def guess_entry_point(self, next_room: RoomData) -> Point | None:
+        """Try to get the center of the corresponding change_room region for the incoming room, if any."""
+        for region in next_room.regions:
+            for interaction in region.interactions:
+                for effect in interaction.effects:
+                    if isinstance(effect, ChangeRoom):
+                        if effect.room_id == self.room.id:
+                            return get_polygon_centroid(region.polygon)
+        return None
+
+    def _place_player_at_entry(self, entry_point: str | Point | None) -> None:
+        if entry_point is None:
+            return
+        elif isinstance(entry_point, tuple):
+            self.player.feet_position = entry_point
+            return
+        else:
             point = next((p for p in self.room.points if p.id == entry_point), None)
             if point is None:
                 raise KeyError(f"Room {self.room.id!r} has no entry point {entry_point!r}.")
             self.player.feet_position = point.position
 
-    def change_room(self, room: RoomData, *, entry_point: str | None = None) -> None:
+    def change_room(self, room: RoomData, *, entry_point: str | Point | None = None) -> None:
         self.player.cancel_walk()
+        if not entry_point:
+            entry_point = self.guess_entry_point(room)
         self.room.on_exit(self.renderer)
         self.room = Room.from_room_data(room)
         self.room.on_enter(self.renderer)
