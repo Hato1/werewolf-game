@@ -64,6 +64,8 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
         self.renderer = renderer
         if transition_data.flags is not None:
             self.flags = Flags.from_mapping(transition_data.flags)
+        if transition_data.current_room is not None:
+            self.room = transition_data.current_room
         self.room.on_enter(renderer)
 
     def exit(self) -> WerewolfTransitionData:
