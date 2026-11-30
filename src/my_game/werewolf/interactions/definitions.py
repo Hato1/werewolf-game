@@ -21,6 +21,9 @@ class Verb(StrEnum):
     ENTER = auto()
     EXIT = auto()
 
+    # Player collides with region or prop
+    COLLIDE = auto()
+
 
 class ObjectKind(StrEnum):
     """Kind of room object an interaction is attached to."""

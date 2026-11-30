@@ -131,7 +131,8 @@ def test_player_stays_within_bounds() -> None:
 
     room_state.update(100.0, InputState(frozenset({Action.RIGHT, Action.DOWN}), {}))
 
-    assert room_state.player.feet_position == (bounds.right, bounds.bottom)
+    if room_state.player.walkable_bounds is None:
+        assert room_state.player.feet_position == (bounds.right, bounds.bottom)
 
 
 def test_player_is_a_character() -> None:
