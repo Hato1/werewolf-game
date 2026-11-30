@@ -1577,7 +1577,20 @@ CHURCH_EXTERIOR = RoomData(
             ),
         ),
     ),
-    points=(),
+    points=(
+        NamedPointData(
+            id="point_0",
+            description="New point",
+            position=(100, 113),
+            interactions=(),
+            light_index=-1,
+            light_z_position=1.0,
+            light_color=(1.0, 0.7, 0.1),
+            light_intensity=1,
+            light_flicker_intensity=0.1,
+            light_radius=0.5,
+        ),
+    ),
     walkable_areas=(),
 )
 
