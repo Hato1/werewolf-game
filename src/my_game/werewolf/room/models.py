@@ -598,16 +598,19 @@ class Room:
                 draw_order = min(draw_order, prop.draw_order - 1)
         return draw_order
 
-    def draw(self, renderer: Renderer, *, extra_actors: tuple[Character, ...] = ()) -> None:
+    def draw(
+        self, renderer: Renderer, *, extra_actors: tuple[Character, ...] = (), draw_characters: bool = True
+    ) -> None:
         """Draw the room and its contents, including any actors passing through it."""
         draw_events: list[tuple[int, int, Callable[[], None]]] = []
 
         for prop in self.props:
             draw_events.append((prop.draw_order, 0, partial(prop.draw, renderer)))
 
-        for actor in (*self.characters, *extra_actors):
-            draw_order = self._actor_draw_draw_order(actor, self.props)
-            draw_events.append((draw_order, 1, partial(actor.draw, renderer)))
+        if draw_characters:
+            for actor in (*self.characters, *extra_actors):
+                draw_order = self._actor_draw_draw_order(actor, self.props)
+                draw_events.append((draw_order, 1, partial(actor.draw, renderer)))
 
         # Draw all events in order of their draw order and layer.
         for _draw_order, _layer, draw in sorted(draw_events, key=lambda event: (event[0], event[1])):
