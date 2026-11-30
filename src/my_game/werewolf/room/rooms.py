@@ -924,7 +924,7 @@ INN_EXTERIOR = RoomData(
                     effects=(
                         ChangeRoom(
                             room_id="town_hall_exterior",
-                            entry_point=None,
+                            entry_point="from_inn_exterior",
                         ),
                     ),
                     priority=0,
@@ -938,7 +938,7 @@ INN_EXTERIOR = RoomData(
         NamedPointData(
             id="from_inn",
             description="New point",
-            position=(334, 162),
+            position=(336, 168),
             interactions=(),
             light_index=-1,
             light_z_position=1.0,
@@ -1322,6 +1322,18 @@ TOWN_HALL_EXTERIOR = RoomData(
             interactions=(),
             light_index=0,
             light_z_position=1.0,
+            light_color=(1.0, 0.7, 0.1),
+            light_intensity=1,
+            light_flicker_intensity=0.1,
+            light_radius=0.5,
+        ),
+        NamedPointData(
+            id="from_inn_exterior",
+            description="New point",
+            position=(32, 161),
+            interactions=(),
+            light_index=-1,
+            light_z_position=0.9,
             light_color=(1.0, 0.7, 0.1),
             light_intensity=1,
             light_flicker_intensity=0.1,
