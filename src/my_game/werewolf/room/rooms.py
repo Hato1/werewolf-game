@@ -814,7 +814,7 @@ INN_EXTERIOR = RoomData(
         ),
         PropData(
             id="ground_marks",
-            description="What could have made these marks on the ground?",
+            description="marks on the ground",
             image=Images.DRAG_MARKS,
             normal_image=Images.DRAG_MARKS_NORMAL,
             position=(133, 165),
