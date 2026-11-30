@@ -1455,7 +1455,20 @@ CHURCH_INTERIOR = RoomData(
             ),
         ),
     ),
-    points=(),
+    points=(
+        NamedPointData(
+            id="candle_wall_church_interior_1",
+            description="A source of light",
+            position=(390, 31),
+            interactions=(),
+            light_index=1,
+            light_z_position=0.9,
+            light_color=(1.0, 0.7, 0.1),
+            light_intensity=1,
+            light_flicker_intensity=0.1,
+            light_radius=0.5,
+        ),
+    ),
     walkable_areas=(),
 )
 
