@@ -51,6 +51,7 @@ TEST_ROOM = RoomData(
                         WalkTo(),
                         ChangeRoom(
                             room_id="church_cemetary",
+                            entry_point=None,
                         ),
                     ),
                     priority=0,
@@ -113,7 +114,7 @@ TOWN_ENTRANCE = RoomData(
             normal_image=Images.BG_TOWN_ENTRANCE_NORMAL,
             position=(0, 0),
             visible=True,
-            clickable=True,
+            clickable=False,
             clickable_area=None,
             scale=1.0,
             size=None,
@@ -189,7 +190,7 @@ TOWN_ENTRANCE = RoomData(
             normal_image=None,
             position=(272, 79),
             visible=True,
-            clickable=True,
+            clickable=False,
             clickable_area=None,
             scale=1.0,
             size=None,
@@ -208,7 +209,7 @@ TOWN_ENTRANCE = RoomData(
             normal_image=Images.BG_TOWN_ENTRANCE2_NORMAL,
             position=(0, 0),
             visible=True,
-            clickable=True,
+            clickable=False,
             clickable_area=None,
             scale=1.0,
             size=None,
@@ -227,7 +228,7 @@ TOWN_ENTRANCE = RoomData(
             normal_image=None,
             position=(0, 0),
             visible=True,
-            clickable=True,
+            clickable=False,
             clickable_area=None,
             scale=1.0,
             size=None,
@@ -246,7 +247,7 @@ TOWN_ENTRANCE = RoomData(
             normal_image=None,
             position=(0, 0),
             visible=True,
-            clickable=True,
+            clickable=False,
             clickable_area=None,
             scale=1.0,
             size=None,
@@ -265,7 +266,7 @@ TOWN_ENTRANCE = RoomData(
             normal_image=None,
             position=(0, 0),
             visible=True,
-            clickable=True,
+            clickable=False,
             clickable_area=None,
             scale=1.0,
             size=None,
@@ -323,6 +324,7 @@ TOWN_ENTRANCE = RoomData(
                     effects=(
                         ChangeRoom(
                             room_id="town_hall_exterior",
+                            entry_point=None,
                         ),
                     ),
                     priority=0,
@@ -501,6 +503,7 @@ WOODS = RoomData(
                     effects=(
                         ChangeRoom(
                             room_id="INN_EXTERIOR",
+                            entry_point=None,
                         ),
                     ),
                     priority=0,
@@ -640,6 +643,7 @@ INN_INTERIOR = RoomData(
                     effects=(
                         ChangeRoom(
                             room_id="town_hall_exterior",
+                            entry_point=None,
                         ),
                     ),
                     priority=0,
@@ -827,6 +831,7 @@ INN_EXTERIOR = RoomData(
                     effects=(
                         ChangeRoom(
                             room_id="inn_interior",
+                            entry_point=None,
                         ),
                     ),
                     priority=0,
@@ -847,6 +852,7 @@ INN_EXTERIOR = RoomData(
                     effects=(
                         ChangeRoom(
                             room_id="Woods Room",
+                            entry_point=None,
                         ),
                     ),
                     priority=0,
@@ -867,6 +873,7 @@ INN_EXTERIOR = RoomData(
                     effects=(
                         ChangeRoom(
                             room_id="town_hall_exterior",
+                            entry_point=None,
                         ),
                     ),
                     priority=0,
@@ -878,9 +885,9 @@ INN_EXTERIOR = RoomData(
     ),
     points=(
         NamedPointData(
-            id="point_0",
+            id="from_inn",
             description="New point",
-            position=(240, 75),
+            position=(334, 162),
             interactions=(),
             light_index=-1,
             light_z_position=1.0,
@@ -1025,6 +1032,7 @@ TOWN_HALL_INTERIOR = RoomData(
                     effects=(
                         ChangeRoom(
                             room_id="town_hall_exterior",
+                            entry_point=None,
                         ),
                     ),
                     priority=0,
@@ -1152,6 +1160,7 @@ TOWN_HALL_EXTERIOR = RoomData(
                     effects=(
                         ChangeRoom(
                             room_id="town_hall_interior",
+                            entry_point=None,
                         ),
                     ),
                     priority=0,
@@ -1172,6 +1181,7 @@ TOWN_HALL_EXTERIOR = RoomData(
                     effects=(
                         ChangeRoom(
                             room_id="CHURCH_EXTERIOR",
+                            entry_point=None,
                         ),
                     ),
                     priority=0,
@@ -1192,6 +1202,7 @@ TOWN_HALL_EXTERIOR = RoomData(
                     effects=(
                         ChangeRoom(
                             room_id="INN_EXTERIOR",
+                            entry_point=None,
                         ),
                     ),
                     priority=0,
@@ -1212,6 +1223,7 @@ TOWN_HALL_EXTERIOR = RoomData(
                     effects=(
                         ChangeRoom(
                             room_id="Town Entrance Room",
+                            entry_point=None,
                         ),
                     ),
                     priority=0,
@@ -1301,6 +1313,7 @@ CHURCH_INTERIOR = RoomData(
                     effects=(
                         ChangeRoom(
                             room_id="CHURCH_EXTERIOR",
+                            entry_point=None,
                         ),
                     ),
                     priority=0,
@@ -1321,6 +1334,7 @@ CHURCH_INTERIOR = RoomData(
                     effects=(
                         ChangeRoom(
                             room_id="CHURCH_INTERIOR_2",
+                            entry_point=None,
                         ),
                     ),
                     priority=0,
@@ -1448,6 +1462,7 @@ CHURCH_EXTERIOR = RoomData(
                     effects=(
                         ChangeRoom(
                             room_id="church_interior",
+                            entry_point=None,
                         ),
                     ),
                     priority=0,
@@ -1468,6 +1483,7 @@ CHURCH_EXTERIOR = RoomData(
                     effects=(
                         ChangeRoom(
                             room_id="town_hall_exterior",
+                            entry_point=None,
                         ),
                     ),
                     priority=0,
@@ -1488,6 +1504,7 @@ CHURCH_EXTERIOR = RoomData(
                     effects=(
                         ChangeRoom(
                             room_id="church_cemetary",
+                            entry_point=None,
                         ),
                     ),
                     priority=0,
@@ -1653,6 +1670,7 @@ CHURCH_CEMETARY = RoomData(
                     effects=(
                         ChangeRoom(
                             room_id="church_shed",
+                            entry_point=None,
                         ),
                     ),
                     priority=0,
@@ -1673,6 +1691,7 @@ CHURCH_CEMETARY = RoomData(
                     effects=(
                         ChangeRoom(
                             room_id="CHURCH_EXTERIOR",
+                            entry_point=None,
                         ),
                     ),
                     priority=0,
@@ -1800,6 +1819,7 @@ CHURCH_SHED = RoomData(
                     effects=(
                         ChangeRoom(
                             room_id="church_cemetary",
+                            entry_point=None,
                         ),
                     ),
                     priority=0,
@@ -1824,7 +1844,7 @@ CHURCH_INTERIOR_2 = RoomData(
             normal_image=Images.CHURCH_INSIDE_2_NORMAL,
             position=(0, 0),
             visible=True,
-            clickable=True,
+            clickable=False,
             clickable_area=None,
             scale=1.0,
             size=None,
@@ -1901,6 +1921,7 @@ CHURCH_INTERIOR_2 = RoomData(
                     effects=(
                         ChangeRoom(
                             room_id="church_interior",
+                            entry_point=None,
                         ),
                     ),
                     priority=0,

@@ -95,6 +95,8 @@ class ChangeRoom(Effect):
     """Move the player to the room with the given ID."""
 
     room_id: str
+    # NamedPointData.id in the destination room.
+    entry_point: str | None = None
 
 
 @dataclass(frozen=True)
