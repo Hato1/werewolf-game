@@ -389,7 +389,7 @@ WOODS = RoomData(
     props=(
         PropData(
             id="woods",
-            description="woods",
+            description="I dont like this place",
             image=Images.WOODS_1,
             normal_image=Images.WOODS_1_NORMAL,
             position=(0, 0),
@@ -509,7 +509,7 @@ WOODS = RoomData(
         ),
         PropData(
             id="prop_6",
-            description="New prop",
+            description="clouds",
             image=Images.BACKGROUND_CLOUDS,
             normal_image=None,
             position=(0, 0),
@@ -583,7 +583,7 @@ INN_INTERIOR = RoomData(
         ),
         PropData(
             id="tankard",
-            description="An interactable set of graveyard chains.",
+            description="A tankard.",
             image=Images.TANKARD_2,
             normal_image=Images.TANKARD_2_NORMAL,
             position=(130, 114),
@@ -603,7 +603,7 @@ INN_INTERIOR = RoomData(
         ),
         PropData(
             id="table",
-            description="New prop",
+            description="A table.",
             image=Images.INN_TABLE,
             normal_image=Images.INN_TABLE_NORMAL,
             position=(107, 131),
@@ -623,7 +623,7 @@ INN_INTERIOR = RoomData(
         ),
         PropData(
             id="lamp",
-            description="New prop",
+            description="A lamp.",
             image=Images.INN_LAMP,
             normal_image=Images.INN_LAMP_NORMAL,
             position=(169, 103),
@@ -789,7 +789,7 @@ INN_EXTERIOR = RoomData(
         ),
         PropData(
             id="ground_marks",
-            description="New prop",
+            description="What could have made these marks on the ground?",
             image=Images.DRAG_MARKS,
             normal_image=Images.DRAG_MARKS_NORMAL,
             position=(133, 165),
@@ -848,8 +848,8 @@ INN_EXTERIOR = RoomData(
             behind_area=None,
         ),
         PropData(
-            id="prop_5",
-            description="New prop",
+            id="Sign1",
+            description="A sign pointing toward the woods",
             image=Images.SIGN1,
             normal_image=None,
             position=(-16, 112),
