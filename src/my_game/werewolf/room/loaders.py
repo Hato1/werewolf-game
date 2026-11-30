@@ -58,6 +58,8 @@ class PropData:
     # main light mask image for lighting engine
     main_light_image: Images | None = None
     background: bool = False  # For keeping the background during dialogue
+    # Feet-space polygon. Characters whose feet are inside the polygon are drawn behind it.
+    behind_area: Polygon | None = None
 
 
 @dataclass(frozen=True)

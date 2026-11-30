@@ -2,7 +2,7 @@
 
 from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
-from functools import cache
+from functools import cache, partial
 from typing import ClassVar, Self
 
 import pygame as pg
@@ -73,11 +73,12 @@ class Prop:
         scale: Uniform scale factor applied to the image (ignored when size is set).
         size: Exact pixel size to stretch the image to.
         parallax: Parallax effect factor.
-        depth: Rendering depth (higher values render on top).
+        depth: Draw order. Higher values are drawn earlier (further back).
         baseline: Reference point for prop positioning relative to its sprite.
         walk_to_interact: Whether the player walks up to the prop before its interaction triggers.
         id: Stable identifier for interaction references.
         interactions: Interaction rules attached to this prop.
+        behind_area: Feet-space polygon whose occupants draw behind this prop's occluding pass.
     """
 
     id: str
@@ -96,6 +97,7 @@ class Prop:
     baseline: int
     walk_to_interact: bool = False
     interactions: tuple[InteractionData, ...] = ()
+    behind_area: Polygon | None = None
 
     @classmethod
     def from_prop_data(cls, data: PropData) -> Self:
@@ -127,6 +129,7 @@ class Prop:
             walk_to_interact=data.walk_to_interact,
             interactions=data.interactions,
             main_light_mask_sprite=main_light_mask_sprite,
+            behind_area=data.behind_area,
         )
         return prop
 
@@ -139,16 +142,36 @@ class Prop:
         self.visible = False
         self.clickable = False
 
+    @property
+    def has_foreground(self) -> bool:
+        """Whether this prop has a side-dependent occluding pass."""
+        return self.behind_area is not None
+
+    def _draw_sprite(
+        self,
+        renderer: Renderer,
+        sprite: pg.Surface,
+        normal_sprite: pg.Surface | None,
+        main_light_mask_sprite: pg.Surface | None,
+    ) -> None:
+        """Draw one sprite and its lighting layers at the prop's position."""
+        rect = sprite.get_rect(topleft=self.position)
+        renderer(sprite, rect)
+        if normal_sprite:
+            renderer(normal_sprite, rect, to_normal=True)
+        if main_light_mask_sprite:
+            renderer(main_light_mask_sprite, rect, to_mask=True)
+
     def draw(self, renderer: Renderer) -> None:
         """Draw the prop in the room."""
         if not self.visible:
             return
-        rect = self.sprite.get_rect(topleft=self.position)
-        renderer(self.sprite, rect)
-        if self.normal_sprite:
-            renderer(self.normal_sprite, rect, to_normal=True)
-        if self.main_light_mask_sprite:
-            renderer(self.main_light_mask_sprite, rect, to_mask=True)
+        else:
+            self._draw_sprite(renderer, self.sprite, self.normal_sprite, self.main_light_mask_sprite)
+
+    def is_behind_foreground(self, point: Point) -> bool:
+        """Return whether a feet point should draw behind this prop's occluding pass."""
+        return self.behind_area is not None and point_in_polygon(point, self.behind_area)
 
     def get_inventory_sprite(self) -> pg.Surface:
         """Return the sprite used for the inventory."""
@@ -182,6 +205,7 @@ class Character:
         walking: Whether the character moved during the last update.
         id: Stable identifier for interaction references.
         interactions: Interaction rules attached to this character.
+        base_depth: Constant to be added to the character's feet Y position to determine draw order.
     """
 
     SPEED = 200.0
@@ -195,7 +219,7 @@ class Character:
     normal_walk_frames: list[pg.Surface] | None
     portrait: pg.Surface | None
     position: pg.Vector2
-    depth: int
+    base_depth: int
     speed: float
     path: tuple[Point, ...]
     loop: bool
@@ -248,12 +272,12 @@ class Character:
             normal_walk_frames=normal_walk,
             portrait=data.portrait.load() if data.portrait else None,
             position=pg.Vector2(data.position),
-            depth=data.depth,
             speed=data.speed,
             path=data.path,
             loop=data.loop,
             interactions=data.interactions,
             clickable=data.clickable,
+            base_depth=data.depth,
         )
         return character
 
@@ -264,6 +288,11 @@ class Character:
     @property
     def position_int(self) -> tuple[int, int]:
         return round(self.position.x), round(self.position.y)
+
+    @property
+    def depth(self) -> int:
+        print(self.base_depth, self.feet_position[1])
+        return self.base_depth + self.feet_position[1]
 
     def normal_frames(self) -> list[pg.Surface] | None:
         if self.walking:
@@ -292,19 +321,6 @@ class Character:
     @property
     def rect(self) -> pg.Rect:
         return self.sprite.get_rect(topleft=self.position)
-
-    # @property
-    # def feet_rect(self) -> pg.Rect:
-    #     """A rect centered around the character's feet approximately.
-
-    #     Currently unused, but could be used for collision detection.
-    #     """
-    #     return pg.Rect(
-    #         self.position_int[0] + self.rect.width * 0.3,
-    #         self.position_int[1] + self.rect.height * 0.9,
-    #         self.rect.width * 0.4,
-    #         self.rect.height * 0.10,
-    #     )
 
     @property
     def feet_position(self) -> tuple[int, int]:
@@ -571,20 +587,40 @@ class Room:
         for character in self.characters:
             character.update(dt, input_state)
 
-    def draw(self, renderer: Renderer) -> None:
-        """Draw the room and its contents."""
-        for prop in sorted(self.props, key=lambda p: p.depth, reverse=True):
-            prop.draw(renderer)
+    @staticmethod
+    def _actor_draw_depth(actor: Character, props: list[Prop]) -> int:
+        """Return an actor's draw order, pulling it behind occluders when appropriate."""
+        feet = actor.feet_position
+        depth = actor.depth
+        for prop in props:
+            if prop.has_foreground and prop.is_behind_foreground(feet):
+                depth = min(depth, prop.depth - 1)
+        return depth
 
-        prop_and_character: list[Prop | Character] = [*self.props, *self.characters]
-        for sorted_prop_and_character in sorted(prop_and_character, key=lambda p: p.depth, reverse=True):
-            sorted_prop_and_character.draw(renderer)
+    def draw(self, renderer: Renderer, *, extra_actors: tuple[Character, ...] = ()) -> None:
+        """Draw the room and its contents, including any actors passing through it."""
+        draw_events: list[tuple[int, int, Callable[[], None]]] = []
+
+        for prop in self.props:
+            draw_events.append((prop.depth, 0, partial(prop.draw, renderer)))
+
+        for actor in (*self.characters, *extra_actors):
+            depth = self._actor_draw_depth(actor, self.props)
+            draw_events.append((depth, 2, partial(actor.draw, renderer)))
+
+        # Higher depths render first, matching the room data's existing convention.
+        for _depth, _layer, draw in sorted(draw_events, key=lambda event: (-event[0], event[1]), reverse=True):
+            draw()
 
     def get_clicked(self, point: Point) -> Prop | Character | Region | None:
         """Return the topmost clickable object at the given point."""
         clickable_things: list[Prop | Character | Region] = [*self.props, *self.characters, *self.regions]
         clickable_things = [thing for thing in clickable_things if thing.clickable and getattr(thing, "visible", True)]
-        clickable_things.sort(key=lambda obj: obj.depth, reverse=True)
+
+        def click_depth(obj: Prop | Character | Region) -> int:
+            return obj.depth
+
+        clickable_things.sort(key=click_depth)
         for thing in clickable_things:
             if thing.contains_point(point):
                 return thing

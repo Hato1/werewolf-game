@@ -345,7 +345,7 @@ class RoomViewport(CTkFrame):
         self.room_canvas.delete("all")
         self.photo_images.clear()
 
-        objects = sorted(room.props + room.characters, key=lambda item: item.depth, reverse=True)
+        objects = sorted(room.props + room.characters, key=lambda item: item.depth)
 
         for obj in objects:
             image = self.get_prop_image(obj)
@@ -356,6 +356,17 @@ class RoomViewport(CTkFrame):
                 image=image,
                 anchor=NW,
                 # tags=("content", f"props:{index}"),
+            )
+
+        for prop in room.props:
+            if prop.behind_area is None:
+                continue
+            polygon = [(x * MULTIPLIER, y * MULTIPLIER) for x, y in prop.behind_area]
+            self.room_canvas.create_polygon(
+                *sum(polygon, ()),
+                outline="#55ccff",
+                fill="",
+                width=int(1 * MULTIPLIER),
             )
 
         for region in room.regions:

@@ -219,7 +219,7 @@ def _restore_optional(raw_value: str, field_name: str) -> Any:
     normalized = raw_value.strip()
     if normalized.lower() in {"null", "none"}:
         return None
-    if field_name in {"size", "path", "position", "polygon"}:
+    if field_name in {"size", "path", "position", "polygon", "behind_area"}:
         return _restore_tuple(raw_value)
     if field_name in {"image", "walk_image", "normal_image", "normal_walk_image", "portrait"}:
         return Images[normalized]
