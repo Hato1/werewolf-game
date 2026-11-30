@@ -16,3 +16,9 @@ Cheers.
 Nomi
 http://www.thenomi.org
 @the_nomi
+
+
+:::ABOUT m5x7:::
+
+This font is by Daniel Linssen and is free to use.
+https://managore.itch.io/m5x7

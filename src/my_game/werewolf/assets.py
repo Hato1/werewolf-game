@@ -368,6 +368,7 @@ class Sounds(Enum):
 class Fonts(Enum):
     # This monospace font looks best in lowercase at pt size multiples of 6.
     PICO8 = "pico-8.ttf"
+    m5x7 = "m5x7.ttf"
     BITMGOTHIC = "bitmgothic.ttf"
 
     @cache
