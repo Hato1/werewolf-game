@@ -73,7 +73,7 @@ class Prop:
         scale: Uniform scale factor applied to the image (ignored when size is set).
         size: Exact pixel size to stretch the image to.
         parallax: Parallax effect factor.
-        depth: Draw order. Higher values are drawn earlier (further back).
+        draw_order: Draw order. Higher values are drawn earlier (further back).
         baseline: Reference point for prop positioning relative to its sprite.
         walk_to_interact: Whether the player walks up to the prop before its interaction triggers.
         id: Stable identifier for interaction references.
@@ -93,7 +93,7 @@ class Prop:
     scale: float
     size: tuple[int, int] | None
     parallax: float
-    depth: int
+    draw_order: int
     baseline: int
     walk_to_interact: bool = False
     interactions: tuple[InteractionData, ...] = ()
@@ -124,7 +124,7 @@ class Prop:
             scale=data.scale,
             size=data.size,
             parallax=data.parallax,
-            depth=data.depth,
+            draw_order=data.draw_order,
             baseline=data.baseline,
             walk_to_interact=data.walk_to_interact,
             interactions=data.interactions,
@@ -205,7 +205,7 @@ class Character:
         walking: Whether the character moved during the last update.
         id: Stable identifier for interaction references.
         interactions: Interaction rules attached to this character.
-        base_depth: Constant to be added to the character's feet Y position to determine draw order.
+        base_draw_order: Constant to be added to the character's feet Y position to determine draw order.
     """
 
     SPEED = 200.0
@@ -219,7 +219,7 @@ class Character:
     normal_walk_frames: list[pg.Surface] | None
     portrait: pg.Surface | None
     position: pg.Vector2
-    base_depth: int
+    base_draw_order: int
     speed: float
     path: tuple[Point, ...]
     loop: bool
@@ -277,7 +277,7 @@ class Character:
             loop=data.loop,
             interactions=data.interactions,
             clickable=data.clickable,
-            base_depth=data.depth,
+            base_draw_order=data.draw_order,
         )
         return character
 
@@ -290,9 +290,8 @@ class Character:
         return round(self.position.x), round(self.position.y)
 
     @property
-    def depth(self) -> int:
-        print(self.base_depth, self.feet_position[1])
-        return self.base_depth + self.feet_position[1]
+    def draw_order(self) -> int:
+        return self.base_draw_order + self.feet_position[1]
 
     def normal_frames(self) -> list[pg.Surface] | None:
         if self.walking:
@@ -478,7 +477,7 @@ class Region:
     id: str
     description: str
     polygon: Polygon
-    depth: int
+    draw_order: int
     clickable: bool
     interactions: tuple[InteractionData, ...]
 
@@ -588,28 +587,28 @@ class Room:
             character.update(dt, input_state)
 
     @staticmethod
-    def _actor_draw_depth(actor: Character, props: list[Prop]) -> int:
+    def _actor_draw_draw_order(actor: Character, props: list[Prop]) -> int:
         """Return an actor's draw order, pulling it behind occluders when appropriate."""
         feet = actor.feet_position
-        depth = actor.depth
+        draw_order = actor.draw_order
         for prop in props:
             if prop.has_foreground and prop.is_behind_foreground(feet):
-                depth = min(depth, prop.depth - 1)
-        return depth
+                draw_order = min(draw_order, prop.draw_order - 1)
+        return draw_order
 
     def draw(self, renderer: Renderer, *, extra_actors: tuple[Character, ...] = ()) -> None:
         """Draw the room and its contents, including any actors passing through it."""
         draw_events: list[tuple[int, int, Callable[[], None]]] = []
 
         for prop in self.props:
-            draw_events.append((prop.depth, 0, partial(prop.draw, renderer)))
+            draw_events.append((prop.draw_order, 0, partial(prop.draw, renderer)))
 
         for actor in (*self.characters, *extra_actors):
-            depth = self._actor_draw_depth(actor, self.props)
-            draw_events.append((depth, 2, partial(actor.draw, renderer)))
+            draw_order = self._actor_draw_draw_order(actor, self.props)
+            draw_events.append((draw_order, 1, partial(actor.draw, renderer)))
 
-        # Higher depths render first, matching the room data's existing convention.
-        for _depth, _layer, draw in sorted(draw_events, key=lambda event: (-event[0], event[1]), reverse=True):
+        # Draw all events in order of their draw order and layer.
+        for _draw_order, _layer, draw in sorted(draw_events, key=lambda event: (event[0], event[1])):
             draw()
 
     def get_clicked(self, point: Point) -> Prop | Character | Region | None:
@@ -618,7 +617,7 @@ class Room:
         clickable_things = [thing for thing in clickable_things if thing.clickable and getattr(thing, "visible", True)]
 
         def click_depth(obj: Prop | Character | Region) -> int:
-            return obj.depth
+            return obj.draw_order
 
         clickable_things.sort(key=click_depth)
         for thing in clickable_things:

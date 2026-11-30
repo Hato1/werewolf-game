@@ -359,7 +359,7 @@ class RoomViewport(CTkFrame):
         self.room_canvas.delete("all")
         self.photo_images.clear()
 
-        objects = sorted(room.props + room.characters, key=lambda item: item.depth)
+        objects = sorted(room.props + room.characters, key=lambda item: item.draw_order)
 
         for obj in objects:
             image = self.get_prop_image(obj)
@@ -405,7 +405,7 @@ class RoomViewport(CTkFrame):
             )
 
         if isinstance(self.app_state.selected, PropData):
-            depth_y = self.app_state.selected.depth * MULTIPLIER
+            depth_y = self.app_state.selected.draw_order * MULTIPLIER
             self.room_canvas.create_line(
                 0,
                 depth_y,

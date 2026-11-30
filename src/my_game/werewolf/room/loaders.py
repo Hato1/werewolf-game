@@ -28,7 +28,7 @@ class CharacterData:
     scale: float = 1.0
     size: tuple[int, int] | None = None
     speed: float = 200.0
-    depth: int = 0
+    draw_order: int = 0
     path: tuple[Point, ...] = ()
     loop: bool = False
     clickable: bool = True
@@ -51,7 +51,7 @@ class PropData:
     scale: float = 1.0
     size: tuple[int, int] | None = None
     parallax: float = 0.0
-    depth: int = 0
+    draw_order: int = 0
     baseline: int = 0
     walk_to_interact: bool = False
     interactions: tuple[InteractionData, ...] = ()
@@ -69,7 +69,7 @@ class RegionData:
     id: str
     description: str
     polygon: Polygon = field(default_factory=tuple)
-    depth: int = 0
+    draw_order: int = 0
     clickable: bool = True
     interactions: tuple[InteractionData, ...] = ()
 

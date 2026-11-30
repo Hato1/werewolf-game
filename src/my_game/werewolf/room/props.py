@@ -12,7 +12,7 @@ BACKGROUND = PropData(
     image=Images.ROOM_TEST,
     size=(960, 540),
     clickable=False,
-    depth=9999,
+    draw_order=9999,
     id="background",
     background=True,
 )
@@ -22,7 +22,7 @@ STUDIO = PropData(
     image=Images.STUDIO,
     position=(800 // 2, 70 // 2),
     scale=0.025,
-    depth=0,
+    draw_order=0,
     walk_to_interact=True,
     id="studio",
 )
@@ -32,7 +32,7 @@ BACKGROUND_CHURCH_CEMETARY = PropData(
     image=Images.CHURCH_CEMETARY,
     scale=1,
     clickable=False,
-    depth=9999,
+    draw_order=9999,
     id="church_cemetary_background",
 )
 
@@ -41,7 +41,7 @@ BACKGROUND_INN = PropData(
     image=Images.INN,
     scale=1,
     clickable=False,
-    depth=9999,
+    draw_order=9999,
     id="inn_background",
 )
 
@@ -50,7 +50,7 @@ BACKGROUND_TOWN_CENTER = PropData(
     image=Images.BACKGROUND_TOWN_CENTER,
     size=(960 // 2, 540 // 2),
     clickable=False,
-    depth=9999,
+    draw_order=9999,
     id="town_center_background",
 )
 
@@ -59,7 +59,7 @@ BACKGROUND_TOWN_ENTRANCE = PropData(
     image=Images.BACKGROUND_TOWN_ENTRANCE,
     size=(960 // 2, 540 // 2),
     clickable=False,
-    depth=9999,
+    draw_order=9999,
     id="town_entrance_background",
 )
 
@@ -68,7 +68,7 @@ BACKGROUND_TOWN_HALL = PropData(
     image=Images.BACKGROUND_TOWN_HALL_1,
     size=(960 // 2, 540 // 2),
     clickable=False,
-    depth=9999,
+    draw_order=9999,
     id="town_hall_background",
 )
 
@@ -77,7 +77,7 @@ BACKGROUND_WOODS = PropData(
     image=Images.WOODS,
     scale=1,
     clickable=False,
-    depth=9999,
+    draw_order=9999,
     id="woods_background",
 )
 
@@ -87,7 +87,7 @@ GRAVEYARD_CHAINS = PropData(
     position=(300, 150),
     scale=1,
     clickable=True,
-    depth=500,
+    draw_order=500,
     walk_to_interact=True,
     id="graveyard_chains",
 )

@@ -26,7 +26,7 @@ def make_player(feet_position: tuple[int, int], color: pg.Color, *, size: tuple[
         normal_walk_frames=None,
         portrait=None,
         position=pg.Vector2(),
-        base_depth=0,
+        base_draw_order=0,
         speed=0,
         path=(),
         loop=False,
@@ -53,7 +53,7 @@ def make_table(behind_area: tuple[tuple[int, int], ...]) -> Prop:
         scale=1.0,
         size=None,
         parallax=0.0,
-        depth=25,
+        draw_order=25,
         baseline=0,
         behind_area=behind_area,
     )
@@ -64,7 +64,7 @@ def test_player_render_depth_follows_feet_y() -> None:
     lower = make_player((50, 400), pg.Color("green"))
 
     # Lower feet are closer to the camera, so they get the larger draw depth.
-    assert lower.depth > higher.depth
+    assert lower.draw_order > higher.draw_order
 
 
 def test_player_behind_table_is_visible_through_foreground_gap() -> None:
@@ -96,7 +96,7 @@ def test_occluder_fields_survive_source_generation() -> None:
         description="A table.",
         image=Images.INN_TABLE,
         position=(107, 131),
-        depth=25,
+        draw_order=25,
         behind_area=((107, 120), (155, 120), (155, 225), (107, 225)),
     )
     room = RoomData(id="inn", description="The inn.", props=(prop,))
