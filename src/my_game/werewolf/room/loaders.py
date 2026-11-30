@@ -62,6 +62,7 @@ class PropData:
     background: bool = False  # For keeping the background during dialogue
     # Feet-space polygon. Characters whose feet are inside the polygon are drawn behind it.
     behind_area: Polygon | None = None
+    collision: bool = False
 
 
 @dataclass(frozen=True)
@@ -74,6 +75,7 @@ class RegionData:
     draw_order: int = 0
     clickable: bool = True
     interactions: tuple[InteractionData, ...] = ()
+    walkable_area: bool = False
 
 
 @dataclass(frozen=True)
