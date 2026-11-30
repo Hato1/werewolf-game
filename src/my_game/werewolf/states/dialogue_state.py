@@ -264,10 +264,16 @@ class DialogueView(State[WerewolfState, WerewolfTransitionData]):
         if not self.transition_data.dialogue:
             raise ValueError("No dialogue provided in transition data to dialogue state")
         self.dialogue_parser = DialogueParser(self.transition_data.dialogue)
+        self.dialogue_parser.set_node("Start")
+        talkers = self.dialogue_parser.get_talkers()
+        talker = ""
+        for t in talkers:
+            if t != "player":
+                talker = t
 
         # characters
         self.player = Converser("player", is_player=True)
-        self.talker = Converser(self.dialogue_parser.get_talker(), flipx=True)
+        self.talker = Converser(talker, flipx=True)
         self.next_line()
 
     def next_line(self, pos=-1):

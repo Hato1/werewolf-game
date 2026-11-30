@@ -2,11 +2,21 @@ from dataclasses import dataclass
 
 from my_game.werewolf.assets import DialogueFile
 
+# todo: Implement escape characters
+# todo: Handle indentation properly
+
+
+class YarnFormatError(Exception):
+    def __init__(self, message):
+        self.message = message
+        super().__init__(self.message)
+
 
 @dataclass
 class Option:
     option: str
     jump: str | None = None
+    name: str = ""
 
 
 @dataclass
@@ -21,95 +31,201 @@ class Line:
 @dataclass
 class Node:
     title: str
-    lines: list
+    lines: list[Line]
+
+
+@dataclass
+class Script:
+    nodes: dict[str, Node]
 
 
 class DialogueParser:
-    def __init__(self, dialogue: DialogueFile):
-        self.pos = -1
-        self.dialogue = dialogue
-        self.node = self.__find_read_node(self.dialogue, "Start")
-
-    def __read_option(self, node, line):
-        split_index = 0
-        if line.count(":") > 0:
-            split_index = line.index(":")
+    def __init__(self, dialogue: DialogueFile, *, load_unvalidated=False):
+        self._pos = -1
+        self._dialogue = dialogue
+        self._script: Script
+        self._node: Node
+        if load_unvalidated:
+            self.unvalidated_load_file()
         else:
-            split_index = line.index(">")
+            self.load_file()
 
-        if len(node.lines) > 0 and len(node.lines[len(node.lines) - 1].options) > 0:
-            node.lines[len(node.lines) - 1].options.append(Option(line[split_index + 1 :].strip()))
+    def __load_title(self, line_text) -> str:
+        title = line_text[7:].strip()
+        self._script.nodes[title] = Node(title, [])
+        return title
+
+    def __read_option(self, line_text, title) -> None:
+        lines = self._script.nodes[title].lines
+        name = ""
+        text = ""
+
+        if line_text.count(":") > 0:
+            text = line_text[line_text.index(":") + 1 :].strip()
+            name = line_text[line_text.index(">") : line_text.index(":")].strip()
         else:
-            line_node = Line("", "", [Option(line[split_index + 1 :].strip())])
-            node.lines.append(line_node)
+            text = line_text[line_text.index(">") + 1 :].strip()
 
-    def __read_jump(self, node, line):
-        jump_to = line.lower().strip()[7:].strip().strip(">")
-        if len(node.lines) == 0:
-            node.lines.append(Line("", "", [], jump=jump_to))
-        elif len(node.lines[len(node.lines) - 1].options) == 0:
-            node.lines[len(node.lines) - 1].jump = jump_to
+        if len(lines) > 0 and len(lines[len(lines) - 1].options) > 0:
+            lines[len(lines) - 1].options.append(Option(text))
         else:
-            node.lines[len(node.lines) - 1].options[len(node.lines[len(node.lines) - 1].options) - 1].jump = jump_to
+            line_node = Line("", "", [Option(text, name=name)])
+            lines.append(line_node)
 
-    def __find_read_node(self, dialogue_file: DialogueFile, title: str) -> Node:
+    def __read_jump(self, line_text, title) -> None:
+        lines = self._script.nodes[title].lines
+        jump_to = line_text.strip()[7:].strip("> ")
 
+        if len(lines) == 0:
+            lines.append(Line("", "", [], jump=jump_to))
+        elif len(lines[len(lines) - 1].options) == 0:
+            lines[len(lines) - 1].jump = jump_to
+        else:
+            lines[len(lines) - 1].options[len(lines[len(lines) - 1].options) - 1].jump = jump_to
+
+    def __read_dialogue(self, line_text, title) -> None:
+        lines = self._script.nodes[title].lines
+
+        if ":" in line_text:
+            colon_index = line_text.index(":")
+            line_node = Line(line_text[:colon_index].strip(), line_text[colon_index + 1 :].strip(), [])
+            lines.append(line_node)
+        else:
+            line_node = Line("", line_text.strip(), [])
+            lines.append(line_node)
+
+    def load_file(self) -> None:
+        self.validate_file()
+        self.unvalidated_load_file()
+
+    def unvalidated_load_file(self) -> None:
         # Loads the file and splits it
-        dialogue = dialogue_file.load()
-        lines = dialogue.split("\n")
+        dialogue = self._dialogue.load()
+        lines_text = dialogue.split("\n")
+        self._script = Script({})
+        self._node = Node("", [])
 
-        # Sets up necessary variables
-        node = Node(title, [])
-        in_text = False
+        title = ""
 
-        for line in lines:
-            if line.strip() == "":  # Check for blank lines
+        for line_text in lines_text:
+            if line_text.strip() == "":  # Check for blank lines
                 continue
             # Check for the beginning of a block
-            elif not in_text and line.strip()[:7] == "title: " and line[7:].strip().lower() == title.lower():
-                in_text = True
-            # Checks text within a block
-            elif in_text:
-                if line.strip() == "---":  # Beginning of section
-                    continue
-                elif line.strip() == "===":  # End of section
-                    break
-                elif line.strip()[:2] == "->":  # Option
-                    self.__read_option(node, line)
-                elif line.strip().lower()[:7] == "<<jump ":  # Jump
-                    self.__read_jump(node, line)
-                # This should only be standard dialogue lines
-                else:
-                    colon_index = line.index(":")
-                    line_node = Line(line[:colon_index].strip(), line[colon_index + 1 :].strip(), [])
-                    node.lines.append(line_node)
-        self.pos = -1
-        return node
+            elif line_text.strip()[:7] == "title: ":
+                title = self.__load_title(line_text)
+                if len(self._script.nodes) == 1:  # Sets the first node as the starting point
+                    self._node = self._script.nodes[title]
+            elif line_text.strip() == "---":  # Beginning of section
+                continue
+            elif line_text.strip() == "===":  # End of section
+                title = ""
+            elif line_text.strip()[:2] == "->":  # Option
+                self.__read_option(line_text, title)
+            elif line_text.strip()[:7] == "<<jump ":  # Jump
+                self.__read_jump(line_text, title)
+            # This should only be standard dialogue lines
+            else:
+                self.__read_dialogue(line_text, title)
+
+    def set_node(self, title):
+        if title not in self._script.nodes:
+            YarnFormatError("Title " + title + " missing from yarn file")
+        else:
+            self._pos = -1
+            self._node = self._script.nodes[title]
 
     def get_next_line(self, selected=-1) -> Line:
 
         prior_line = Line("", "", [])
-        if self.pos >= 0:
-            prior_line = self.node.lines[self.pos]
+        if self._pos >= 0:
+            prior_line = self._node.lines[self._pos]
 
         if prior_line.jump:
-            self.node = self.__find_read_node(self.dialogue, prior_line.jump)
+            self.set_node(prior_line.jump)
             return self.get_next_line(-1)
         elif selected >= 0 and len(prior_line.options) > selected and prior_line.options[selected].jump:
-            self.node = self.__find_read_node(self.dialogue, prior_line.options[selected].jump)
+            self.set_node(prior_line.options[selected].jump)
             return self.get_next_line(-1)
 
-        self.pos += 1
+        self._pos += 1
 
-        if self.pos >= len(self.node.lines):
+        if self._pos >= len(self._node.lines):
             line = Line("", "", [], done=True)
             return line
 
-        line = self.node.lines[self.pos]
+        line = self._node.lines[self._pos]
         return line
 
-    def get_talker(self) -> str:
-        for line in self.node.lines:
-            if line.name != "player":
-                return line.name
-        return "player"
+    def validate_file(self):
+        dialogue = self._dialogue.load()
+        lines_text = dialogue.split("\n")
+
+        row = 0
+        title = ""
+        just_in_title = False
+        titles = [str]
+        jump_tos = [(str, int)]
+
+        for line_text in lines_text:
+            row += 1
+
+            if line_text.strip() == "":  # Check for blank lines
+                continue
+            elif line_text.strip()[:7] == "title: ":
+                self.__validate_title(line_text, title, row, titles)
+                just_in_title = True
+            elif title == "" and line_text.strip()[:7] != "title: ":
+                YarnFormatError("Expected title on line " + str(row))
+            elif just_in_title and line_text.strip() != "---":
+                YarnFormatError("--- required after title " + title)
+            elif not just_in_title and line_text.strip() == "---":
+                YarnFormatError("Improper --- placement on line " + str(row))
+            elif just_in_title and line_text.strip() == "---":
+                just_in_title = False
+                continue
+            elif line_text.strip() == "===":
+                title = ""
+            elif line_text.strip()[:6] == "<<jump":
+                self.__validate_jump(line_text, row)
+
+        self.__validate_jump_locations(jump_tos, titles)
+
+    def __validate_title(self, line_text, title, row, titles):
+        if title != "":
+            YarnFormatError(
+                "Previous title "
+                + title
+                + " not closed. Cannot parse title "
+                + line_text[7:].strip()
+                + " on line "
+                + str(row)
+            )
+        else:
+            title = line_text[7:].strip()
+            titles.append(title)
+
+    def __validate_jump(self, line_text, row):
+        if ">" not in line_text:
+            YarnFormatError("jump command not closed on line " + str(row))
+        jump_to = line_text.strip()[7:].strip("> ")
+        if " " in jump_to or "\t" in jump_to:
+            YarnFormatError("Invalid character in jump to title on line " + str(row))
+
+    def __validate_jump_locations(self, jump_tos, titles):
+        for jump, row in jump_tos:
+            for title in titles:
+                if jump == title:
+                    break
+            YarnFormatError("Jump to unknown title " + str(jump) + " on line " + str(row))
+
+    def get_talkers(self) -> list[str]:
+        dialogue_parsed = self._dialogue.load()
+        lines = dialogue_parsed.split("\n")
+        talkers = []
+        for line in lines:
+            if ":" in line:
+                talker = line[: line.index(":")].strip()
+                talker = talker.strip("-> ")
+                if talker:
+                    talkers.append(talker)
+        return talkers
