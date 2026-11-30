@@ -230,7 +230,7 @@ TOWN_ENTRANCE = RoomData(
         behind_area=None,
     ), PropData(
         id="night_sky",
-        description="It’s a strange night tonight.",
+        description="Its a strange night tonight.",
         image=Images.BACKGROUND_NIGHTSKY,
         normal_image=None,
         position=(0, 0),
