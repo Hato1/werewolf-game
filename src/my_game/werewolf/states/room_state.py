@@ -71,16 +71,29 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
         self.transition_data.current_room = self.room
         return super().exit()
 
-    def change_room(self, room: RoomData) -> None:
+    def _place_player_at_entry(self, entry_point: str | None) -> None:
+        if entry_point is not None:
+            point = next((p for p in self.room.points if p.id == entry_point), None)
+            if point is None:
+                raise KeyError(f"Room {self.room.id!r} has no entry point {entry_point!r}.")
+            self.player.feet_position = point.position
+
+    def change_room(self, room: RoomData, *, entry_point: str | None = None) -> None:
         self.player.cancel_walk()
         self.room.on_exit(self.renderer)
         self.room = Room.from_room_data(room)
         self.room.on_enter(self.renderer)
+        self._place_player_at_entry(entry_point)
         self._reset_proximity_state()
 
     def _reset_proximity_state(self) -> None:
         """Forget transient proximity state, treating points at the player's feet as occupied."""
-        self.active_region_ids = set()
+        # Reset active regions based on the player's current position.
+        # This skips any ENTER/EXIT interactions for regions the player is already in.
+        # This is useful for changing rooms without immediately triggering another changeroom interaction.
+        self.active_region_ids = {
+            region.id for region in self.room.regions if region.contains_point(self.player.feet_position)
+        }
 
     def _dispatch_proximity(self, target: InteractionTarget, verb: Verb) -> None:
         """Dispatch a non-click interaction without falling back to a description."""

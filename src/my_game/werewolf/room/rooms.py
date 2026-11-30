@@ -642,8 +642,8 @@ INN_INTERIOR = RoomData(
                     verb=Verb.ENTER,
                     effects=(
                         ChangeRoom(
-                            room_id="town_hall_exterior",
-                            entry_point=None,
+                            room_id="INN_EXTERIOR",
+                            entry_point="from_inn",
                         ),
                     ),
                     priority=0,

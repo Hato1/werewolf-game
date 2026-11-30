@@ -47,7 +47,7 @@ class InteractionContext(Protocol):
 
     def show_message(self, text: str) -> None: ...
 
-    def change_room(self, room: RoomData) -> None: ...
+    def change_room(self, room: RoomData, *, entry_point: str | None) -> None: ...
 
     def enter_dialogue_state(self, dialogue: DialogueFile) -> None: ...
 
@@ -137,8 +137,8 @@ class InteractionSystem:
         match effect:
             case Describe(text=text):
                 ctx.show_message(text if text is not None else target.description)
-            case ChangeRoom(room_id=room_id):
-                ctx.change_room(get_room(room_id))
+            case ChangeRoom(room_id=room_id, entry_point=entry_point):
+                ctx.change_room(get_room(room_id), entry_point=entry_point)
             case EnterDialogue(dialogue=dialogue):
                 ctx.enter_dialogue_state(dialogue)
             case SetFlag(flag=flag, value=value):
