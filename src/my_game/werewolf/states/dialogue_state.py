@@ -92,12 +92,13 @@ class Converser:
 
         if self.id.strip() == line.name.strip():
             self.says = line.dialogue
-            self.says_surf = pg.Font.render(
-                self.FONT, self.says, DIALOGUE_ANTI_ALIAS, pg.Color("White"), None, self.textbox_width - self.BORDER * 2
-            )
-            self.says_rect = self.says_surf.get_rect(topleft=self.textbox_rect.__getattribute__("topleft"))
-        else:
+        elif self.id == "player" and len(line.options) > 0:
             self.says = ""
+
+        self.says_surf = pg.Font.render(
+            self.FONT, self.says, DIALOGUE_ANTI_ALIAS, pg.Color("White"), None, self.textbox_width - self.BORDER * 2
+        )
+        self.says_rect = self.says_surf.get_rect(topleft=self.textbox_rect.__getattribute__("topleft"))
 
         self.display_option()
 
@@ -126,7 +127,7 @@ class Converser:
 
             self.opt_1_surf = pg.Font.render(
                 self.FONT,
-                o1_adder + "* " + self.opt_1,
+                o1_adder + "-> " + self.opt_1,
                 DIALOGUE_ANTI_ALIAS,
                 o1_color,
                 None,
@@ -138,7 +139,7 @@ class Converser:
 
             self.opt_2_surf = pg.Font.render(
                 self.FONT,
-                o2_adder + "* " + self.opt_2,
+                o2_adder + "-> " + self.opt_2,
                 DIALOGUE_ANTI_ALIAS,
                 o2_color,
                 None,
@@ -237,14 +238,14 @@ class DialogueView(State[WerewolfState, WerewolfTransitionData]):
         self.bg_surf = pg.transform.box_blur(BACKGROUND_TOWN_HALL.image.load(), 2)
         self.bg_rect = self.bg_surf.get_rect(topleft=(0, 0))
 
-        # characters
-        self.player = Converser("player", is_player=True)
-        self.talker = Converser("innkeeper", flipx=True)
-
         # dialogue
         if not self.transition_data.dialogue:
             raise ValueError("No dialogue provided in transition data to dialogue state")
-        self.dialogue_parser = DialogueParser(self.player.id, self.talker.id, self.transition_data.dialogue)
+        self.dialogue_parser = DialogueParser(self.transition_data.dialogue)
+
+        # characters
+        self.player = Converser("player", is_player=True)
+        self.talker = Converser(self.dialogue_parser.get_talker(), flipx=True)
         self.next_line()
 
     def next_line(self, pos=-1):

@@ -1,15 +1,51 @@
 title: Start
 ---
-Test Character: I'm Ms Mayor. May I take your coat?
--> This is really confusing
--> Two of you? There are two of me!
-Test Character: Well look, I'm confused too
-Test Character: But that's no reason to be rude
--> Well what should we do now?
+Mayor: What is it now Heug.
+-> Ask about the night the Taxman disappeared
+<<jump Taxman>>
+-> Ask about the lack of men
+<<jump Men>>
+-> Exit
 ===
-title: Other
+
+title: Taxman
 ---
-Test Character: What are you doing here?
-Test Character: We don't need your help.
-Test Character: Please leave.
+player: What do you recall about the night the taxman disappeared? Spare no detail.
+
+Mayor: Well, I'm afraid I don't know much. You see, I spent most of the night in my office. He'd collected earlier that morning, so I had a number of papers that needed filing. Routine documents and records, and the like that I have to file each time dues are collected.
+
+player: [I suppose I'll have to ask her about those documents later.]
+
+player: So, he disappeared on the same day he arrived… When did you first see the man?
+
+Mayor: Oh, I suppose it would have been when he visited the town hall to collect his dues.
+
+player: [You suppose?]
+
+Mayor: I knew the man was scheduled to arrive today, so I spent the morning in my office, waiting. I believe he arrived around [1:30 in the afternoon] We spoke for about an hour, then he left. Didn't see him after that, but I'm told he visited the church and the pub.
+
+Mayor: If you want the finer details, I'd have to refer you to Charlotte or Sister Artemisia. Charlotte's the tavern-keep in charge of the Broken Tooth. It's been closed since the disappearance, but she should still be there at this hour. Sister Artemisia rarely leaves the church, so she'll be easy to find as well. 
+
+player:I'll make sure to check in with them, then.
+<<jump Start>>
+===
+
+title: Men
+---
+player: So far, I haven't noticed a single man here, save the merchant outside. Why is that?
+
+Mayor: You see, when the draft came, our village was particularly unlucky, and a large majority of our men were enlisted. And then, about a year ago, those who were left went on a hunting party to slay the Beast of Temerev. Hayman's the only one left now.
+
+player:I see… But why send all the village's men on a hunting party? That seems rather ill-advised.
+
+Mayor: Oh, well you see…
+
+Mayor: To be honest, I couldn't tell you. It was organized by the previous mayor. Always acted without thinking, that man. Not sure what went through his head, probably thought they could take the beast by surprise.
+
+player: [Yet still, a mayor should know not to risk the lives of the last men in his village… Well, there are more pressing matters at hand right now.]
+
+player: I see. Thank you.
+
+player: [Well, if that's true, that certainly explains some things.]
+<<jump Start>>
 ===
