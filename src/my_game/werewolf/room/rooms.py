@@ -346,7 +346,7 @@ TOWN_ENTRANCE = RoomData(
         RegionData(
             id="to_hall_from_entrance",
             description="",
-            polygon=((454, 144), (478, 144), (478, 206), (454, 204), (452, 147), (454, 146)),
+            polygon=((470, 144), (480, 144), (480, 209), (470, 209)),
             draw_order=0,
             clickable=True,
             interactions=(
@@ -533,7 +533,7 @@ WOODS = RoomData(
         RegionData(
             id="to_inn_from_woods",
             description="",
-            polygon=((439, 207), (435, 170), (476, 172), (476, 206)),
+            polygon=((470, 165), (480, 165), (480, 209), (470, 209)),
             draw_order=0,
             clickable=False,
             interactions=(
@@ -894,7 +894,7 @@ INN_EXTERIOR = RoomData(
         RegionData(
             id="to_woods_from_inn",
             description="",
-            polygon=((0, 192), (19, 191), (19, 207), (1, 206)),
+            polygon=((0, 192), (10, 192), (10, 209), (0, 209)),
             draw_order=0,
             clickable=False,
             interactions=(
@@ -915,7 +915,7 @@ INN_EXTERIOR = RoomData(
         RegionData(
             id="to_town_hall_from_inn",
             description="",
-            polygon=((478, 152), (453, 150), (455, 207), (478, 204)),
+            polygon=((470, 149), (480, 149), (480, 209), (470, 209)),
             draw_order=0,
             clickable=False,
             interactions=(
@@ -1232,7 +1232,7 @@ TOWN_HALL_EXTERIOR = RoomData(
         RegionData(
             id="to_town_hall_from_outdoors",
             description="",
-            polygon=((215, 134), (254, 134), (263, 145), (204, 146)),
+            polygon=((215, 134), (254, 134), (261, 143), (206, 143)),
             draw_order=0,
             clickable=False,
             interactions=(
@@ -1253,7 +1253,7 @@ TOWN_HALL_EXTERIOR = RoomData(
         RegionData(
             id="to_church_from_town_hall",
             description="",
-            polygon=((479, 137), (479, 180), (472, 180), (470, 136)),
+            polygon=((480, 137), (480, 180), (470, 180), (470, 137)),
             draw_order=0,
             clickable=False,
             interactions=(
@@ -1274,7 +1274,7 @@ TOWN_HALL_EXTERIOR = RoomData(
         RegionData(
             id="to_inn_from_town_hall",
             description="",
-            polygon=((1, 179), (1, 148), (15, 147), (15, 179)),
+            polygon=((0, 179), (0, 138), (15, 138), (15, 179)),
             draw_order=0,
             clickable=False,
             interactions=(
@@ -1295,7 +1295,7 @@ TOWN_HALL_EXTERIOR = RoomData(
         RegionData(
             id="to_town_entrance_from_town_hall",
             description="",
-            polygon=((133, 207), (328, 207), (323, 201), (140, 199)),
+            polygon=((133, 209), (328, 209), (328, 201), (140, 201)),
             draw_order=0,
             clickable=False,
             interactions=(
@@ -1463,7 +1463,7 @@ CHURCH_INTERIOR = RoomData(
         RegionData(
             id="to_the_altar",
             description="to_the_altar",
-            polygon=((479, 135), (454, 134), (450, 206), (479, 204)),
+            polygon=((470, 134), (480, 134), (480, 209), (470, 209)),
             draw_order=0,
             clickable=True,
             interactions=(
@@ -1643,7 +1643,7 @@ CHURCH_EXTERIOR = RoomData(
         RegionData(
             id="to_town_hall_from_church",
             description="",
-            polygon=((6, 174), (7, 207), (1, 206), (1, 172)),
+            polygon=((10, 170), (10, 209), (0, 209), (0, 170)),
             draw_order=0,
             clickable=False,
             interactions=(
@@ -1870,7 +1870,7 @@ CHURCH_CEMETARY = RoomData(
         RegionData(
             id="to_church_exterior",
             description="to_church_exterior",
-            polygon=((26, 202), (0, 205), (0, 188), (24, 184)),
+            polygon=((10, 209), (0, 209), (0, 184), (10, 184)),
             draw_order=0,
             clickable=True,
             interactions=(
