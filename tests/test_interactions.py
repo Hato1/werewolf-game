@@ -23,6 +23,7 @@ from my_game.werewolf.interactions.definitions import (
     Verb,
     WalkTo,
 )
+from my_game.werewolf.interactions.flags import Flags
 from my_game.werewolf.room import props, rooms
 from my_game.werewolf.room.editor_data import update_room_source
 from my_game.werewolf.room.geometry import point_in_polygon
@@ -313,7 +314,8 @@ def test_once_interaction_falls_back_after_first_use(monkeypatch: pytest.MonkeyP
 
 def test_flags_are_loaded_and_saved_with_transition_data() -> None:
     room_state = make_room_state(RoomData(id="flags_room", description="A room."))
-    transition_data = WerewolfTransitionData(flags={"from_previous": True})
+    flags = Flags.from_mapping({"from_previous": True})
+    transition_data = WerewolfTransitionData(flags=flags)
 
     room_state.enter(transition_data, room_state.renderer)
     assert room_state.get_flag("from_previous")
@@ -322,7 +324,8 @@ def test_flags_are_loaded_and_saved_with_transition_data() -> None:
     returned = room_state.exit()
 
     assert returned is transition_data
-    assert returned.flags == {"from_previous": True, "set_here": True}
+    assert returned.flags
+    assert returned.flags.as_dict() == {"from_previous": True, "set_here": True}
 
 
 def test_flag_interaction_definitions_survive_editor_source_generation() -> None:

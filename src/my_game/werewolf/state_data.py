@@ -5,6 +5,7 @@ from enum import StrEnum, auto
 
 from my_game.core.state_manager import TransitionData
 from my_game.werewolf.assets import DialogueFile
+from my_game.werewolf.interactions.flags import Flags
 from my_game.werewolf.room.models import Room
 
 
@@ -20,7 +21,7 @@ class WerewolfState(StrEnum):
 
 @dataclass
 class WerewolfTransitionData(TransitionData):
-    flags: dict[str, bool] | None = None
+    flags: Flags | None = None
     current_room: Room | None = None
 
     # Dialogue

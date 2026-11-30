@@ -82,7 +82,7 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
         super().enter(transition_data, renderer)
         self.renderer = renderer
         if transition_data.flags is not None:
-            self.flags = Flags.from_mapping(transition_data.flags)
+            self.flags = transition_data.flags
         if transition_data.current_room is not None:
             self.room = transition_data.current_room
         self._apply_player_variant()
@@ -90,7 +90,7 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
 
     def exit(self) -> WerewolfTransitionData:
         """Persist flags before leaving this state."""
-        self.transition_data.flags = self.flags.as_dict()
+        self.transition_data.flags = self.flags
         self.transition_data.current_room = self.room
         return super().exit()
 
@@ -169,7 +169,6 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
 
         # Add to transition data here.
         self.transition_data.dialogue = dialogue
-        self.transition_data.flags = self.flags.as_dict()
 
         self.next_state = WerewolfState.DIALOGUE
         self.done = True
