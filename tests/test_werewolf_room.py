@@ -281,10 +281,27 @@ def test_player_set_appearance_swaps_sprites_and_preserves_runtime_state() -> No
     assert player.sprite.get_size() == Images.MC_IDLE_SMALL.load().get_size()
     assert player.sprite.get_size() != PLAYER.image.load().get_size()
     assert player.normal_sprite is None
+    assert player.speed == PLAYER_SMALL.speed
+    assert player.speed < PLAYER.speed
     assert player.feet_position == (100, 150)
     assert player.facing_left
     assert player.walking
     assert player.frame_index == 3
+
+
+def test_small_player_walks_slower_than_default() -> None:
+    pg.init()
+    pg.display.set_mode((1, 1))
+    right = InputState(frozenset({Action.RIGHT}), {})
+
+    default = Player.from_character_data(PLAYER)
+    small = Player.from_character_data(PLAYER_SMALL)
+    default_start_x = default.feet_position[0]
+    small_start_x = small.feet_position[0]
+    default.update(1.0, right)
+    small.update(1.0, right)
+
+    assert small.feet_position[0] - small_start_x < default.feet_position[0] - default_start_x
 
 
 def test_room_state_applies_player_variant_from_initial_room() -> None:
@@ -296,6 +313,7 @@ def test_room_state_applies_player_variant_from_initial_room() -> None:
 
     assert room_state.player.idle_frames[0].get_size() == Images.MC_IDLE_SMALL.load().get_size()
     assert room_state.player.walk_frames[0].get_size() == Images.MC_IDLE_SMALL.load().get_size()
+    assert room_state.player.speed == PLAYER_SMALL.speed
 
 
 def test_change_room_switches_player_variant_and_uses_entry_point() -> None:
@@ -313,6 +331,7 @@ def test_change_room_switches_player_variant_and_uses_entry_point() -> None:
 
     assert room_state.room.player_variant == "small"
     assert room_state.player.idle_frames[0].get_size() == Images.MC_IDLE_SMALL.load().get_size()
+    assert room_state.player.speed == PLAYER_SMALL.speed
     assert room_state.player.feet_position == (120, 200)
 
     room_state.change_room(
@@ -322,6 +341,7 @@ def test_change_room_switches_player_variant_and_uses_entry_point() -> None:
 
     assert room_state.room.player_variant == "default"
     assert room_state.player.idle_frames[0].get_size() == Images.MC_IDLE.load().get_size()
+    assert room_state.player.speed == PLAYER.speed
     assert room_state.player.feet_position == (40, 80)
 
 

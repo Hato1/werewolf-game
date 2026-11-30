@@ -13,6 +13,7 @@ PLAYER = CharacterData(
     normal_walk_image=Images.MC_WALK_NORMAL,
     normal_image=Images.MC_IDLE_NORMAL,
     scale=1,
+    speed=110.0,
     id="player",
 )
 
@@ -22,6 +23,8 @@ PLAYER_SMALL = replace(
     walk_image=Images.MC_WALK_SMALL,
     normal_image=None,
     normal_walk_image=None,
+    # The mini player moves at 60% of the normal speed.
+    speed=PLAYER.speed * 0.6,
 )
 
 PLAYER_VARIANTS: dict[str, CharacterData] = {

@@ -290,7 +290,7 @@ class Character:
         )
 
     def set_appearance(self, data: CharacterData) -> None:
-        """Swap this character's sprites while preserving its current position and movement."""
+        """Swap this character's variant frames and speed while preserving its current movement."""
         idle, normal_idle, walk, normal_walk = self._load_animation_frames(data)
         feet = self.feet_position
 
@@ -298,6 +298,7 @@ class Character:
         self.normal_idle_frames = normal_idle
         self.walk_frames = walk
         self.normal_walk_frames = normal_walk
+        self.speed = data.speed
         self.description = data.description
         self.portrait = data.portrait.load() if data.portrait else None
         self.feet_position = feet

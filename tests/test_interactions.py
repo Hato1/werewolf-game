@@ -196,7 +196,7 @@ def test_region_enter_and_exit_dispatch_interactions(monkeypatch: pytest.MonkeyP
     room_state.update(0.0, idle)
     assert messages == []
 
-    room_state.update(1.0, InputState(frozenset({Action.RIGHT}), {}))
+    room_state.update(3.0, InputState(frozenset({Action.RIGHT}), {}))
     assert messages == ["exited"]
 
     room_state.update(0.0, idle)

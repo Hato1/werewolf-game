@@ -29,7 +29,7 @@ class CharacterData:
     portrait: Images | None = None
     scale: float = 1.0
     size: tuple[int, int] | None = None
-    speed: float = 200.0
+    speed: float = 150.0
     draw_order: int = 0
     path: tuple[Point, ...] = ()
     loop: bool = False
