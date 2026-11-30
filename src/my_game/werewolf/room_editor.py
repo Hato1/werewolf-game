@@ -14,7 +14,7 @@ from dataclasses import dataclass, fields, replace
 from enum import Enum
 from pathlib import Path
 from tkinter import Event, Misc, TclError
-from tkinter.constants import LEFT, NW, TOP
+from tkinter.constants import LEFT, NW, RIGHT, TOP
 from typing import Any, Literal, NamedTuple, TypeVar, cast, get_args, get_origin
 
 from customtkinter import (
@@ -202,12 +202,16 @@ class RoomViewport(CTkFrame):
         self.save_button = CTkButton(
             self.room_top_menu, text="SAVE ALL CHANGES", command=on_save, fg_color="darkred", hover_color="red"
         )
+        self.cursor_position_label = CTkLabel(
+            self.room_top_menu, text="Cursor: (0, 0)", anchor="e", font=CTkFont(size=20)
+        )
 
         self.room_top_menu.pack(side=TOP, fill="x")
         self.room_select_label.pack(side=LEFT, padx=(20, 0), pady=(10, 10))
         self.room_select_menu.pack(side=LEFT, padx=20, pady=(10, 10))
         self.add_room_button.pack(side=LEFT, padx=(0, 10), pady=(10, 10))
         self.save_button.pack(side=LEFT, padx=20, pady=(10, 10))
+        self.cursor_position_label.pack(side=RIGHT, padx=(0, 20), pady=(10, 10))
 
         self.room_canvas = CTkCanvas(
             self,
@@ -217,6 +221,7 @@ class RoomViewport(CTkFrame):
             highlightthickness=0,
         )
         self.room_canvas.pack(side=LEFT, anchor="nw")
+        self.room_canvas.bind("<Motion>", self._update_cursor_position)
         self.room_canvas.bind("<Button-1>", self._on_canvas_press)
         self.room_canvas.bind("<B1-Motion>", self._on_canvas_drag)
         self.room_canvas.bind("<ButtonRelease-1>", self._on_canvas_release)
@@ -266,8 +271,15 @@ class RoomViewport(CTkFrame):
         if self.drag_start is None:
             self.on_selection_change()
 
+    def _update_cursor_position(self, event: Event) -> None:
+        """Show the cursor position in room coordinates."""
+        room_x = round(event.x / MULTIPLIER)
+        room_y = round(event.y / MULTIPLIER)
+        self.cursor_position_label.configure(text=f"Cursor: ({room_x}, {room_y})")
+
     def _on_canvas_press(self, event: Event) -> None:
         """Handle canvas mouse press - add vertex if creating region, otherwise record drag start."""
+        self._update_cursor_position(event)
         if self.creating_region:
             # Add vertex to region
             canvas_x = event.x
@@ -291,6 +303,7 @@ class RoomViewport(CTkFrame):
 
     def _on_canvas_drag(self, event: Event) -> None:
         """Handle canvas mouse drag - update prop position in real-time."""
+        self._update_cursor_position(event)
         if self.drag_start is None or self.drag_start_image_position is None:
             return
 
@@ -307,6 +320,7 @@ class RoomViewport(CTkFrame):
 
     def _on_canvas_release(self, event: Event) -> None:
         """Handle canvas mouse release - finalize drag."""
+        self._update_cursor_position(event)
         self.drag_start = None
         self.drag_start_image_position = None
         # Refresh form after drag is complete
