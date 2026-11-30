@@ -262,3 +262,39 @@ def test_prop_without_walk_to_interact_triggers_immediately() -> None:
 
     assert room_state.message_surface is not None
     assert room_state.player.target is None
+
+
+def test_message_is_drawn_above_the_player(monkeypatch) -> None:
+    pg.init()
+    pg.display.set_mode((1, 1))
+    room_state = RoomState(RoomData("message room", "A room for messages."))
+    room_state.show_message("Look")
+    assert room_state.message_surface is not None
+
+    draws: list[tuple[pg.Surface, pg.Rect | None, dict[str, object]]] = []
+
+    class RendererStub:
+        rect = pg.Rect(0, 0, SCREEN_SIZE[0], SCREEN_SIZE[1])
+
+        def __call__(self, surface: pg.Surface, rect: pg.Rect | None = None, **kwargs: object) -> None:
+            draws.append((surface, rect, kwargs))
+
+    monkeypatch.setattr(room_state.room, "draw", lambda *args, **kwargs: None)
+    monkeypatch.setattr(room_state.ui, "draw", lambda *args, **kwargs: None)
+    renderer = RendererStub()
+
+    room_state.player.feet_position = (100, 100)
+    first_head = room_state.player.rect
+    room_state.draw(renderer, 0.0)  # type: ignore[arg-type]
+    first_rect = draws[-1][1]
+
+    room_state.player.feet_position = (200, 150)
+    second_head = room_state.player.rect
+    room_state.draw(renderer, 0.0)  # type: ignore[arg-type]
+    second_rect = draws[-1][1]
+
+    assert draws[-1][0] is room_state.message_surface
+    assert first_rect is not None
+    assert second_rect is not None
+    assert first_rect.midbottom == (first_head.centerx, first_head.top - room_state.MESSAGE_DISPLAY_OFFSET)
+    assert second_rect.midbottom == (second_head.centerx, second_head.top - room_state.MESSAGE_DISPLAY_OFFSET)

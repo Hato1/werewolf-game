@@ -41,8 +41,8 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
     MESSAGE_DURATION_MS = 3000
     MESSAGE_FONT_SIZE = 16
     MESSAGE_COLOR = pg.Color("white")
-    # Distance from bottom of the screen to display the message in pixels.
-    MESSAGE_DISPLAY_OFFSET = 8
+    # Gap between a message and the top of the player's head in pixels.
+    MESSAGE_DISPLAY_OFFSET = 0
 
     def __init__(self, room: RoomData | None = None) -> None:
         super().__init__()
@@ -224,7 +224,8 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
         # Render UI before message so messages can appear in text area, rather than behind it
         self.ui.draw(renderer)
         if self.message_surface is not None:
+            player_rect = self.player.rect
             message_rect = self.message_surface.get_rect(
-                midbottom=(renderer.rect.centerx, renderer.rect.bottom - self.MESSAGE_DISPLAY_OFFSET)
+                midbottom=(player_rect.centerx, player_rect.top - self.MESSAGE_DISPLAY_OFFSET)
             )
             renderer(self.message_surface, message_rect, unlit=True)
