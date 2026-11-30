@@ -542,7 +542,7 @@ WOODS = RoomData(
                     effects=(
                         ChangeRoom(
                             room_id="INN_EXTERIOR",
-                            entry_point=None,
+                            entry_point="from_woods",
                         ),
                     ),
                     priority=0,
@@ -552,7 +552,20 @@ WOODS = RoomData(
             ),
         ),
     ),
-    points=(),
+    points=(
+        NamedPointData(
+            id="from_inn_outside",
+            description="New point",
+            position=(442, 187),
+            interactions=(),
+            light_index=-1,
+            light_z_position=0.9,
+            light_color=(1.0, 0.7, 0.1),
+            light_intensity=1,
+            light_flicker_intensity=0.1,
+            light_radius=0.5,
+        ),
+    ),
     walkable_areas=(),
     player_variant="small",
 )
@@ -915,7 +928,7 @@ INN_EXTERIOR = RoomData(
                     effects=(
                         ChangeRoom(
                             room_id="Woods Room",
-                            entry_point=None,
+                            entry_point="from_inn_outside",
                         ),
                     ),
                     priority=0,
@@ -960,7 +973,7 @@ INN_EXTERIOR = RoomData(
             light_radius=0.5,
         ),
         NamedPointData(
-            id="point_1",
+            id="window_light_inn_outside",
             description="New point",
             position=(275, 113),
             interactions=(),
@@ -975,6 +988,18 @@ INN_EXTERIOR = RoomData(
             id="from_townhall_to_inn_exterior",
             description="New point",
             position=(452, 179),
+            interactions=(),
+            light_index=-1,
+            light_z_position=0.9,
+            light_color=(1.0, 0.7, 0.1),
+            light_intensity=1,
+            light_flicker_intensity=0.1,
+            light_radius=0.5,
+        ),
+        NamedPointData(
+            id="from_woods",
+            description="New point",
+            position=(45, 197),
             interactions=(),
             light_index=-1,
             light_z_position=0.9,
