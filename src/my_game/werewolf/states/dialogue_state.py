@@ -21,7 +21,7 @@ class Converser:
     OUTLINE = "#b2972a"
     FILL = "#231509"
     FONT = Fonts.PICO8.load(DIALOGUE_FONT_SIZE)
-    BUTTON_FONT = Fonts.PICO8.load(24)
+    BUTTON_FONT = Fonts.PICO8.load(12)
     OPT_DISP_MAX = 2
     TEXTBOX_HEIGHT = 80
 
@@ -77,6 +77,9 @@ class Converser:
         self.opt_2_rect = self.opt_2_surf.get_rect()
 
         self.pos = -1
+
+        self.count_surf = pg.Surface((0, 0))
+        self.count_rect = self.count_surf.get_rect()
 
         self.up_surf = Images.ARROW_UP.load()
         self.up_rect = self.up_surf.get_rect(topright=(self.textbox_rect.topright))
@@ -149,6 +152,19 @@ class Converser:
                 topleft=(textbox_topleft[0], int(textbox_topleft[1] + self.TEXTBOX_HEIGHT / 2)),
                 size=(self.textbox_width - self.down_rect.width, int(self.TEXTBOX_HEIGHT / 2)),
             )
+
+            self.count_surf = pg.Font.render(
+                self.BUTTON_FONT,
+                str(self.pos + 1) + "/" + str(len(self.line.options)),
+                DIALOGUE_ANTI_ALIAS,
+                pg.Color("White"),
+            )
+            self.count_rect = self.count_surf.get_rect(
+                center=(
+                    int((self.up_rect.left + self.up_rect.right) / 2),
+                    int((self.up_rect.bottom + self.down_rect.top) / 2),
+                )
+            )
         else:
             self.opt_1 = ""
             self.opt_2 = ""
@@ -211,6 +227,7 @@ class Converser:
         if len(self.line.options) > self.OPT_DISP_MAX and self.id == "player":
             renderer(self.up_surf, self.up_rect, unlit=True)
             renderer(self.down_surf, self.down_rect, unlit=True)
+            renderer(self.count_surf, self.count_rect, unlit=True)
 
 
 class DialogueView(State[WerewolfState, WerewolfTransitionData]):
