@@ -98,6 +98,7 @@ class Prop:
     walk_to_interact: bool = False
     interactions: tuple[InteractionData, ...] = ()
     behind_area: Polygon | None = None
+    collision: bool = False
 
     @classmethod
     def from_prop_data(cls, data: PropData) -> Self:
@@ -230,6 +231,7 @@ class Character:
     frame_time: float = 0.0
     interactions: tuple[InteractionData, ...] = ()
     clickable: bool = True
+    walkable_bounds: Region | None = None
 
     @classmethod
     def from_character_data(cls, data: CharacterData) -> Self:
@@ -348,6 +350,9 @@ class Character:
             return delta / step if step else pg.Vector2()
         return delta.normalize()
 
+    def set_walkable_bounds(self, region: Region | None) -> None:
+        self.walkable_bounds = region
+
     def update(self, dt: float, input_state: InputState) -> None:
         direction = self.get_direction(dt, input_state)
         was_walking = self.walking
@@ -357,7 +362,14 @@ class Character:
             self.frame_time = 0.0
 
         if self.walking:
-            self.position += direction * self.speed * dt
+            # restrict player movement to a specific area of the room, when applicable
+            new_position = self.feet_position + direction * self.speed * dt
+            if self.walkable_bounds is not None:
+                if self.walkable_bounds.contains_point((new_position[0], new_position[1])):
+                    self.position += direction * self.speed * dt
+            else:
+                self.position += direction * self.speed * dt
+
             if direction.x:
                 self.facing_left = direction.x < 0
             # Clamp the character's position to the screen boundaries using feet_position.
@@ -480,6 +492,7 @@ class Region:
     draw_order: int
     clickable: bool
     interactions: tuple[InteractionData, ...]
+    walkable_area: bool = False
 
     def enter(self):
         """Called when the player enters the region."""
