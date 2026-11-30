@@ -255,7 +255,7 @@ class DialogueView(State[WerewolfState, WerewolfTransitionData]):
         if current_room is None:
             raise ValueError("No current room provided in transition data to dialogue state")
         dummy_renderer = DummyRenderer()
-        current_room.draw(dummy_renderer, draw_characters=False)
+        current_room.draw(dummy_renderer)
         self.bg_surf = dummy_renderer.surface.copy()
         self.bg_surf = pg.transform.box_blur(self.bg_surf, 2)
         self.bg_rect = self.bg_surf.get_rect(topleft=(0, 0))
