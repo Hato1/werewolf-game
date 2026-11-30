@@ -1,31 +1,42 @@
 title: Start
 ---
-Test Character: Rooms are 50 french shillings
--> Can I get a room here?
-<<jump Rooms>>
--> I'm here to help with your werewolf problem actually
-<<jump Help>>
--> Actually, why do you look like me now?
--> This town really is strange
--> I suddenly have a lot to say so am going to talk until you make me stop talking because this is actually a very interesting place to be, especially because of the werewolf, but also because traveling is a very fun activity, if somewhat dangerous, but that is what makes it so interesting to do also...
--> I suddenly have a lot to say so am going to talk until you make me stop talking because this is actually a very interesting place to be, especially because of the werewolf, but also because traveling is a very fun activity, if somewhat dangerous, but that is what makes it so interesting to do
-Test Character: Well look, I'm confused too
-Test Character: But that's no reason to be rude
-Player: Well what should we do now?
-Test Character: You tell me!
+player: Hello.
+innkeeper: Hello sir.
+-> Ask about the night the Taxman disappeared
+<<jump Taxman>>
+-> Ask about the lack of men
+<<jump Men>>
+-> Exit
 ===
-title: Help
+
+title: Taxman
 ---
-Test Character: Well you shouldn't be.
-Test Character: We don't need your help.
-<<jump End>>
+player: If you please, I must ask what you recall of the night the tax collector was last seen. Any details you recall, no matter how insignificant they may seem to you.
+innkeeper: Sure thing, Sir. The man had been here only a night, waiting until morning for the coach to arrive again, spouting they kind of nonsense any drunk man would. Kept raving about "a sight t'would drive any a lesser man loony" as he put it.
+innkeeper: Then the man ran straight into the woods. Like any sane man would. Whatever he saw was certainly too much for the likes of him, methinks.
+player: Indeed? And you're certain nothing chased him that way?
+innkeeper: Not that I heard, No. But perhaps a bat mistook all those ramblings for mating cries. They were certainly loud enough to carry all the way to the woods.
+innkeeper: Sorry to say I didn't see any of this myself. Just what I heard from a few patrons after the man left. I was taking inventory, see. Had to fulfill a request from Hayman for some supplies when next he came.
+player: Oh, Mr. Sellsworth. Yes, I met him outside of town. Well, I wish you luck in that.
+innkeeper: Much appreciated sir.
 ===
-title: Rooms
+
+title: Men
 ---
-Test Character: We don't have any rooms for you here.
-<<jump End>>
+player: Perhaps this is a strange question, but I've noticed that there are very few men in town.
+innkeeper: Yep. A shame cause I used to have more regulars back then. Had plenty of men who'd been kicked out of their huts for the night, needing a place to rest their heads.
+player: I see. And may I ask what happened?
+innkeeper: These days, the men we still have travel for work. They stop by so rarely these days, so I mostly just get travelers from out of town.
+player: All of them?
+player: Well, some have gone on hunting excursions for the Beast, but so far, none have returned. I fear for their wives to learn of what likely happened to them.
 ===
-title: End
+
+title: New_Start
 ---
-Test Character: Please leave.
+player: Ah, forgive me, I forgot to introduce myself. My name is Heug Budock.
+innkeeper: Pleasure to meet you, Sir Budock. Name's Charlotte, but Miss Ivis is also allowed.
+player: Understood, Miss Ivis. Now, I'm sure you're aware, but I've been sent to investigate our missing taxman. I hope this investigation won't be too much of a bother for you.
+innkeeper: Not at all, Sir. Hosting wayward souls is something I've grown used to as of late. Would you like a drink?
+player: Perhaps later, Miss. I have other tasks to do.
+innkeeper:  Very Well, Sir Budock.
 ===

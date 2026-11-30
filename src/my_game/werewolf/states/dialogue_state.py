@@ -6,7 +6,7 @@ from my_game.constants import DIALOGUE_ANTI_ALIAS, DIALOGUE_FONT_SIZE, SCREEN_SI
 from my_game.core.logger import get_logger
 from my_game.core.renderer import Renderer
 from my_game.core.state_manager import State
-from my_game.werewolf.assets import Fonts
+from my_game.werewolf.assets import Fonts, Images
 from my_game.werewolf.controllers.dialogue import DialogueParser, Line
 from my_game.werewolf.inputs import Action
 from my_game.werewolf.interactions import registry
@@ -19,16 +19,16 @@ logger = get_logger(__name__)
 class Converser:
     BORDER = 4
     OUTLINE = "#b2972a"
-    FILL = "sienna4"
+    FILL = "#231509"
     FONT = Fonts.PICO8.load(DIALOGUE_FONT_SIZE)
-    BUTTON_FONT = Fonts.PICO8.load(24)
+    BUTTON_FONT = Fonts.PICO8.load(12)
     OPT_DISP_MAX = 2
     TEXTBOX_HEIGHT = 80
 
-    def __init__(self, name, *, is_player: bool = False, flipx: bool = False, flipy: bool = False):
+    def __init__(self, id, *, is_player: bool = False, flipx: bool = False, flipy: bool = False):
         self.outline_loc = (0, 0)
         self.pic_loc = (0, 0)
-        self.name = name
+        self.id = id
 
         if is_player:
             self.outline_loc = SCREEN_SIZE
@@ -78,29 +78,35 @@ class Converser:
 
         self.pos = -1
 
-        self.up_surf = pg.Font.render(self.BUTTON_FONT, "up", DIALOGUE_ANTI_ALIAS, pg.Color("White"))
-        self.up_rect = self.up_surf.get_rect(topright=(self.textbox_rect.topright))
+        self.count_surf = pg.Surface((0, 0))
+        self.count_rect = self.count_surf.get_rect()
 
-        self.down_surf = pg.Font.render(self.BUTTON_FONT, "dn", DIALOGUE_ANTI_ALIAS, pg.Color("White"))
+        self.up_surf = Images.ARROW_UP.load()
+        self.up_rect = self.up_surf.get_rect(topright=(self.textbox_rect.topright))
+        self.up_pressed = False
+
+        self.down_surf = Images.ARROW_DOWN.load()
         self.down_rect = self.down_surf.get_rect(bottomright=(self.textbox_rect.bottomright))
+        self.down_pressed = False
 
     def set_line(self, line: Line):
         self.line = line
         self.pos = 0
 
-        if self.name.strip() == line.name.strip():
+        if self.id.strip() == line.name.strip():
             self.says = line.dialogue
-            self.says_surf = pg.Font.render(
-                self.FONT, self.says, DIALOGUE_ANTI_ALIAS, pg.Color("White"), None, self.textbox_width - self.BORDER * 2
-            )
-            self.says_rect = self.says_surf.get_rect(topleft=self.textbox_rect.__getattribute__("topleft"))
-        else:
+        elif self.id == "player" and len(line.options) > 0:
             self.says = ""
+
+        self.says_surf = pg.Font.render(
+            self.FONT, self.says, DIALOGUE_ANTI_ALIAS, pg.Color("White"), None, self.textbox_width - self.BORDER * 2
+        )
+        self.says_rect = self.says_surf.get_rect(topleft=self.textbox_rect.__getattribute__("topleft"))
 
         self.display_option()
 
     def display_option(self):
-        if self.name.strip() == "Player" and len(self.line.options) > 0:
+        if self.id.strip() == "player" and len(self.line.options) > 0:
             o1_color = pg.Color("White")
             o2_color = pg.Color("White")
             o1_adder = ""
@@ -124,7 +130,7 @@ class Converser:
 
             self.opt_1_surf = pg.Font.render(
                 self.FONT,
-                o1_adder + "* " + self.opt_1,
+                o1_adder + "-> " + self.opt_1,
                 DIALOGUE_ANTI_ALIAS,
                 o1_color,
                 None,
@@ -136,7 +142,7 @@ class Converser:
 
             self.opt_2_surf = pg.Font.render(
                 self.FONT,
-                o2_adder + "* " + self.opt_2,
+                o2_adder + "-> " + self.opt_2,
                 DIALOGUE_ANTI_ALIAS,
                 o2_color,
                 None,
@@ -146,11 +152,40 @@ class Converser:
                 topleft=(textbox_topleft[0], int(textbox_topleft[1] + self.TEXTBOX_HEIGHT / 2)),
                 size=(self.textbox_width - self.down_rect.width, int(self.TEXTBOX_HEIGHT / 2)),
             )
+
+            self.count_surf = pg.Font.render(
+                self.BUTTON_FONT,
+                str(self.pos + 1) + "/" + str(len(self.line.options)),
+                DIALOGUE_ANTI_ALIAS,
+                pg.Color("White"),
+            )
+            self.count_rect = self.count_surf.get_rect(
+                center=(
+                    int((self.up_rect.left + self.up_rect.right) / 2),
+                    int((self.up_rect.bottom + self.down_rect.top) / 2),
+                )
+            )
         else:
             self.opt_1 = ""
             self.opt_2 = ""
 
     def change_option(self, *, down=True):
+
+        if down:
+            self.down_surf = Images.ARROW_DOWN_PRESSED.load()
+            self.up_surf = Images.ARROW_UP.load()
+            self.down_rect = self.down_surf.get_rect(bottomright=(self.textbox_rect.bottomright))
+            self.up_rect = self.down_surf.get_rect(topright=(self.textbox_rect.topright))
+            self.down_pressed = True
+            self.up_pressed = False
+        else:
+            self.down_surf = Images.ARROW_DOWN.load()
+            self.up_surf = Images.ARROW_UP_PRESSED.load()
+            self.down_rect = self.down_surf.get_rect(bottomright=(self.textbox_rect.bottomright))
+            self.up_rect = self.down_surf.get_rect(topright=(self.textbox_rect.topright))
+            self.down_pressed = False
+            self.up_pressed = True
+
         if not self.line or len(self.line.options) <= 0:
             return
         elif self.pos > 0 and not down:
@@ -159,9 +194,19 @@ class Converser:
             self.pos += 1
         self.display_option()
 
+    def clear_buttons(self):
+        self.down_surf = Images.ARROW_DOWN.load()
+        self.up_surf = Images.ARROW_UP.load()
+        self.down_rect = self.down_surf.get_rect(bottomright=(self.textbox_rect.bottomright))
+        self.up_rect = self.down_surf.get_rect(topright=(self.textbox_rect.topright))
+        self.down_pressed = False
+        self.up_pressed = False
+
     @property
     def image(self) -> pg.Surface:
-        character = registry.get_character("innkeeper")
+        if self.id == "player":
+            return Images.MC_FACE1.load()
+        character = registry.get_character(self.id)
         portrait = character.portrait
         if not portrait:
             raise ValueError()
@@ -178,9 +223,11 @@ class Converser:
             renderer(self.opt_1_surf, self.opt_1_rect, unlit=True)
         if self.opt_2:
             renderer(self.opt_2_surf, self.opt_2_rect, unlit=True)
-        if len(self.line.options) > self.OPT_DISP_MAX and self.name == "Player":
+
+        if len(self.line.options) > self.OPT_DISP_MAX and self.id == "player":
             renderer(self.up_surf, self.up_rect, unlit=True)
             renderer(self.down_surf, self.down_rect, unlit=True)
+            renderer(self.count_surf, self.count_rect, unlit=True)
 
 
 class DialogueView(State[WerewolfState, WerewolfTransitionData]):
@@ -208,14 +255,14 @@ class DialogueView(State[WerewolfState, WerewolfTransitionData]):
         self.bg_surf = pg.transform.box_blur(BACKGROUND_TOWN_HALL.image.load(), 2)
         self.bg_rect = self.bg_surf.get_rect(topleft=(0, 0))
 
-        # characters
-        self.player = Converser("Player", is_player=True)
-        self.talker = Converser("Test Character", flipx=True)
-
         # dialogue
         if not self.transition_data.dialogue:
             raise ValueError("No dialogue provided in transition data to dialogue state")
-        self.dialogue_parser = DialogueParser(self.player.name, self.talker.name, self.transition_data.dialogue)
+        self.dialogue_parser = DialogueParser(self.transition_data.dialogue)
+
+        # characters
+        self.player = Converser("player", is_player=True)
+        self.talker = Converser(self.dialogue_parser.get_talker(), flipx=True)
         self.next_line()
 
     def next_line(self, pos=-1):
@@ -243,27 +290,32 @@ class DialogueView(State[WerewolfState, WerewolfTransitionData]):
         elif Action.DOWN in actions:
             self.player.change_option(down=True)
 
+    def handle_mouse_dialogue(self, event):
+        if self.player.opt_1_rect.collidepoint(event.pos):
+            if self.player.pos % 2 == 0:
+                self.next_line(self.player.pos)
+            else:
+                self.next_line(self.player.pos - 1)
+        elif self.player.opt_2_rect.collidepoint(event.pos):
+            if self.player.pos % 2 == 0:
+                self.next_line(self.player.pos + 1)
+            else:
+                self.next_line(self.player.pos)
+        elif self.player.up_rect.collidepoint(event.pos):
+            self.player.change_option(down=False)
+        elif self.player.down_rect.collidepoint(event.pos):
+            self.player.change_option(down=True)
+
     def handle_mouse(self, actions: set[Enum], event: pg.Event) -> None:
         if Action.MOUSE_SELECT in actions:
             if len(self.player.line.options) > 0:
-                if self.player.opt_1_rect.collidepoint(event.pos):
-                    if self.player.pos % 2 == 0:
-                        self.next_line(self.player.pos)
-                    else:
-                        self.next_line(self.player.pos - 1)
-                elif self.player.opt_2_rect.collidepoint(event.pos):
-                    if self.player.pos % 2 == 0:
-                        self.next_line(self.player.pos + 1)
-                    else:
-                        self.next_line(self.player.pos)
-                elif self.player.up_rect.collidepoint(event.pos):
-                    self.player.change_option(down=False)
-                elif self.player.down_rect.collidepoint(event.pos):
-                    self.player.change_option(down=True)
+                self.handle_mouse_dialogue(event)
             elif len(self.player.line.options) == 0 and (
                 self.talker.textbox_rect.collidepoint(event.pos) or self.player.textbox_rect.collidepoint(event.pos)
             ):
                 self.next_line()
+        elif self.player.up_pressed or self.player.down_pressed:
+            self.player.clear_buttons()
 
     def handle_event(self, actions, event):
         self.handle_keyboard(actions)

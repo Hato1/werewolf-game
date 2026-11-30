@@ -5,7 +5,6 @@ from enum import StrEnum, auto
 
 from my_game.core.state_manager import TransitionData
 from my_game.werewolf.assets import DialogueFile
-from my_game.werewolf.room.loaders import CharacterData
 from my_game.werewolf.room.models import Room
 
 
@@ -26,4 +25,3 @@ class WerewolfTransitionData(TransitionData):
 
     # Dialogue
     dialogue: DialogueFile | None = None
-    dialogue_partner: CharacterData | None = None
