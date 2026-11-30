@@ -39,7 +39,7 @@ def get_object_kind(target: object) -> ObjectKind:
 
 class RoomState(State[WerewolfState, WerewolfTransitionData]):
     MESSAGE_DURATION_MS = 3000
-    MESSAGE_FONT_SIZE = 18
+    MESSAGE_FONT_SIZE = 16
     MESSAGE_COLOR = pg.Color("white")
     # Distance from bottom of the screen to display the message in pixels.
     MESSAGE_DISPLAY_OFFSET = 8
@@ -47,7 +47,7 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
     def __init__(self, room: RoomData | None = None) -> None:
         super().__init__()
         self.room = Room.from_room_data(room or rooms.INN_INTERIOR)
-        self.message_font = Fonts.PICO8.load(self.MESSAGE_FONT_SIZE)
+        self.message_font = Fonts.m5x7.load(self.MESSAGE_FONT_SIZE)
         # By having only one message surface, we ensure that only one message is shown at a time.
         self.message_surface: pg.Surface | None = None
         self.message_expires_at = 0
