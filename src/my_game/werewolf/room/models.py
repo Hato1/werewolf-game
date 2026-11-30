@@ -511,6 +511,8 @@ class NamedPoint:
         position: Coordinates of the point.
         id: Stable identifier for interaction references.
         interactions: Interaction rules attached to this point.
+        light_z_position: 0 means inside of the camera, 1 means max depth value of the scene(determined by the normal map's opacity). supports numbers outside that range.
+        light_radius: the radius of the 3d sphere used for light calculation. 1 is the height of the window. supports any positive number, negative numbers and 0 will disable lights.
     """
 
     id: str
