@@ -1484,7 +1484,7 @@ CHURCH_INTERIOR = RoomData(
     ),
     points=(
         NamedPointData(
-            id="candle_wall_church_interior_2",
+            id="candle_wall_church_interior_1",
             description="A source of light",
             position=(428, 29),
             interactions=(),
