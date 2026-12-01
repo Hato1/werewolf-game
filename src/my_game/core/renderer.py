@@ -63,7 +63,15 @@ def suggest_resolution_scale():
 
 
 class Renderer:
-    def __init__(self, input_manager: InputManager, *, open_gl: bool, scale_factor: int, fullscreen: bool) -> None:
+    def __init__(
+        self,
+        input_manager: InputManager,
+        *,
+        open_gl: bool,
+        scale_factor: int,
+        fullscreen: bool,
+        icon: pg.Surface | None = None,
+    ) -> None:
         self.options = 0
         self.windowed_scale_factor = scale_factor
         self.scale_factor = scale_factor
@@ -78,6 +86,8 @@ class Renderer:
         if self.fullscreen and sys.platform != "emscripten":
             self.options |= pg.FULLSCREEN
             self.scale_factor = get_available_scales()[-1]
+        if icon:
+            pg.display.set_icon(icon)
         self.screen = self.make_screen()
         self.input_manager.set_screen_scale_factor(self.scale_factor)
 

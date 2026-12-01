@@ -12,6 +12,7 @@ from my_game.constants import DEFAULT_CAPTION
 from my_game.core.input_manager import InputManager, InputState
 from my_game.core.logger import get_logger
 from my_game.core.renderer import Renderer
+from my_game.werewolf.assets import Images
 from my_game.werewolf.controllers.sound import SoundPlayer
 from my_game.werewolf.settings import Settings
 
@@ -157,6 +158,7 @@ class StateManager[StateKey: Hashable, Payload: TransitionData]:
             open_gl=settings.lighting and not force_cpu_renderer,
             scale_factor=settings.resolution_scale,
             fullscreen=settings.fullscreen,
+            icon=Images.TEMEREV_ICON.load(),
         )
 
         self.quit: bool = False  # Set to True to exit program.
