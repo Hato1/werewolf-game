@@ -11,8 +11,6 @@ from my_game.werewolf.controllers.dialogue import DialogueParser, Line
 from my_game.werewolf.inputs import Action
 from my_game.werewolf.interactions import registry
 from my_game.werewolf.interactions.flags import Flags
-from my_game.werewolf.room import rooms
-from my_game.werewolf.room.models import Room
 from my_game.werewolf.state_data import WerewolfState, WerewolfTransitionData
 
 logger = get_logger(__name__)
@@ -329,9 +327,9 @@ class DialogueView(State[WerewolfState, WerewolfTransitionData]):
             self.transition_data.flags.set("use_item", value=False)
             self.transition_data.flags.set("coin_bag_used", value=False)
 
-        if self.transition_data.dialogue == DialogueFile.PROLOGUE:
-            self.transition_data.dialogue = DialogueFile.PROLOGUE_MAYOR
-            self.transition_data.current_room = Room.from_room_data(rooms.TOWN_HALL_INTERIOR)
+        # if self.transition_data.dialogue == DialogueFile.PROLOGUE:
+        #     self.transition_data.dialogue = DialogueFile.PROLOGUE_MAYOR
+        #     self.transition_data.current_room = Room.from_room_data(rooms.TOWN_HALL_INTERIOR)
 
         return self.transition_data
 
@@ -392,9 +390,10 @@ class DialogueView(State[WerewolfState, WerewolfTransitionData]):
             self.done = True
 
             if self.transition_data.dialogue == DialogueFile.PROLOGUE:
-                self.next_state = WerewolfState.DIALOGUE
-                self.transition_data.dialogue = DialogueFile.PROLOGUE_MAYOR
-                self.transition_data.current_room = Room.from_room_data(rooms.TOWN_HALL_INTERIOR)
+                # self.next_state = WerewolfState.DIALOGUE
+                # self.transition_data.dialogue = DialogueFile.PROLOGUE_MAYOR
+                self.next_state = WerewolfState.ROOM
+                # self.transition_data.current_room = Room.from_room_data(rooms.TOWN_HALL_INTERIOR)
             elif self.transition_data.dialogue == DialogueFile.PROLOGUE_MAYOR:
                 self.next_state = WerewolfState.ROOM
             else:

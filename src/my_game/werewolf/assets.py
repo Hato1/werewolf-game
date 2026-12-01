@@ -172,7 +172,6 @@ class Images(StrEnum, metaclass=_ImagesMeta):
 
     # Miscellaneous
     JAM_SPLASH = "misc/jam_splash.png"
-    PLAYER_PORTRAIT_WOLF = "krita_files/player_portrait_wolf.png"
     TEMEREV_ICON = "misc/temerev_icon.png"
     TITLE_WHITE = "misc/title_white.png"
     STUDIO_LIGHT = "misc/studio-light.png"
@@ -186,6 +185,7 @@ class Images(StrEnum, metaclass=_ImagesMeta):
     MC_FACE2 = "portraits/mc_face2.png"
     MERCHANT_FACE1 = "portraits/merchant_face1.png"
     NUN_FACE1 = "portraits/nun_face1.png"
+    PLAYER_PORTRAIT_WOLF = "portraits/player_portrait_wolf.png"
 
     # Props
     AMMO_1 = "props/ammo_1.png"
