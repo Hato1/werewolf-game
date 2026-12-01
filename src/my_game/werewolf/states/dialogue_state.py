@@ -332,8 +332,6 @@ class DialogueView(State[WerewolfState, WerewolfTransitionData]):
         if self.transition_data.dialogue == DialogueFile.PROLOGUE:
             self.transition_data.dialogue = DialogueFile.PROLOGUE_MAYOR
             self.transition_data.current_room = Room.from_room_data(rooms.TOWN_HALL_INTERIOR)
-        elif self.transition_data.dialogue == DialogueFile.PROLOGUE_MAYOR:
-            self.transition_data.current_room = Room.from_room_data(rooms.INN_INTERIOR)
 
         return self.transition_data
 
@@ -399,7 +397,6 @@ class DialogueView(State[WerewolfState, WerewolfTransitionData]):
                 self.transition_data.current_room = Room.from_room_data(rooms.TOWN_HALL_INTERIOR)
             elif self.transition_data.dialogue == DialogueFile.PROLOGUE_MAYOR:
                 self.next_state = WerewolfState.ROOM
-                self.transition_data.current_room = Room.from_room_data(rooms.INN_INTERIOR)
             else:
                 self.next_state = WerewolfState(str(self.transition_data.previous_state))
             return

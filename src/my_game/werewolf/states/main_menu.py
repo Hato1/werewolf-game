@@ -140,7 +140,7 @@ class MainMenu(State[WerewolfState, WerewolfTransitionData]):
         # buttons
         self.buttons = [
             MainMenuButton(self.FONT, Images.PLAQUE_START, WerewolfState.DIALOGUE),
-            MainMenuButton(self.FONT, Images.PLAQUE_LOAD, WerewolfState.RENDER_TEST),
+            MainMenuButton(self.FONT, Images.PLAQUE_LOAD, WerewolfState.DIALOGUE),
             MainMenuButton(self.FONT, Images.PLAQUE_OPTIONS, WerewolfState.OPTIONS_MENU),
             MainMenuButton(self.FONT, Images.PLAQUE_CREDITS, WerewolfState.CREDITS),
         ]
