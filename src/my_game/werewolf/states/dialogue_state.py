@@ -327,10 +327,6 @@ class DialogueView(State[WerewolfState, WerewolfTransitionData]):
             self.transition_data.flags.set("use_item", value=False)
             self.transition_data.flags.set("coin_bag_used", value=False)
 
-        # if self.transition_data.dialogue == DialogueFile.PROLOGUE:
-        #     self.transition_data.dialogue = DialogueFile.PROLOGUE_MAYOR
-        #     self.transition_data.current_room = Room.from_room_data(rooms.TOWN_HALL_INTERIOR)
-
         return self.transition_data
 
     def determine_start(self) -> str:
