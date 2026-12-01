@@ -4,33 +4,40 @@ from my_game.werewolf.assets import Sounds
 from my_game.werewolf.settings import Settings
 
 
-class SoundPlayer:
-    @classmethod
-    def play_sound(cls, sound: Sounds) -> None:
-        if cls.check_settings("sound_effects"):
-            cls.check_init()
+class _SoundPlayer:
+    def __init__(self):
+        pg.mixer.init()
+        self.current_track: pg.Sound | None = None
+
+    def play_sound(self, sound: Sounds) -> None:
+        if self.sound_enabled:
             sound.load().play()
 
-    @classmethod
-    def play_music(cls, sound: Sounds) -> None:
-        if cls.check_settings("music"):
-            cls.check_init()
-            sound.load().play(loops=-1)
+    def play_music(self, sound: Sounds) -> None:
+        if self.music_enabled:
+            self.stop_music()
+            self.current_track = sound.load()
+            self.current_track.play(loops=-1)
 
-    @classmethod
-    def stop_music(cls) -> None:
-        if pg.mixer.get_init():
-            pg.mixer.stop()
+    def stop_music(self) -> None:
+        if self.current_track:
+            self.current_track.stop()
+            self.current_track = None
 
-    @classmethod
-    def check_init(cls):
-        if not pg.mixer.get_init():
-            pg.mixer.init()
+    def check_init(self):
+        pg.mixer.init()
 
-    @classmethod
-    def check_settings(cls, check):
+    @property
+    def sound_enabled(self) -> bool:
+        return self.check_settings("sound_effects")
+
+    @property
+    def music_enabled(self) -> bool:
+        return self.check_settings("music")
+
+    def check_settings(self, check):
         settings = Settings.from_persistent_storage()
         return getattr(settings, check)
 
 
-GLOBAL_SOUND_PLAYER = SoundPlayer()
+SoundPlayer = _SoundPlayer()

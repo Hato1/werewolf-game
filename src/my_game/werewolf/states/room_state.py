@@ -134,8 +134,8 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
         self.room.on_enter(self.renderer)
         self._place_player_at_entry(entry_point)
         self._reset_proximity_state()
-        SoundPlayer.stop_music()
         if room.music:
+            SoundPlayer.stop_music()
             SoundPlayer.play_music(room.music)
 
     def _reset_proximity_state(self) -> None:
