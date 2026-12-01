@@ -108,7 +108,9 @@ class Converser:
             None,
             self.textbox_width - self.BORDER * 2,
         )
-        self.says_rect = self.says_surf.get_rect(topleft=self.textbox_rect.__getattribute__("topleft"))
+        self.says_rect = self.says_surf.get_rect(
+            topleft=(self.textbox_rect.topleft[0] + self.BORDER, self.textbox_rect.topleft[1] + self.BORDER)
+        )
 
         self.display_option()
 
@@ -144,7 +146,11 @@ class Converser:
                 self.textbox_width - self.BORDER * 2 - self.up_rect.width,
             )
             self.opt_1_rect = self.opt_1_surf.get_rect(
-                topleft=textbox_topleft, size=(self.textbox_width - self.up_rect.width, int(self.TEXTBOX_HEIGHT / 2))
+                topleft=(textbox_topleft[0] + self.BORDER, textbox_topleft[1] + self.BORDER),
+                size=(
+                    self.textbox_width - self.up_rect.width - self.BORDER * 2,
+                    int(self.TEXTBOX_HEIGHT / 2) - self.BORDER * 2,
+                ),
             )
 
             self.opt_2_surf = pg.Font.render(
@@ -156,8 +162,14 @@ class Converser:
                 self.textbox_width - self.BORDER * 2 - self.down_rect.width,
             )
             self.opt_2_rect = self.opt_2_surf.get_rect(
-                topleft=(textbox_topleft[0], int(textbox_topleft[1] + self.TEXTBOX_HEIGHT / 2)),
-                size=(self.textbox_width - self.down_rect.width, int(self.TEXTBOX_HEIGHT / 2)),
+                topleft=(
+                    textbox_topleft[0] + self.BORDER,
+                    int(textbox_topleft[1] + self.TEXTBOX_HEIGHT / 2 + self.BORDER),
+                ),
+                size=(
+                    self.textbox_width - self.down_rect.width - self.BORDER * 2,
+                    int(self.TEXTBOX_HEIGHT / 2) - self.BORDER * 2,
+                ),
             )
 
             self.count_surf = pg.Font.render(
@@ -177,7 +189,6 @@ class Converser:
             self.opt_2 = ""
 
     def temp_determine_color(self) -> pg.Color:
-        print(self.id)
         color = "White"
         match self.id:
             case "innkeeper":
