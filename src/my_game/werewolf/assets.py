@@ -370,6 +370,8 @@ class Fonts(Enum):
     PICO8 = "pico-8.ttf"
     m5x7 = "m5x7.ttf"
     BITMGOTHIC = "bitmgothic.ttf"
+    MICROBOY = "microboy.ttf"
+    STYLISHBOY = "stylishboy.ttf"
 
     @cache
     def load(self, size: int = 20) -> pg.Font:
