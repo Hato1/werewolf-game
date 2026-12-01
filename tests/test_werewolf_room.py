@@ -95,7 +95,7 @@ def test_main_menu_opens_registered_room() -> None:
     menu = MainMenu()
     room_state = RoomTest()
 
-    assert menu.buttons[0].next_state is WerewolfState.ROOM
+    assert menu.buttons[0].next_state is WerewolfState.DIALOGUE
 
     room_state.handle_event({Action.UI_CANCEL}, pg.event.Event(pg.KEYDOWN, key=pg.K_ESCAPE))
 
