@@ -139,6 +139,10 @@ class Images(StrEnum, metaclass=_ImagesMeta):
     CHURCH_INSIDE_2_NORMAL = "backgrounds/bgs_normals/church_inside_2-Normal.png"
     WOODS_1_NORMAL = "backgrounds/bgs_normals/woods_1-Normal.png"
 
+    # background emissives
+    CHURCH_INSIDE_1_EMISSION = "backgrounds/church-inside/church_inside_1_emission.png"
+    CHURCH_INSIDE_2_EMISSION = "backgrounds/church-inside/church_inside_2_emission.png"
+
     # Woods
     WOODS = "backgrounds/woods/woods.png"
     WOODS_1 = "backgrounds/woods/woods_1.png"

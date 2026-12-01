@@ -163,6 +163,10 @@ class Prop:
             renderer(normal_sprite, rect, to_normal=True)
         if main_light_mask_sprite:
             renderer(main_light_mask_sprite, rect, to_mask=True)
+        else:
+            mask = pg.mask.from_surface(sprite)
+            shadow = mask.to_surface(setcolor=(0, 0, 0, 255), unsetcolor=(0, 0, 0, 0))
+            renderer(shadow, rect, to_mask=True)
 
     def draw(self, renderer: Renderer) -> None:
         """Draw the prop in the room."""
@@ -436,7 +440,7 @@ class Character:
         # draw a shadow over any main light backgrounds
         mask = pg.mask.from_surface(self.sprite)
         shadow = mask.to_surface(setcolor=(0, 0, 0, 255), unsetcolor=(0, 0, 0, 0))
-        renderer(shadow, self.sprite.get_rect(), to_mask=True)
+        renderer(shadow, self.rect, to_mask=True)
 
         # Draw a rect at the character's feet for debugging purposes.
         # surface = pg.Surface(self.feet_rect.size)
@@ -694,7 +698,7 @@ class Room:
                 )
                 renderer.gl_renderer.set_light_radius(point.light_index, point.light_radius)
                 renderer.gl_renderer.set_light_flicker_intensity(point.light_index, point.light_flicker_intensity)
-            else:
+            elif point.light_index >= light_limit:
                 norm = point.get_normalised_position()
                 renderer.gl_renderer.set_main_light_intensity(point.light_intensity)
                 renderer.gl_renderer.set_main_light_position(norm[0], norm[1], point.light_z_position)

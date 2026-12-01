@@ -421,14 +421,20 @@ class GLRenderer:
         """
         self.program["main_light_intensity"] = intensity
 
-    def set_main_light_position(self, x: float, y: float, z: float = 1):
-        """Set the position of a light.
+    def set_main_light_position(self, x: float, y: float, z: float = 0):
+        """Set the position of the main light. the main light is NOT an actual light and uses a bloom filter over a mask to make an effect that looks like a
 
         Args:
             x (float): x position of a light in screen space
             y (float): y position of light in screen space
             z (float): < 0 means this is a direction.
         """
+        if z < 0:
+            x /= 100.0
+            y /= 100.0
+            total = x + y
+            x /= total
+            y /= total
         self.program["main_light_position"] = (x, y, z)
 
     # draw a surface to the the unlit surface

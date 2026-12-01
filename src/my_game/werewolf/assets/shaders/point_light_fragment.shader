@@ -69,6 +69,8 @@ float evaluate_flicker(float light_intensity, float flicker_amount, int index){
 vec3 main_light()
 {
   vec2 deltaTexCoord = (uvs - main_light_position.xy);
+  if(main_light_position.z <= 0)
+    deltaTexCoord = main_light_position.xy;
   deltaTexCoord *= 1.0f / sample_count * px_per_sample;
   vec3 color = vec3(0,0,0);
 
