@@ -22,8 +22,8 @@ class Converser:
     BORDER = 4
     OUTLINE = "#b2972a"
     FILL = "#231509"
-    FONT = Fonts.STYLISHBOY.load(DIALOGUE_FONT_SIZE)
-    BUTTON_FONT = Fonts.STYLISHBOY.load(16)
+    FONT = Fonts.m5x7.load(DIALOGUE_FONT_SIZE)
+    BUTTON_FONT = Fonts.m5x7.load(16)
     OPT_DISP_MAX = 2
     TEXTBOX_HEIGHT = 80
 
