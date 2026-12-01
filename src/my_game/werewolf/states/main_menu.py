@@ -134,11 +134,7 @@ class MainMenu(State[WerewolfState, WerewolfTransitionData]):
         self.clouds_rect = self.clouds.get_rect(topleft=(0, -margin))
         self.plaque = Images.PLAQUE1.load()
 
-        # title
-        # title = "Beast of \nTemerev"
         self.title_surface = Images.GAME_TITLE.load()
-        # self.title_surface = self.TITLE_FONT.render(title, MENU_ANTI_ALIAS, pg.Color("gray70"))
-        # self.title_surface = add_outline_to_image(self.title_surface, 2, pg.Color("darkred"))
         self.title_rect = self.title_surface.get_rect(topleft=(5, 5))
 
         # buttons
@@ -146,7 +142,7 @@ class MainMenu(State[WerewolfState, WerewolfTransitionData]):
             MainMenuButton(self.FONT, Images.PLAQUE_START, WerewolfState.DIALOGUE),
             MainMenuButton(self.FONT, Images.PLAQUE_LOAD, WerewolfState.RENDER_TEST),
             MainMenuButton(self.FONT, Images.PLAQUE_OPTIONS, WerewolfState.OPTIONS_MENU),
-            MainMenuButton(self.FONT, Images.PLAQUE_CREDITS, WerewolfState.TEST_ROOM),
+            MainMenuButton(self.FONT, Images.PLAQUE_CREDITS, WerewolfState.CREDITS),
         ]
         if sys.platform != "emscripten":
             self.buttons.append(MainMenuButton(self.FONT, Images.PLAQUE_EXIT, None))

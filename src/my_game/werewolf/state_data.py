@@ -11,6 +11,7 @@ from my_game.werewolf.room.models import Room
 
 class WerewolfState(StrEnum):
     MAIN_MENU = auto()
+    CREDITS = auto()
     PROLOGUE = auto()
     TEST_ROOM = auto()
     ROOM = auto()
