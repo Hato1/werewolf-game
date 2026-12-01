@@ -131,33 +131,34 @@ class UIPanel:
         # Screen width is 480.
         # Portrait is 65 = 59 + 4 border + 2 buffer
         # With two portraits we're left with 480 - 2 * 63 = 350 pixels for the inventory and spacing.
-        self.portrait = PortraitButton()
+        # self.portrait = PortraitButton()
+
         self.inventory = Inventory(width=350)
         self.text_panel = TextDisplayPanel(width=354)
-        self.second_portrait = SecondPortrait()
+        # self.second_portrait = SecondPortrait()
 
     def draw(self, renderer: Renderer) -> None:
         renderer(self.bg_surf, self.bg_rect, unlit=True)
         if self.inventory.visible:
             self.inventory.draw(renderer)
-        self.portrait.draw(renderer)
+        # self.portrait.draw(renderer)
         self.text_panel.draw(renderer)
-        self.second_portrait.draw(renderer)
+        # self.second_portrait.draw(renderer)
 
     def handle_mouse(self, actions: set[Enum], event: pg.Event, portrait_func=None, inv_func=None) -> None:
         """Allow a room state to pass in custom functions for portrait/inventory. Otherwise, use default functionality"""
         if Action.MOUSE_SELECT in actions:
-            if self.portrait.get_rect().collidepoint(event.pos):
-                if portrait_func is not None:
-                    portrait_func()
-                else:
-                    logger.info("Portrait button clicked")
-            elif self.second_portrait.get_rect().collidepoint(event.pos):
-                self.text_panel.toggle_display()
-            else:
-                """check each inventory slot for mouse click"""
-                if self.inventory.visible:
-                    self.inventory.handle_mouse(event.pos)
+            # if self.portrait.get_rect().collidepoint(event.pos):
+            #     if portrait_func is not None:
+            #         portrait_func()
+            #     else:
+            #         logger.info("Portrait button clicked")
+            # elif self.second_portrait.get_rect().collidepoint(event.pos):
+            #     self.text_panel.toggle_display()
+            # else:
+            """check each inventory slot for mouse click"""
+            if self.inventory.visible:
+                self.inventory.handle_mouse(event.pos)
 
     def save_inventory(self) -> None:
         json_player_data = self.inventory.to_json()
