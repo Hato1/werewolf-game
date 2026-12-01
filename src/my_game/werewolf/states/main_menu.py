@@ -7,7 +7,8 @@ from my_game.constants import MENU_FONT_SIZE, SCREEN_SIZE
 from my_game.core.input_manager import InputState
 from my_game.core.renderer import Renderer
 from my_game.core.state_manager import State
-from my_game.werewolf.assets import DialogueFile, Fonts, Images
+from my_game.werewolf.assets import DialogueFile, Fonts, Images, Sounds
+from my_game.werewolf.controllers.sound import SoundPlayer
 from my_game.werewolf.inputs import Action
 from my_game.werewolf.room import rooms
 from my_game.werewolf.room.models import Room
@@ -26,6 +27,8 @@ class MainMenuButton:
             self.hitbox = self.hitbox.union(mask_rect)
         self.font = font
         self.next_state = next_state
+
+        SoundPlayer.play_music(Sounds.MAIN_MENU)
 
     def draw(self, renderer: Renderer, *, x_offset: int = 0, y_offset: int = 0, selected: bool) -> None:
         self.rect = self.image.get_rect(topleft=(x_offset, y_offset))

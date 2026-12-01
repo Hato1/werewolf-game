@@ -12,6 +12,7 @@ from my_game.constants import DEFAULT_CAPTION
 from my_game.core.input_manager import InputManager, InputState
 from my_game.core.logger import get_logger
 from my_game.core.renderer import Renderer
+from my_game.werewolf.controllers.sound import SoundPlayer
 from my_game.werewolf.settings import Settings
 
 logger = get_logger(__name__)
@@ -184,6 +185,8 @@ class StateManager[StateKey: Hashable, Payload: TransitionData]:
             transition_data=transition_data,
             renderer=self.renderer,
         )
+
+        SoundPlayer.stop_music()
 
     def toggle_show_fps(self) -> None:
         """Toggle displaying the framerate in the window caption."""

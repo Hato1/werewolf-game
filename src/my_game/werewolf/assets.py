@@ -16,7 +16,7 @@ logger = get_logger(__name__)
 
 ASSETS_PATH = files(__package__) / "assets"
 IMAGES_PATH = ASSETS_PATH / "textures"
-SOUNDS_PATH = ASSETS_PATH / "sounds"
+SOUNDS_PATH = ASSETS_PATH / "audio"
 FONTS_PATH = ASSETS_PATH / "fonts"
 DIALOGUE_PATH = ASSETS_PATH / "dialogue"
 ROOMS_PATH = ASSETS_PATH / "rooms"
@@ -363,6 +363,37 @@ def populate_images_enum(
 
 @unique
 class Sounds(Enum):
+    BEAST_DIALOGUE = "dialogue/beast dialogue.ogg"
+    HEUG_DIALOGUE = "dialogue/heug dialogue.ogg"
+    INNKEEPER_DIALOGUE = "dialogue/innkeeper dialogue.ogg"
+    MAYOR_DIALOGUE = "dialogue/mayor dialogue.ogg"
+    MERCHANT_DIALOGUE = "dialogue/merchant dialogue.ogg"
+    NUN_DIALOGUE = "dialogue/nun dialogue.ogg"
+
+    CHURCH = "music/church.ogg"
+    INTRO = "music/intro.ogg"
+    MAIN_MENU = "music/main menu.ogg"
+    MINIGAME = "music/minigame.ogg"
+    OUTRO = "music/outro.ogg"
+    TAVERN = "music/tavern.ogg"
+    TOWN_HALL_POST = "music/town hall post-reveal.ogg"
+    TOWN_HALL_PRE = "music/town hall.ogg"
+    TRANSFORMATION = "music/transformation.ogg"
+
+    DOOR_CLOSE = "sfx/door close.ogg"
+    DOOR_OPEN = "sfx/door open.ogg"
+    EQUIP_ITEM_1 = "sfx/equip item 1.ogg"
+    EQUIP_ITEM_2 = "sfx/equip item 2.ogg"
+    EQUIP_ITEM_3 = "sfx/equip item 3.ogg"
+    HEUG_HOWL = "sfx/heug howl.ogg"
+    SELECT_ITEM_1 = "sfx/select item 1.ogg"
+    SELECT_ITEM_2 = "sfx/select item 2.ogg"
+    SELECT_ITEM_3 = "sfx/select item 3.ogg"
+    START_END_RIFF = "sfx/start_end game riff.ogg"
+    WALK_CONCRETE = "sfx/walking concrete.ogg"
+    WALK_GRASS = "sfx/walking grass.ogg"
+    WALK_INDOORS = "sfx/walking indoors.ogg"
+
     @cache
     def load(self) -> pg.Sound:
         return load_sound(SOUNDS_PATH / self.value)

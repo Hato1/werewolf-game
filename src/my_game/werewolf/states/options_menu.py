@@ -9,7 +9,8 @@ from my_game.core.input_manager import InputState
 from my_game.core.logger import get_logger
 from my_game.core.renderer import Renderer, get_available_scales
 from my_game.core.state_manager import State
-from my_game.werewolf.assets import Fonts, Images
+from my_game.werewolf.assets import Fonts, Images, Sounds
+from my_game.werewolf.controllers.sound import SoundPlayer
 from my_game.werewolf.inputs import Action
 from my_game.werewolf.settings import Settings
 from my_game.werewolf.state_data import WerewolfState, WerewolfTransitionData
@@ -28,6 +29,7 @@ class ExitButton:
 
         # Mouseclick hitbox.
         self.rect = pg.Rect()
+        SoundPlayer.play_music(Sounds.MAIN_MENU)
 
     def draw(self, renderer: Renderer, *, selected: bool) -> None:
         color = pg.Color("yellow") if selected else pg.Color("white")
