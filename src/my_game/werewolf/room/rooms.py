@@ -1,6 +1,6 @@
 """Room definitions for the werewolf game."""
 
-from my_game.werewolf.assets import DialogueFile, Images
+from my_game.werewolf.assets import DialogueFile, Images, Sounds
 from my_game.werewolf.interactions.definitions import ChangeRoom, Describe, EnterDialogue, InteractionData, Verb, WalkTo
 from my_game.werewolf.room import characters, props, regions  # noqa: F401
 from my_game.werewolf.room.loaders import CharacterData, NamedPointData, PropData, RegionData, RoomData
@@ -868,6 +868,7 @@ INN_INTERIOR = RoomData(
     ),
     walkable_areas=(),
     player_variant="default",
+    music=Sounds.TAVERN,
 )
 
 INN_EXTERIOR = RoomData(
@@ -1454,6 +1455,7 @@ TOWN_HALL_INTERIOR = RoomData(
     ),
     walkable_areas=(),
     player_variant="default",
+    music=Sounds.TOWN_HALL_PRE,
 )
 
 TOWN_HALL_EXTERIOR = RoomData(
@@ -2052,6 +2054,7 @@ CHURCH_INTERIOR = RoomData(
     ),
     walkable_areas=(),
     player_variant="default",
+    music=Sounds.CHURCH,
 )
 
 CHURCH_EXTERIOR = RoomData(
@@ -3029,4 +3032,5 @@ CHURCH_INTERIOR_2 = RoomData(
     ),
     walkable_areas=(),
     player_variant="default",
+    music=Sounds.CHURCH,
 )

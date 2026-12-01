@@ -169,6 +169,7 @@ class StateManager[StateKey: Hashable, Payload: TransitionData]:
     def change_state(self, next_state: StateKey | None) -> None:
         """Exit the current state, enter the next one."""
         logger.info("Changing state.", old=self.current_state_id, new=next_state)
+        SoundPlayer.stop_music()
         if next_state is None:
             raise ValueError("Attempted to change state but next_state not set.")
 
@@ -185,8 +186,6 @@ class StateManager[StateKey: Hashable, Payload: TransitionData]:
             transition_data=transition_data,
             renderer=self.renderer,
         )
-
-        SoundPlayer.stop_music()
 
     def toggle_show_fps(self) -> None:
         """Toggle displaying the framerate in the window caption."""

@@ -14,6 +14,7 @@ from my_game.core.logger import get_logger
 from my_game.core.renderer import Renderer
 from my_game.core.state_manager import State
 from my_game.werewolf.assets import DialogueFile, Fonts
+from my_game.werewolf.controllers.sound import SoundPlayer
 from my_game.werewolf.inputs import Action
 from my_game.werewolf.interactions.definitions import ChangeRoom, ObjectKind, Verb
 from my_game.werewolf.interactions.executor import InteractionSystem, InteractionTarget
@@ -49,7 +50,8 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
 
     def __init__(self, room: RoomData | None = None) -> None:
         super().__init__()
-        self.room = Room.from_room_data(room or rooms.INN_INTERIOR)
+        self.default_room = rooms.INN_INTERIOR
+        self.room = Room.from_room_data(room or self.default_room)
         self.message_font = Fonts.m5x7.load(self.MESSAGE_FONT_SIZE)
         # By having only one message surface, we ensure that only one message is shown at a time.
         self.message_surface: pg.Surface | None = None
@@ -63,6 +65,12 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
         self.active_region_ids: set[str] = set()
         self._apply_player_variant()
         self._reset_proximity_state()
+
+        if room:
+            if room.music:
+                SoundPlayer.play_music(room.music)
+        elif self.default_room.music:
+            SoundPlayer.play_music(self.default_room.music)
 
     def _apply_player_variant(self) -> None:
         """Match the player's sprites to the active room's requested variant."""
@@ -126,6 +134,9 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
         self.room.on_enter(self.renderer)
         self._place_player_at_entry(entry_point)
         self._reset_proximity_state()
+        SoundPlayer.stop_music()
+        if room.music:
+            SoundPlayer.play_music(room.music)
 
     def _reset_proximity_state(self) -> None:
         """Forget transient proximity state, treating points at the player's feet as occupied."""

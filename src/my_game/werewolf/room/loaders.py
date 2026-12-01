@@ -6,7 +6,7 @@ Only plain data lives in the files; textures are referenced by their `Images` en
 from dataclasses import dataclass, field
 from typing import Literal
 
-from my_game.werewolf.assets import Images
+from my_game.werewolf.assets import Images, Sounds
 from my_game.werewolf.interactions.definitions import InteractionData
 
 Point = tuple[int, int]
@@ -107,3 +107,4 @@ class RoomData:
     points: tuple[NamedPointData, ...] = field(default_factory=tuple)
     walkable_areas: tuple[Polygon, ...] = field(default_factory=tuple)
     player_variant: PlayerVariant = "default"
+    music: Sounds | None = None
