@@ -7,8 +7,10 @@ from my_game.constants import MENU_FONT_SIZE, SCREEN_SIZE
 from my_game.core.input_manager import InputState
 from my_game.core.renderer import Renderer
 from my_game.core.state_manager import State
-from my_game.werewolf.assets import Fonts, Images
+from my_game.werewolf.assets import DialogueFile, Fonts, Images
 from my_game.werewolf.inputs import Action
+from my_game.werewolf.room import rooms
+from my_game.werewolf.room.models import Room
 from my_game.werewolf.state_data import WerewolfState, WerewolfTransitionData
 
 
@@ -141,7 +143,7 @@ class MainMenu(State[WerewolfState, WerewolfTransitionData]):
 
         # buttons
         self.buttons = [
-            MainMenuButton(self.FONT, Images.PLAQUE_START, WerewolfState.ROOM),
+            MainMenuButton(self.FONT, Images.PLAQUE_START, WerewolfState.DIALOGUE),
             MainMenuButton(self.FONT, Images.PLAQUE_LOAD, WerewolfState.RENDER_TEST),
             MainMenuButton(self.FONT, Images.PLAQUE_OPTIONS, WerewolfState.OPTIONS_MENU),
             MainMenuButton(self.FONT, Images.PLAQUE_CREDITS, WerewolfState.TEST_ROOM),
@@ -209,6 +211,15 @@ class MainMenu(State[WerewolfState, WerewolfTransitionData]):
             for i, button in enumerate(self.buttons):
                 if button.collidepoint(event.pos):
                     self.button_index = i
+
+    def exit(self) -> WerewolfTransitionData:
+
+        if self.next_state == WerewolfState.DIALOGUE:
+            return WerewolfTransitionData(
+                dialogue=DialogueFile.PROLOGUE, current_room=Room.from_room_data(rooms.TOWN_ENTRANCE)
+            )
+        else:
+            return WerewolfTransitionData()
 
     def update(self, dt: float, input_state: InputState) -> None:
         self.total_dt += dt

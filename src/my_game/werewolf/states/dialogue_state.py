@@ -6,11 +6,13 @@ from my_game.constants import DIALOGUE_ANTI_ALIAS, DIALOGUE_FONT_SIZE, SCREEN_SI
 from my_game.core.logger import get_logger
 from my_game.core.renderer import DummyRenderer, Renderer
 from my_game.core.state_manager import State
-from my_game.werewolf.assets import Fonts, Images
+from my_game.werewolf.assets import DialogueFile, Fonts, Images
 from my_game.werewolf.controllers.dialogue import DialogueParser, Line
 from my_game.werewolf.inputs import Action
 from my_game.werewolf.interactions import registry
 from my_game.werewolf.interactions.flags import Flags
+from my_game.werewolf.room import rooms
+from my_game.werewolf.room.models import Room
 from my_game.werewolf.state_data import WerewolfState, WerewolfTransitionData
 
 logger = get_logger(__name__)
@@ -229,6 +231,10 @@ class Converser:
     def image(self) -> pg.Surface:
         if self.id == "player":
             return Images.MC_FACE1.load()
+        if self.id == "Narrator":
+            temp = Images.MC_FACE1.load()
+            surf = pg.Surface(temp.get_size())
+            return surf
         character = registry.get_character(self.id)
         portrait = character.portrait
         if not portrait:
@@ -312,6 +318,12 @@ class DialogueView(State[WerewolfState, WerewolfTransitionData]):
             self.transition_data.flags.set("use_item", value=False)
             self.transition_data.flags.set("coin_bag_used", value=False)
 
+        if self.transition_data.dialogue == DialogueFile.PROLOGUE:
+            self.transition_data.dialogue = DialogueFile.PROLOGUE_MAYOR
+            self.transition_data.current_room = Room.from_room_data(rooms.TOWN_HALL_INTERIOR)
+        elif self.transition_data.dialogue == DialogueFile.PROLOGUE_MAYOR:
+            self.transition_data.current_room = Room.from_room_data(rooms.INN_INTERIOR)
+
         return self.transition_data
 
     def determine_start(self) -> str:
@@ -369,7 +381,16 @@ class DialogueView(State[WerewolfState, WerewolfTransitionData]):
             return
         elif line.done:
             self.done = True
-            self.next_state = WerewolfState(str(self.transition_data.previous_state))
+
+            if self.transition_data.dialogue == DialogueFile.PROLOGUE:
+                self.next_state = WerewolfState.DIALOGUE
+                self.transition_data.dialogue = DialogueFile.PROLOGUE_MAYOR
+                self.transition_data.current_room = Room.from_room_data(rooms.TOWN_HALL_INTERIOR)
+            elif self.transition_data.dialogue == DialogueFile.PROLOGUE_MAYOR:
+                self.next_state = WerewolfState.ROOM
+                self.transition_data.current_room = Room.from_room_data(rooms.INN_INTERIOR)
+            else:
+                self.next_state = WerewolfState(str(self.transition_data.previous_state))
             return
 
         self.player.set_line(line)
