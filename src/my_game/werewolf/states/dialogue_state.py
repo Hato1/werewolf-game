@@ -99,7 +99,12 @@ class Converser:
             self.says = ""
 
         self.says_surf = pg.Font.render(
-            self.FONT, self.says, DIALOGUE_ANTI_ALIAS, pg.Color("White"), None, self.textbox_width - self.BORDER * 2
+            self.FONT,
+            self.says,
+            DIALOGUE_ANTI_ALIAS,
+            self.temp_determine_color(),
+            None,
+            self.textbox_width - self.BORDER * 2,
         )
         self.says_rect = self.says_surf.get_rect(topleft=self.textbox_rect.__getattribute__("topleft"))
 
@@ -107,8 +112,8 @@ class Converser:
 
     def display_option(self):
         if self.id.strip() == "player" and len(self.line.options) > 0:
-            o1_color = pg.Color("White")
-            o2_color = pg.Color("White")
+            o1_color = self.temp_determine_color()
+            o2_color = self.temp_determine_color()
             o1_adder = ""
             o2_adder = ""
             top_pos = self.pos
@@ -168,6 +173,24 @@ class Converser:
         else:
             self.opt_1 = ""
             self.opt_2 = ""
+
+    def temp_determine_color(self) -> pg.Color:
+        print(self.id)
+        color = "White"
+        match self.id:
+            case "innkeeper":
+                color = "firebrick3"
+            case "player":
+                color = "cadetblue4"
+            case "Nun":
+                color = "aquamarine4"
+            case "Mayor":
+                color = "darkolivegreen"
+            case "groundskeeper":
+                color = "chocolate3"
+            case "Peddler":
+                color = "gainsboro"
+        return pg.Color(color)
 
     def change_option(self, *, down=True):
 

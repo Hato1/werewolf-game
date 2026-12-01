@@ -1,7 +1,5 @@
 title: Start
 ---
-player: Hello Mayor.
-Mayor: What is it now Heug.
 -> Ask about the night the Taxman disappeared
 <<jump Taxman>>
 -> Ask about the lack of men
@@ -11,8 +9,6 @@ Mayor: What is it now Heug.
 
 title: Ask_Lantern
 ---
-player: Hello Mayor.
-Mayor: What is it now Heug.
 -> Ask about the night the Taxman disappeared
 <<jump Taxman>>
 -> Ask about the lack of men
