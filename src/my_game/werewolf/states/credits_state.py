@@ -87,8 +87,8 @@ class CreditsState(State[WerewolfState, WerewolfTransitionData]):
     def __init__(self) -> None:
         super().__init__()
 
-        self.FONT = Fonts.m5x7.load(32)
-        self.FONT = Fonts.BITMGOTHIC.load(16)
+        self.FONT = Fonts.m5x7.load(16)
+        # self.FONT = Fonts.BITMGOTHIC.load(16)
         self.TITLE_FONT = Fonts.BITMGOTHIC.load(self.TITLE_FONT_SIZE)
 
         # background
@@ -223,9 +223,9 @@ class CreditsState(State[WerewolfState, WerewolfTransitionData]):
             renderer(self.leave_button, self.leave_button_rect)
 
         for i, (name, role) in enumerate(self.credits):
-            name_surf = self.FONT.render(name, MENU_ANTI_ALIAS, pg.Color("black"))
-            role_surf = self.FONT.render(role, MENU_ANTI_ALIAS, pg.Color("black"))
-            name_surf = add_outline_to_image(name_surf, 1, pg.Color("white"))
-            role_surf = add_outline_to_image(role_surf, 1, pg.Color("white"))
+            name_surf = self.FONT.render(name, MENU_ANTI_ALIAS, pg.Color("white"))
+            role_surf = self.FONT.render(role, MENU_ANTI_ALIAS, pg.Color("white"))
+            name_surf = add_outline_to_image(name_surf, 1, pg.Color("gray1"))
+            role_surf = add_outline_to_image(role_surf, 1, pg.Color("gray1"))
             renderer(name_surf, name_surf.get_rect(midright=(SCREEN_SIZE[0] / 2 - 20, 20 + i * 20)))
             renderer(role_surf, role_surf.get_rect(midleft=(SCREEN_SIZE[0] / 2 + 20, 20 + i * 20)))
