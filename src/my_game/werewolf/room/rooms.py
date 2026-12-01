@@ -2261,7 +2261,7 @@ CHURCH_CEMETARY = RoomData(
         RegionData(
             id="to_shed",
             description="to_shed",
-            polygon=((412, 162), (410, 105), (450, 104), (450, 174)),
+            polygon=((412, 162), (391, 165), (439, 184), (450, 174)),
             draw_order=0,
             clickable=False,
             interactions=(
@@ -2270,7 +2270,7 @@ CHURCH_CEMETARY = RoomData(
                     effects=(
                         ChangeRoom(
                             room_id="church_shed",
-                            entry_point=None,
+                            entry_point="from_cemetary_to_shed",
                         ),
                     ),
                     priority=0,
@@ -2306,6 +2306,18 @@ CHURCH_CEMETARY = RoomData(
             id="from_church_outside_to_cemetary",
             description="New point",
             position=(40, 183),
+            interactions=(),
+            light_index=-1,
+            light_z_position=0.9,
+            light_color=(1.0, 0.7, 0.1),
+            light_intensity=1,
+            light_flicker_intensity=0.1,
+            light_radius=0.5,
+        ),
+        NamedPointData(
+            id="from_shed_to_cemetary",
+            description="New point",
+            position=(397, 177),
             interactions=(),
             light_index=-1,
             light_z_position=0.9,
@@ -2438,7 +2450,7 @@ CHURCH_SHED = RoomData(
                     effects=(
                         ChangeRoom(
                             room_id="church_cemetary",
-                            entry_point=None,
+                            entry_point="from_shed_to_cemetary",
                         ),
                     ),
                     priority=0,
@@ -2448,7 +2460,20 @@ CHURCH_SHED = RoomData(
             ),
         ),
     ),
-    points=(),
+    points=(
+        NamedPointData(
+            id="from_cemetary_to_shed",
+            description="New point",
+            position=(192, 195),
+            interactions=(),
+            light_index=-1,
+            light_z_position=0.9,
+            light_color=(1.0, 0.7, 0.1),
+            light_intensity=1,
+            light_flicker_intensity=0.1,
+            light_radius=0.5,
+        ),
+    ),
     walkable_areas=(),
     player_variant="default",
 )
