@@ -19,6 +19,7 @@ from my_game.werewolf.interactions.definitions import (
     Not,
     ObjectKind,
     ObjectRef,
+    PickUp,
     SetFlag,
     Verb,
     WalkTo,
@@ -48,6 +49,8 @@ class InteractionContext(Protocol):
     def show_message(self, text: str) -> None: ...
 
     def change_room(self, room: RoomData, *, entry_point: str | None) -> None: ...
+
+    def pick_up(self, target: InteractionTarget) -> None: ...
 
     def enter_dialogue_state(self, dialogue: DialogueFile) -> None: ...
 
@@ -139,6 +142,8 @@ class InteractionSystem:
                 ctx.show_message(text if text is not None else target.description)
             case ChangeRoom(room_id=room_id, entry_point=entry_point):
                 ctx.change_room(get_room(room_id), entry_point=entry_point)
+            case PickUp():
+                ctx.pick_up(target)
             case EnterDialogue(dialogue=dialogue):
                 ctx.enter_dialogue_state(dialogue)
             case SetFlag(flag=flag, value=value):

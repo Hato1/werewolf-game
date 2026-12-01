@@ -19,6 +19,7 @@ from my_game.werewolf.interactions.definitions import (
     FlagIs,
     InteractionData,
     Not,
+    PickUp,
     SetFlag,
     Verb,
     WalkTo,
@@ -107,6 +108,24 @@ def test_prop_without_interactions_uses_its_description(monkeypatch: pytest.Monk
     click(room_state, room_state.room.props[0].rect.center)
 
     assert messages == ["A plain prop."]
+
+
+def test_pick_up_moves_prop_into_inventory_and_hides_it() -> None:
+    prop = PropData(
+        id="coin",
+        description="A coin.",
+        image=props.STUDIO.image,
+        position=(100, 100),
+        interactions=(InteractionData(verb=Verb.INTERACT, effects=(PickUp(),)),),
+    )
+    room_state = make_room_state(RoomData(id="pickup_room", description="A room.", props=(prop,)))
+    picked_up = room_state.room.props[0]
+
+    click(room_state, picked_up.rect.center)
+
+    assert room_state.ui.inventory.inventory == [picked_up]
+    assert not picked_up.visible
+    assert not picked_up.clickable
 
 
 def test_character_click_dispatches_its_interaction(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -383,3 +402,19 @@ def test_interaction_definitions_survive_editor_source_generation() -> None:
     assert "WalkTo()" in updated
     assert "ChangeRoom(" in updated
     assert "from my_game.werewolf.interactions.definitions import ChangeRoom, InteractionData, Verb, WalkTo" in updated
+
+
+def test_pick_up_definition_survives_editor_source_generation() -> None:
+    prop = PropData(
+        id="coin",
+        description="A coin.",
+        image=Images.CHAINS_1,
+        interactions=(InteractionData(verb=Verb.INTERACT, effects=(PickUp(),)),),
+    )
+    room = replace(RoomData(id="test_room", description="Test room."), props=(prop,))
+
+    updated = update_room_source("ROOM = None\n", {"ROOM": room})
+
+    ast.parse(updated)
+    assert "PickUp()" in updated
+    assert "from my_game.werewolf.interactions.definitions import InteractionData, PickUp, Verb" in updated

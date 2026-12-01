@@ -25,6 +25,7 @@ from my_game.werewolf.interactions.definitions import (
     Not,
     ObjectKind,
     ObjectRef,
+    PickUp,
     SetFlag,
     Verb,
     WalkTo,
@@ -173,6 +174,7 @@ def update_room_source(source: str, updates: dict[str, RoomData]) -> str:
             InteractionData,
             Not,
             ObjectRef,
+            PickUp,
             SetFlag,
             WalkTo,
         )

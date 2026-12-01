@@ -91,6 +91,13 @@ class WalkTo(Effect):
 
 
 @dataclass(frozen=True)
+class PickUp(Effect):
+    """Add the target prop to the player's inventory and remove it from the room."""
+
+    # No fields: the target is the prop the interaction was dispatched on.
+
+
+@dataclass(frozen=True)
 class ChangeRoom(Effect):
     """Move the player to the room with the given ID."""
 

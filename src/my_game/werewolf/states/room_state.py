@@ -197,6 +197,13 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
         kind = get_object_kind(target)
         self.interactions.dispatch(target, kind, Verb.INTERACT, self)
 
+    def pick_up(self, target: InteractionTarget) -> None:
+        """Move a prop from the room into the player's inventory."""
+        if not isinstance(target, Prop):
+            raise TypeError(f"Only props can be picked up, got {type(target).__name__}.")
+        self.ui.inventory.add_item(target)
+        target.hide()
+
     def handle_mouse_select(self, pos: tuple[int, int]) -> None:
         self.player.cancel_walk()
         if clicked_object := self.room.get_clicked(pos):
