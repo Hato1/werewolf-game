@@ -1,16 +1,21 @@
 """Geometry helpers for polygon-based room objects."""
 
+import pygame as pg
+
 Point = tuple[float, float]
 Polygon = tuple[Point, ...]
 
 
-def point_in_polygon(point: Point, polygon: Polygon) -> bool:
+def point_in_polygon(point: Point | pg.Vector2, polygon: Polygon) -> bool:
     """Return whether ``point`` lies inside ``polygon`` using an even-odd ray cast.
 
     Points on the polygon boundary are not guaranteed to be included; room
     polygons are authored with enough margin that this is not significant.
     """
-    x, y = point
+    if isinstance(point, pg.Vector2):
+        x, y = point.x, point.y
+    else:
+        x, y = point
     inside = False
     vertex_count = len(polygon)
     for index in range(vertex_count):

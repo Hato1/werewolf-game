@@ -126,13 +126,12 @@ def test_player_moves_with_held_input_and_animates() -> None:
 def test_player_stays_within_bounds() -> None:
     pg.init()
     pg.display.set_mode((1, 1))
-    room_state = RoomState(rooms.INN_INTERIOR)
+    room_state = RoomState(RoomData(id="bounds_room", description="A room without walkable regions."))
     bounds = pg.Rect(0, 0, *SCREEN_SIZE)
 
     room_state.update(100.0, InputState(frozenset({Action.RIGHT, Action.DOWN}), {}))
 
-    if room_state.player.walkable_bounds is None:
-        assert room_state.player.feet_position == (bounds.right, bounds.bottom)
+    assert room_state.player.feet_position == (bounds.right, bounds.bottom)
 
 
 def test_player_is_a_character() -> None:
@@ -168,18 +167,19 @@ def make_npc(
 def test_character_follows_path_and_stops_on_waypoints() -> None:
     idle: InputState = InputState(frozenset(), {})
     npc = make_npc((0, 100), ((100, 100), (100, 150)), speed=100)
+    room = Room("test", "A test room.")
 
-    npc.update(0.5, idle)
+    npc.update(0.5, idle, room)
     assert npc.walking
     assert npc.feet_position == (50, 100)
 
-    npc.update(0.75, idle)
+    npc.update(0.75, idle, room)
     assert npc.feet_position == (100, 100)
 
-    npc.update(1.0, idle)
+    npc.update(1.0, idle, room)
     assert npc.feet_position == (100, 150)
 
-    npc.update(1.0, idle)
+    npc.update(1.0, idle, room)
     assert not npc.walking
     assert npc.feet_position == (100, 150)
 
@@ -187,9 +187,10 @@ def test_character_follows_path_and_stops_on_waypoints() -> None:
 def test_character_path_can_loop() -> None:
     idle: InputState = InputState(frozenset(), {})
     npc = make_npc((0, 0), ((100, 0), (0, 0)), speed=100, loop=True)
+    room = Room("test", "A test room.")
 
     for _ in range(4):
-        npc.update(1.0, idle)
+        npc.update(1.0, idle, room)
 
     assert npc.feet_position == (0, 0)
     assert npc.path_index == 2
@@ -295,13 +296,14 @@ def test_small_player_walks_slower_than_default() -> None:
     pg.init()
     pg.display.set_mode((1, 1))
     right = InputState(frozenset({Action.RIGHT}), {})
+    room = Room("test", "A test room.")
 
     default = Player.from_character_data(PLAYER)
     small = Player.from_character_data(PLAYER_SMALL)
     default_start_x = default.feet_position[0]
     small_start_x = small.feet_position[0]
-    default.update(1.0, right)
-    small.update(1.0, right)
+    default.update(1.0, right, room)
+    small.update(1.0, right, room)
 
     assert small.feet_position[0] - small_start_x < default.feet_position[0] - default_start_x
 
@@ -313,9 +315,10 @@ def test_small_player_moves_diagonally_upward() -> None:
     player.feet_position = (240, 180)
     start = player.feet_position
     up_right = InputState(frozenset({Action.UP, Action.RIGHT}), {})
+    room = Room("test", "A test room.")
 
     for _ in range(10):
-        player.update(1 / 60, up_right)
+        player.update(1 / 60, up_right, room)
 
     assert player.feet_position[0] > start[0]
     assert player.feet_position[1] < start[1]

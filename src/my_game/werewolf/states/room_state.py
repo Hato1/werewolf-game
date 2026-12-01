@@ -63,7 +63,6 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
         self.active_region_ids: set[str] = set()
         self._apply_player_variant()
         self._reset_proximity_state()
-        self.set_player_walkable_area()  # reset walkable area
 
     def _apply_player_variant(self) -> None:
         """Match the player's sprites to the active room's requested variant."""
@@ -127,7 +126,6 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
         self.room.on_enter(self.renderer)
         self._place_player_at_entry(entry_point)
         self._reset_proximity_state()
-        self.set_player_walkable_area()  # reset walkable area
 
     def _reset_proximity_state(self) -> None:
         """Forget transient proximity state, treating points at the player's feet as occupied."""
@@ -142,15 +140,6 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
         """Dispatch a non-click interaction without falling back to a description."""
         self.interactions.dispatch(target, get_object_kind(target), verb, self)
 
-    def set_player_walkable_area(self) -> None:
-        """Establish where the player can move on the map, based on walkable area region"""
-        self.player.set_walkable_bounds(None)  # make sure previous boundaries are cleared
-        regions = tuple(self.room.regions)
-        for region in regions:
-            if region.walkable_area:
-                self.player.set_walkable_bounds(region)
-        logger.info(f"Walkable area: {self.player.walkable_bounds}")
-
     def _update_proximity_interactions(self) -> None:
         """Fire ENTER/EXIT interactions as the player moves between regions.
 
@@ -160,10 +149,7 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
         regions = tuple(room.regions)
         position = self.player.feet_position
 
-        # All current regions except walkable area (which player should always be colliding with)
-        current_regions = {
-            region.id for region in regions if region.contains_point(position) and not region.walkable_area
-        }
+        current_regions = {region.id for region in regions if region.contains_point(position)}
         for region in regions:
             # If the room has changed during iteration, stop processing.
             if self.room is not room:
@@ -256,7 +242,7 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
             self.next_state = WerewolfState.MAIN_MENU
 
     def update(self, dt: float, input_state: InputState) -> None:
-        self.player.update(dt, input_state)
+        self.player.update(dt, input_state, self.room)
         self.room.update(dt, input_state)
         self._update_proximity_interactions()
         if self.message_surface is not None and pg.time.get_ticks() >= self.message_expires_at:

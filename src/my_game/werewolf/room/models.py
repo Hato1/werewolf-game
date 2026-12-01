@@ -99,7 +99,6 @@ class Prop:
     walk_to_interact: bool = False
     interactions: tuple[InteractionData, ...] = ()
     behind_area: Polygon | None = None
-    collision: bool = False
 
     @classmethod
     def from_prop_data(cls, data: PropData) -> Self:
@@ -236,7 +235,6 @@ class Character:
     frame_time: float = 0.0
     interactions: tuple[InteractionData, ...] = ()
     clickable: bool = True
-    walkable_bounds: Region | None = None
 
     @staticmethod
     def _load_animation_frames(
@@ -383,10 +381,7 @@ class Character:
             return delta / step if step else pg.Vector2()
         return delta.normalize()
 
-    def set_walkable_bounds(self, region: Region | None) -> None:
-        self.walkable_bounds = region
-
-    def update(self, dt: float, input_state: InputState) -> None:
+    def update(self, dt: float, input_state: InputState, room: Room) -> None:
         direction = self.get_direction(dt, input_state)
         was_walking = self.walking
         self.walking = direction.length_squared() > 0
@@ -396,10 +391,14 @@ class Character:
 
         if self.walking:
             # restrict player movement to a specific area of the room, when applicable
-            new_position = self.feet_position + direction * self.speed * dt
-            if self.walkable_bounds is not None:
-                if self.walkable_bounds.contains_point((new_position[0], new_position[1])):
-                    self.position += direction * self.speed * dt
+
+            walkable_regions = [r for r in room.regions if r.walkable_area]
+            new_feet_position = self.feet_position + direction * self.speed * dt
+            if walkable_regions:
+                for walkable_region in walkable_regions:
+                    if walkable_region.contains_point(new_feet_position):
+                        self.position += direction * self.speed * dt
+                        break
             else:
                 self.position += direction * self.speed * dt
 
@@ -500,8 +499,8 @@ class Player(Character):
             return pg.Vector2()
         return to_target.normalize()
 
-    def update(self, dt: float, input_state: InputState) -> None:
-        super().update(dt, input_state)
+    def update(self, dt: float, input_state: InputState, room: Room) -> None:
+        super().update(dt, input_state, room)
         if self.target is not None and self.vector_to_target().length() <= self.INTERACT_DISTANCE:
             on_arrive = self.on_arrive
             self.cancel_walk()
@@ -536,7 +535,7 @@ class Region:
         """Called when the player exits the region."""
         pass
 
-    def contains_point(self, point: Point) -> bool:
+    def contains_point(self, point: Point | pg.Vector2) -> bool:
         """Check if the given point is within the region's polygon."""
         return point_in_polygon(point, self.polygon)
 
@@ -636,7 +635,7 @@ class Room:
     def update(self, dt: float, input_state: InputState) -> None:
         """Advance the room's characters."""
         for character in self.characters:
-            character.update(dt, input_state)
+            character.update(dt, input_state, self)
 
     @staticmethod
     def _actor_draw_draw_order(actor: Character, props: list[Prop]) -> int:

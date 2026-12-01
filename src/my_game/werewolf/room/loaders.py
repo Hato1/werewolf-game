@@ -62,7 +62,6 @@ class PropData:
     background: bool = False  # For keeping the background during dialogue
     # Feet-space polygon. Characters whose feet are inside the polygon are drawn behind it.
     behind_area: Polygon | None = None
-    collision: bool = False
 
 
 @dataclass(frozen=True)
