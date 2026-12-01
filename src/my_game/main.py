@@ -2,6 +2,7 @@
 Asyncio is used for Pygbag (web) compatibility."""
 
 import asyncio
+import platform
 import sys
 import types
 from pathlib import Path
@@ -9,10 +10,13 @@ from pathlib import Path
 import pygame as pg
 
 # Hack for Pygbag to ensure the my_game package is correctly recognized.
-if sys.platform == "emscripten" and "my_game" not in sys.modules:
-    pkg = types.ModuleType("my_game")
-    pkg.__path__ = [str(Path(__file__).parent)]
-    sys.modules["my_game"] = pkg
+if sys.platform == "emscripten":
+    if "my_game" not in sys.modules:
+        pkg = types.ModuleType("my_game")
+        pkg.__path__ = [str(Path(__file__).parent)]
+        sys.modules["my_game"] = pkg
+
+    platform.window.canvas.style.imageRendering = "pixelated"
 
 import my_game.initialise_pygame  # noqa: F401
 from my_game.core.logger import LogLevel, get_logger, initialize_logger
