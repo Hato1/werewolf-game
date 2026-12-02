@@ -2,19 +2,33 @@
 
 Runs on the desktop with a normal pygame OpenGL window and in the browser
 with pygbag/WebGL2. The same rendering code is used on both platforms.
+
+For the web build, pygbag's Python runtime does not bundle ModernGL 6, so the
+matching WebAssembly wheel is kept next to this script and installed before
+``moderngl`` is imported. Build with the same Python version as the wheel, e.g.
+``pygbag --PYBUILD=3.14 renderer_test``.
 """
 
 from __future__ import annotations
 
 import asyncio
+import functools
 import importlib
 import sys
+from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
-import moderngl
 import pygame
+
+if TYPE_CHECKING:
+    import moderngl
 
 WIDTH = 990
 HEIGHT = 540
+
+# The wheel is downloaded from the ModernGL release page and bundled in the app
+# folder so pygbag includes it in the web build.
+WHEEL = Path("moderngl-6.0.1b3-cp314-cp314-pyemscripten_2026_0_wasm32.whl")
 
 VERTEX_SHADER = """
     #version 330 core
@@ -46,17 +60,69 @@ FRAGMENT_SHADER = """
 """
 
 
+@functools.cache
+def get_moderngl() -> Any:
+    """Import moderngl after the browser wheel has been installed."""
+    return importlib.import_module("moderngl")
+
+
+def read_webgl_bridge(extension: Path) -> str:
+    """Read moderngl's JavaScript WebGL bridge out of the extension module.
+
+    pygbag instantiates the extension during preloading, so the bridge must be
+    registered before that happens. Importing moderngl first would be too late,
+    hence reading the bridge string directly from the shared object.
+    """
+    marker = b"(wasm, gl) => {"
+    data = extension.read_bytes()
+    start = data.find(marker)
+    end = data.find(b"\x00", start) if start >= 0 else -1
+    if start < 0 or end < 0:
+        msg = f"Could not find moderngl's WebGL bridge in {extension}."
+        raise RuntimeError(msg)
+    return data[start:end].decode()
+
+
+def install_webgl_bridge(extension: Path) -> None:
+    """Register moderngl's WebGL bridge with the running Emscripten module."""
+    window = importlib.import_module("platform").window
+    module = window.Module
+
+    gl = module.canvas.getContext("webgl2")
+    if gl is None:
+        msg = "Could not find the WebGL2 context created by pygame."
+        raise RuntimeError(msg)
+
+    make_bridge = window.eval(read_webgl_bridge(extension))
+    window.mergeLibSymbols(make_bridge(module, gl))
+
+
+async def setup_browser() -> None:
+    """Install the wheel and connect moderngl to pygbag's WebGL2 canvas."""
+    pep0723: Any = importlib.import_module("aio.pep0723")
+    print(f"Installing {WHEEL.name}")
+    pep0723.install(str(WHEEL), pep0723.sconf)
+
+    extension = next(pep0723.env.glob("moderngl*.so"), None)
+    if extension is None:
+        msg = f"{WHEEL.name} did not provide a moderngl extension."
+        raise RuntimeError(msg)
+
+    create_window()
+    install_webgl_bridge(extension)
+    await pep0723.compile()
+
+
 def create_window() -> None:
     """Create a pygame window with an OpenGL context."""
     pygame.display.init()
+    pygame.display.gl_set_attribute(pygame.GL_CONTEXT_MAJOR_VERSION, 3)
 
     if sys.platform == "emscripten":
         # WebGL2 is OpenGL ES 3.0.
-        pygame.display.gl_set_attribute(pygame.GL_CONTEXT_MAJOR_VERSION, 3)
         pygame.display.gl_set_attribute(pygame.GL_CONTEXT_MINOR_VERSION, 0)
         pygame.display.gl_set_attribute(pygame.GL_CONTEXT_PROFILE_MASK, pygame.GL_CONTEXT_PROFILE_ES)
     else:
-        pygame.display.gl_set_attribute(pygame.GL_CONTEXT_MAJOR_VERSION, 3)
         pygame.display.gl_set_attribute(pygame.GL_CONTEXT_MINOR_VERSION, 3)
         pygame.display.gl_set_attribute(pygame.GL_CONTEXT_PROFILE_MASK, pygame.GL_CONTEXT_PROFILE_CORE)
         pygame.display.gl_set_attribute(pygame.GL_CONTEXT_FORWARD_COMPATIBLE_FLAG, 1)
@@ -64,52 +130,6 @@ def create_window() -> None:
     pygame.init()
     pygame.display.set_caption("ModernGL 6 renderer test")
     pygame.display.set_mode((WIDTH, HEIGHT), flags=pygame.OPENGL | pygame.DOUBLEBUF, vsync=True)
-
-
-def create_webgl_context() -> moderngl.Context:
-    """Connect moderngl to the WebGL2 context created by SDL for pygbag."""
-    # pygbag replaces the standard library platform module with its own shim.
-    web_platform = importlib.import_module("platform")
-    module = web_platform.window.Module
-
-    # SDL creates its WebGL context on Module.canvas; the canvas3d fallback
-    # covers pygbag builds that route the OpenGL window to the 3D canvas.
-    canvases = (
-        module.canvas,
-        web_platform.window.document.getElementById("canvas"),
-        web_platform.window.canvas3d,
-        web_platform.window.document.getElementById("canvas3d"),
-    )
-
-    gl = None
-    for canvas in canvases:
-        if canvas:
-            gl = canvas.getContext("webgl2")
-            if gl:
-                break
-
-    if gl is None:
-        msg = "Could not find the WebGL2 context created by pygame; make sure the window was created with the OPENGL flag."
-        raise RuntimeError(msg)
-
-    # Install the JavaScript bridge that moderngl uses to talk to WebGL2.
-    make_bridge = web_platform.window.eval(moderngl._extern_gl)  # type: ignore[attr-defined]
-    symbols = make_bridge(module, gl)
-
-    merge_lib_symbols = module.mergeLibSymbols
-    if not merge_lib_symbols:
-        msg = "The Emscripten module does not expose mergeLibSymbols, so the moderngl WebGL bridge cannot be installed."
-        raise RuntimeError(msg)
-    merge_lib_symbols(symbols)
-
-    return moderngl.get_context()
-
-
-def create_context() -> moderngl.Context:
-    """Create the moderngl context for the current platform."""
-    if sys.platform == "emscripten":
-        return create_webgl_context()
-    return moderngl.get_context()
 
 
 def create_pipeline(ctx: moderngl.Context) -> moderngl.Pipeline:
@@ -127,10 +147,13 @@ def create_pipeline(ctx: moderngl.Context) -> moderngl.Pipeline:
 
 
 async def main() -> None:
-    create_window()
+    if sys.platform == "emscripten":
+        await setup_browser()
+    else:
+        create_window()
 
-    ctx = create_context()
-    print(f"ModernGL {moderngl.__version__}: {ctx.info['renderer']} ({ctx.info['version']})")
+    ctx = get_moderngl().get_context()
+    print(f"ModernGL {get_moderngl().__version__}: {ctx.info['renderer']} ({ctx.info['version']})")
 
     ctx.screen.size = pygame.display.get_window_size()
     ctx.screen.clear_color = (0.05, 0.05, 0.05, 1.0)
@@ -154,7 +177,7 @@ async def main() -> None:
 
         pygame.display.flip()
         clock.tick(60)
-        await asyncio.sleep(0)  # You must include this statement in your main loop. Keep the argument at 0.
+        await asyncio.sleep(0)
 
     pygame.quit()
 
