@@ -11,7 +11,7 @@ from my_game.constants import SCREEN_SIZE
 from my_game.core.input_manager import InputState
 from my_game.core.logger import get_logger
 from my_game.core.renderer import Renderer
-from my_game.werewolf.assets import Images
+from my_game.werewolf.assets import Images, Sounds
 from my_game.werewolf.inputs import Action
 from my_game.werewolf.interactions.definitions import InteractionData
 from my_game.werewolf.room.geometry import Point, Polygon, point_in_polygon
@@ -602,6 +602,7 @@ class Room:
         points: Specific coordinates within the room of interest.
         walkable_areas: Regions where the player can move freely.
         player_variant: Player sprite variant used in this room.
+        music: Background music played while in this room, if any.
     """
 
     registry: ClassVar[dict[RoomData, Self]] = {}
@@ -614,6 +615,7 @@ class Room:
     points: list[NamedPoint] = field(default_factory=list)
     walkable_areas: list[Polygon] = field(default_factory=list)
     player_variant: PlayerVariant = "default"
+    music: Sounds | None = None
 
     @classmethod
     def from_room_data(cls, data: RoomData, *, overwrite=False) -> Self:
@@ -628,6 +630,7 @@ class Room:
             points=[NamedPoint.from_point_data(p) for p in data.points],
             walkable_areas=list(data.walkable_areas),
             player_variant=data.player_variant,
+            music=data.music,
         )
         cls.registry[data] = room
         return room

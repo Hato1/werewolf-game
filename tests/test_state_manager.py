@@ -63,6 +63,59 @@ def test_state_transition_uses_explicit_enter_exit_and_payload() -> None:
     assert manager.current_state_id is StateKey.BETA
 
 
+def test_state_instances_are_reused_and_enter_runs_each_transition() -> None:
+    """Constructing a state happens once; entering happens on every activation."""
+    import pygame as pg
+
+    class StateKey(Enum):
+        ALPHA = 1
+        BETA = 2
+
+    class Alpha(State[StateKey, TransitionData]):
+        init_count = 0
+        enter_count = 0
+
+        def __init__(self) -> None:
+            super().__init__()
+            type(self).init_count += 1
+
+        def enter(self, transition_data: TransitionData, renderer: Renderer) -> None:
+            super().enter(transition_data, renderer)
+            type(self).enter_count += 1
+
+        def handle_event(self, actions: set[Enum], event: pg.Event) -> None:
+            pass
+
+        def update(self, dt: float, input_state: InputState) -> None:
+            pass
+
+        def draw(self, renderer: Renderer, dt: float) -> None:
+            pass
+
+    class Beta(Alpha):
+        def enter(self, transition_data: TransitionData, renderer: Renderer) -> None:
+            super().enter(transition_data, renderer)
+
+    registry = StateRegistry(
+        {StateKey.ALPHA: Alpha, StateKey.BETA: Beta},
+        StateKey.ALPHA,
+        TransitionData,
+    )
+    manager = StateManager(registry, InputManager(Enum), force_cpu_renderer=True)
+    alpha = manager.current_state
+
+    assert isinstance(alpha, Alpha)
+    assert Alpha.init_count == 1
+    assert Alpha.enter_count == 1
+
+    manager.change_state(StateKey.BETA)
+    manager.change_state(StateKey.ALPHA)
+
+    assert manager.current_state is alpha
+    assert Alpha.init_count == 1
+    assert Alpha.enter_count == 2
+
+
 def test_state_manager_passes_held_actions_to_update(monkeypatch) -> None:
     import pygame as pg
 

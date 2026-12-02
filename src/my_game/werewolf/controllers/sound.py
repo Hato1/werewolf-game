@@ -9,12 +9,12 @@ class _SoundPlayer:
         pg.mixer.init()
         self.current_track: pg.Sound | None = None
 
-    def play_sound(self, sound: Sounds) -> None:
-        if self.sound_enabled:
+    def play_sound(self, sound: Sounds, *, override_mute=False) -> None:
+        if self.sound_enabled or override_mute:
             sound.load().play()
 
-    def play_music(self, sound: Sounds) -> None:
-        if self.music_enabled:
+    def play_music(self, sound: Sounds, *, override_mute=False) -> None:
+        if self.music_enabled or override_mute:
             self.stop_music()
             self.current_track = sound.load()
             self.current_track.play(loops=-1)

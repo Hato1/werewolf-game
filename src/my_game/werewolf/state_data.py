@@ -24,6 +24,8 @@ class WerewolfState(StrEnum):
 class WerewolfTransitionData(TransitionData):
     flags: Flags | None = None
     current_room: Room | None = None
+    # Set when a new playthrough starts so a cached RoomState replaces its player.
+    reset_player: bool = False
 
     # Dialogue
     dialogue: DialogueFile | None = None

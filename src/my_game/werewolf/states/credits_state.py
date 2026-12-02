@@ -130,6 +130,16 @@ class CreditsState(State[WerewolfState, WerewolfTransitionData]):
         self.leave_button_rect = self.leave_button.get_rect(center=(SCREEN_SIZE[0] / 2, SCREEN_SIZE[1] - 35))
         self.leave_button_hover: bool = False
 
+    def enter(self, transition_data: WerewolfTransitionData, renderer: Renderer) -> None:
+        """Reset transient scroll and hover state when the credits reopen."""
+        super().enter(transition_data, renderer)
+        self.total_dt = 0.0
+        self.mouse_pos = (SCREEN_SIZE[0] / 2, SCREEN_SIZE[1] / 2)
+        self.parallax.update(0, 0)
+        self.parallax_target.update(0, 0)
+        self.clouds_rect.topleft = (0, -self.cloud_margin)
+        self.leave_button_hover = False
+
     def _set_parallax_target(self, mouse_pos: tuple[float, float]) -> None:
         """Convert a screen position into a normalized parallax target."""
         center_x, center_y = SCREEN_SIZE[0] / 2, SCREEN_SIZE[1] / 2

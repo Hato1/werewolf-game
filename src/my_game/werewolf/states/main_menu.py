@@ -28,8 +28,6 @@ class MainMenuButton:
         self.font = font
         self.next_state = next_state
 
-        SoundPlayer.play_music(Sounds.MAIN_MENU)
-
     def draw(self, renderer: Renderer, *, x_offset: int = 0, y_offset: int = 0, selected: bool) -> None:
         self.rect = self.image.get_rect(topleft=(x_offset, y_offset))
         renderer(self.selected_image if selected else self.image, self.rect, unlit=True)
@@ -151,6 +149,17 @@ class MainMenu(State[WerewolfState, WerewolfTransitionData]):
             self.buttons.append(MainMenuButton(self.FONT, Images.PLAQUE_EXIT, None))
         self.button_index = 0
 
+    def enter(self, transition_data: WerewolfTransitionData, renderer: Renderer) -> None:
+        """Start the menu music and reset transient menu state."""
+        super().enter(transition_data, renderer)
+        SoundPlayer.play_music(Sounds.MAIN_MENU)
+        self.total_dt = 0.0
+        self.mouse_pos = (SCREEN_SIZE[0] / 2, SCREEN_SIZE[1] / 2)
+        self.parallax.update(0, 0)
+        self.parallax_target.update(0, 0)
+        self.clouds_rect.topleft = (0, -self.cloud_margin)
+        self.button_index = 0
+
     def _set_parallax_target(self, mouse_pos: tuple[float, float]) -> None:
         """Convert a screen position into a normalized parallax target."""
         center_x, center_y = SCREEN_SIZE[0] / 2, SCREEN_SIZE[1] / 2
@@ -215,7 +224,9 @@ class MainMenu(State[WerewolfState, WerewolfTransitionData]):
 
         if self.next_state == WerewolfState.DIALOGUE:
             return WerewolfTransitionData(
-                dialogue=DialogueFile.PROLOGUE, current_room=Room.from_room_data(rooms.TOWN_ENTRANCE)
+                dialogue=DialogueFile.PROLOGUE,
+                current_room=Room.from_room_data(rooms.TOWN_ENTRANCE, overwrite=True),
+                reset_player=True,
             )
         else:
             return WerewolfTransitionData()

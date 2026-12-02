@@ -1,6 +1,7 @@
 import sys
 from collections.abc import Callable, Sequence
 from enum import Enum
+from typing import Literal
 
 import pygame as pg
 
@@ -29,7 +30,6 @@ class ExitButton:
 
         # Mouseclick hitbox.
         self.rect = pg.Rect()
-        SoundPlayer.play_music(Sounds.MAIN_MENU)
 
     def draw(self, renderer: Renderer, *, selected: bool) -> None:
         color = pg.Color("yellow") if selected else pg.Color("white")
@@ -214,7 +214,7 @@ class OptionsMenu(State[WerewolfState, WerewolfTransitionData]):
 
         # buttons
         self.buttons: list[SelectorButton | ExitButton] = []
-        self.add_button("music")
+        self.add_button("music", callback=self._on_toggle_music)
         self.add_button("sound effects")
         if sys.platform != "emscripten":
             self.add_button("fullscreen", callback=self._on_fullscreen_change)
@@ -230,9 +230,13 @@ class OptionsMenu(State[WerewolfState, WerewolfTransitionData]):
         self.restart_submenu: RestartSubMenu | None = None
 
     def enter(self, transition_data, renderer: Renderer) -> None:
-        """Store references for immediate setting changes."""
+        """Reload settings and reset transient menu state."""
         super().enter(transition_data, renderer)
         self.renderer = renderer
+        self.load()
+        self.highlighted_button_index = 0
+        self.restart_question = False
+        self.restart_submenu = None
 
     def _on_fullscreen_change(self, value) -> None:
         """Toggle fullscreen mode immediately."""
@@ -243,6 +247,13 @@ class OptionsMenu(State[WerewolfState, WerewolfTransitionData]):
         """Apply resolution scale change immediately."""
         if self.renderer is not None:
             self.renderer.set_scale_factor(value)
+
+    def _on_toggle_music(self, value: Literal["on", "off"]) -> None:
+        """Toggle music on or off immediately."""
+        if value == "on":
+            SoundPlayer.play_music(Sounds.MAIN_MENU, override_mute=True)
+        elif value == "off":
+            SoundPlayer.stop_music()
 
     def add_button(
         self,
@@ -288,7 +299,18 @@ class OptionsMenu(State[WerewolfState, WerewolfTransitionData]):
                 if value is not None:
                     if isinstance(value, bool):
                         value = "on" if value else "off"
-                    button.selected_index = button.options.index(value)
+                    try:
+                        button.selected_index = button.options.index(value)
+                    except ValueError:
+                        # A saved value may not be available on this display
+                        # (for example, a resolution scale the current monitor
+                        # cannot show). Keep the default instead of crashing.
+                        logger.warning(
+                            "Saved option %r=%r is unavailable; keeping %r.",
+                            button.name,
+                            value,
+                            button.value,
+                        )
 
     def save_quit(self) -> None:
         self.save()

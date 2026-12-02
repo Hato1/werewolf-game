@@ -66,12 +66,6 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
         self._apply_player_variant()
         self._reset_proximity_state()
 
-        if room:
-            if room.music:
-                SoundPlayer.play_music(room.music)
-        elif self.default_room.music:
-            SoundPlayer.play_music(self.default_room.music)
-
     def _apply_player_variant(self) -> None:
         """Match the player's sprites to the active room's requested variant."""
         variant = self.room.player_variant
@@ -89,12 +83,24 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
     def enter(self, transition_data: WerewolfTransitionData, renderer: Renderer) -> None:
         super().enter(transition_data, renderer)
         self.renderer = renderer
+        self.message_surface = None
+        self.message_expires_at = 0
         if transition_data.flags is not None:
             self.flags = transition_data.flags
         if transition_data.current_room is not None:
             self.room = transition_data.current_room
+        if transition_data.reset_player:
+            self.player = Player.from_character_data(PLAYER)
+            self._player_variant = None
+            self.flags = Flags()
+            self.ui = UIPanel()
+            transition_data.reset_player = False
         self._apply_player_variant()
         self.room.on_enter(renderer)
+        self._reset_proximity_state()
+        if self.room.music:
+            SoundPlayer.stop_music()
+            SoundPlayer.play_music(self.room.music)
 
     def exit(self) -> WerewolfTransitionData:
         """Persist flags before leaving this state."""
@@ -134,9 +140,9 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
         self.room.on_enter(self.renderer)
         self._place_player_at_entry(entry_point)
         self._reset_proximity_state()
-        if room.music:
+        if self.room.music:
             SoundPlayer.stop_music()
-            SoundPlayer.play_music(room.music)
+            SoundPlayer.play_music(self.room.music)
 
     def _reset_proximity_state(self) -> None:
         """Forget transient proximity state, treating points at the player's feet as occupied."""

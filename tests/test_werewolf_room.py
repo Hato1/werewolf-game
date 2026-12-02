@@ -365,6 +365,32 @@ def test_change_room_switches_player_variant_and_uses_entry_point() -> None:
     assert room_state.player.feet_position == (40, 80)
 
 
+def test_room_state_preserves_player_between_entries_unless_reset_requested() -> None:
+    pg.init()
+    pg.display.set_mode((1, 1))
+    input_manager = InputManager(Enum)
+    renderer = Renderer(input_manager=input_manager, open_gl=False, scale_factor=1, fullscreen=False)
+    room_state = RoomState(RoomData("default room", "A room with a default-sized player."))
+    room_state.enter(WerewolfTransitionData(), renderer)
+    room_state.player.feet_position = (150, 120)
+    player = room_state.player
+    ui = room_state.ui
+    room_state.flags.set("test", value=True)
+
+    room_state.enter(WerewolfTransitionData(), renderer)
+
+    assert room_state.player is player
+    assert room_state.player.feet_position == (150, 120)
+    assert room_state.ui is ui
+    assert room_state.flags.get("test")
+
+    room_state.enter(WerewolfTransitionData(reset_player=True), renderer)
+
+    assert room_state.player is not player
+    assert room_state.ui is not ui
+    assert not room_state.flags.get("test")
+
+
 def test_church_cemetary_uses_small_player_variant() -> None:
     assert rooms.CHURCH_CEMETARY.player_variant == "small"
 

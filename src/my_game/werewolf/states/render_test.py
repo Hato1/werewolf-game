@@ -13,6 +13,7 @@ from my_game.werewolf.state_data import WerewolfState, WerewolfTransitionData
 
 class RenderTest(State[WerewolfState, WerewolfTransitionData]):
     def __init__(self) -> None:
+        super().__init__()
         prompt_font = Fonts.PICO8.load(12)
         self.prompt = prompt_font.render(
             "Render Test - press Esc to return\nPress 1-6 to change active light\nPress again to stop editing a light\nUse Up/Down Arrow to change Z position",
@@ -27,6 +28,14 @@ class RenderTest(State[WerewolfState, WerewolfTransitionData]):
         self.normal_map = Images.load(Images.BACKGROUND_CHURCH_NORMALS)
         self.light_z = 0.5
         self.i_hate_python: Renderer | None = None
+        self.editing_light_index = 0
+        self.previous_edit_index = -1
+        self.active_edit = False
+
+    def enter(self, transition_data: WerewolfTransitionData, renderer: Renderer) -> None:
+        """Reset light editing when the render test reopens."""
+        super().enter(transition_data, renderer)
+        self.light_z = 0.5
         self.editing_light_index = 0
         self.previous_edit_index = -1
         self.active_edit = False

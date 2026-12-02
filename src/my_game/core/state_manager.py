@@ -13,7 +13,6 @@ from my_game.core.input_manager import InputManager, InputState
 from my_game.core.logger import get_logger
 from my_game.core.renderer import Renderer
 from my_game.werewolf.assets import Images
-from my_game.werewolf.controllers.sound import SoundPlayer
 from my_game.werewolf.settings import Settings
 
 logger = get_logger(__name__)
@@ -70,11 +69,16 @@ class State[StateKey: Hashable, Payload: TransitionData](ABC):
         transition_data: Payload,
         renderer: Renderer,
     ) -> None:
-        """Called when this state becomes the active state.
+        """Called every time this state becomes the active state.
+
+        State instances are cached by the manager, so ``__init__`` only runs the
+        first time a state is loaded. Reset any per-activation state here.
 
         transition_data: Data delivered from the previous state.
         renderer: The renderer instance.
         """
+        self.done = False
+        self.next_state = None
         self.transition_data = transition_data
         self.start_time = pg.time.get_ticks() / 1000.0
 
@@ -147,9 +151,12 @@ class StateManager[StateKey: Hashable, Payload: TransitionData]:
 
         settings = Settings.from_persistent_storage()
 
-        self.states = dict(registry.factories)
+        self.factories = dict(registry.factories)
+        # Each state is constructed once, the first time it is loaded. Later
+        # transitions reuse the instance and only call its ``enter`` hook.
+        self.states: dict[StateKey, State[StateKey, Payload]] = {}
         self.current_state_id = registry.initial_state
-        self.current_state = self.states[registry.initial_state]()
+        self.current_state = self._get_state(registry.initial_state)
         self.input_manager: InputManager = input_manager
         self.caption: str = DEFAULT_CAPTION  # Caption for the window.
         self.transition_data_factory = registry.transition_data_factory
@@ -168,22 +175,31 @@ class StateManager[StateKey: Hashable, Payload: TransitionData]:
 
         self.current_state.enter(self.transition_data_factory(), self.renderer)
 
+    def _get_state(self, state_key: StateKey) -> State[StateKey, Payload]:
+        """Return the cached state for ``state_key``, constructing it on first use."""
+        state = self.states.get(state_key)
+        if state is not None:
+            return state
+
+        try:
+            factory = self.factories[state_key]
+        except KeyError as error:
+            raise KeyError(f"State is not registered: {state_key!r}") from error
+
+        state = factory()
+        self.states[state_key] = state
+        return state
+
     def change_state(self, next_state: StateKey | None) -> None:
         """Exit the current state, enter the next one."""
         logger.info("Changing state.", old=self.current_state_id, new=next_state)
-        SoundPlayer.stop_music()
         if next_state is None:
             raise ValueError("Attempted to change state but next_state not set.")
-
-        try:
-            state_factory = self.states[next_state]
-        except KeyError as error:
-            raise KeyError(f"State is not registered: {next_state!r}") from error
 
         transition_data = self.current_state.exit()
         transition_data.previous_state = self.current_state_id
         self.current_state_id = next_state
-        self.current_state = state_factory()
+        self.current_state = self._get_state(next_state)
         self.current_state.enter(
             transition_data=transition_data,
             renderer=self.renderer,
