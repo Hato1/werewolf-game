@@ -5,6 +5,10 @@ from my_game.werewolf.settings import Settings
 
 
 class _SoundPlayer:
+    """Track that is currently playing"""
+
+    now_playing: Sounds | None = None
+
     def __init__(self):
         pg.mixer.init()
         self.current_track: pg.Sound | None = None
@@ -15,14 +19,19 @@ class _SoundPlayer:
 
     def play_music(self, sound: Sounds, *, override_mute=False) -> None:
         if self.music_enabled or override_mute:
-            self.stop_music()
-            self.current_track = sound.load()
-            self.current_track.play(loops=-1)
+            """We shouldn't restart the same track that is already playing"""
+            if self.now_playing != sound:
+                self.stop_music()
+                self.current_track = sound.load()
+                self.now_playing = sound
+                self.current_track.play(loops=-1, fade_ms=50000)
 
     def stop_music(self) -> None:
         if self.current_track:
-            self.current_track.stop()
+            self.current_track.fadeout(3000)
             self.current_track = None
+            """So if we ever intentionally stop playback, we can restart the same track later"""
+            self.now_playing = None
 
     def check_init(self):
         pg.mixer.init()
