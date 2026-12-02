@@ -138,7 +138,7 @@ vec3 process_light(int index, vec2 uvs){
 
 void main() {
     vec3 light_color = vec3(1, 0.75, 0.45);
-    vec4 sample_base = texture(albedo,uvs);
+    vec4 sample_base = texture(mask,uvs);
     vec3 light_samples = vec3(0,0,0);
     float light_mask = 0;
     for(int i = 0; i < light_color_intensity.length(); i++){
