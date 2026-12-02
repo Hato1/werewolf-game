@@ -19,7 +19,7 @@ from my_game.werewolf.inputs import Action
 from my_game.werewolf.interactions.definitions import ChangeRoom, ObjectKind, Verb
 from my_game.werewolf.interactions.executor import InteractionSystem, InteractionTarget
 from my_game.werewolf.interactions.flags import Flags
-from my_game.werewolf.room import rooms
+from my_game.werewolf.room import props, rooms
 from my_game.werewolf.room.characters import PLAYER, PLAYER_VARIANTS
 from my_game.werewolf.room.geometry import Point, get_polygon_centroid
 from my_game.werewolf.room.loaders import RoomData
@@ -59,6 +59,8 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
         self.player = Player.from_character_data(PLAYER)
         self._player_variant: str | None = None
         self.ui = UIPanel()
+        self.ui.inventory.add_item(props.COINS)
+        self.ui.inventory.add_item(props.GUN)
         self.interactions = InteractionSystem()
         self.renderer: Renderer
         self.flags = Flags()
@@ -94,6 +96,8 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
             self._player_variant = None
             self.flags = Flags()
             self.ui = UIPanel()
+            self.ui.inventory.add_item(props.COINS)
+            self.ui.inventory.add_item(props.GUN)
             transition_data.reset_player = False
         self._apply_player_variant()
         self.room.on_enter(renderer)

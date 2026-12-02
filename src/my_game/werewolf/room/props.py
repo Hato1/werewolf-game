@@ -7,6 +7,20 @@ a 'room builder' tool that generates prop definitions automatically.
 from my_game.werewolf.assets import Images
 from my_game.werewolf.room.loaders import PropData
 
+COINS = PropData(
+    id="coins",
+    description="A pile of coins.",
+    image=Images.COIN_POUCH,
+    scale=0.2,
+)
+
+GUN = PropData(
+    id="gun",
+    description="My gun.",
+    image=Images.FLINTLOCK_1,
+    scale=0.5,
+)
+
 BACKGROUND = PropData(
     description="The room background.",
     image=Images.ROOM_TEST,
