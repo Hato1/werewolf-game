@@ -62,7 +62,7 @@ class GLRenderer:
             uniforms={
                 "main_light_position": "vec3",
                 "screen_size": "vec2",
-                "sample_cound": "float",
+                "sample_count": "float",
                 "px_per_sample": "float",
                 "main_light_intensity": "float",
                 "light_size": "float",
@@ -75,14 +75,34 @@ class GLRenderer:
         )
         return pipeline
 
+    def create_unlit_pipeline(self):
+        resources = self.ctx.resources(
+            samplers={0: self.emission_sampler, 1: self.screen_sampler},
+            uniform_buffers={0: self.lit_uniform_buffer},
+        )
+        pipeline = self.ctx.pipeline(
+            "vert_shader",
+            "unlit_shader",
+            samplers={"tex": 0, "lit_layer": 1},
+            vertex_array=self.unlit_render_object,
+            resources=resources,
+            framebuffer=self.unlit_framebuffer,
+        )
+        return pipeline
+
     def __init__(self):
         self.ctx = moderngl.get_context()
         self.ctx.blend("src_alpha", "one_minus_src_alpha")
         self.outline_render_list = []
 
         self.screen = self.ctx.texture(pg.display.get_window_size(), "rgba8unorm")
-        self.framebuffer = self.ctx.framebuffer([self.screen])
-        self.framebuffer.clear_color = (1.0, 0.0, 1.0, 1.0)
+
+        self.lit_screen = self.ctx.texture(pg.display.get_window_size(), "rgba8unorm")
+
+        self.framebuffer = self.ctx.framebuffer([self.lit_screen])
+        self.framebuffer.clear_color = (1.0, 0.0, 1.0, 0.0)
+
+        self.unlit_framebuffer = self.ctx.framebuffer([self.screen])
 
         self.albedo = self.ctx.texture(pg.display.get_window_size(), "rgba8unorm")
         self.normal = self.ctx.texture(pg.display.get_window_size(), "rgba8unorm")
@@ -93,7 +113,7 @@ class GLRenderer:
         self.albedo_sampler = self.ctx.sampler(self.albedo, min_filter="nearest", mag_filter="nearest")
         self.normal_sampler = self.ctx.sampler(self.normal, min_filter="nearest", mag_filter="nearest")
         self.emission_sampler = self.ctx.sampler(self.emission, min_filter="nearest", mag_filter="nearest")
-        self.screen_sampler = self.ctx.sampler(self.screen, min_filter="nearest", mag_filter="nearest")
+        self.screen_sampler = self.ctx.sampler(self.lit_screen, min_filter="nearest", mag_filter="nearest")
 
         self.albedo_sampler.use(0)
         self.normal_sampler.use(1)
@@ -165,7 +185,7 @@ class GLRenderer:
         )
 
         self.unlit_program = self.ctx.program(
-            vertex_shader="vert_shader", fragment_shader="unlit_shader", samplers={"tex": 0}
+            vertex_shader="vert_shader", fragment_shader="unlit_shader", samplers={"tex": 0, "lit_layer": 1}
         )
         self.unlit_program.use()
         self.outline_program = self.ctx.program(
@@ -183,6 +203,9 @@ class GLRenderer:
         self.mask_surface.fill(pg.Color(0, 0, 0, 0))
 
         self.lit_pipeline = self.create_lit_pipeline()
+        self.unlit_pipeline = self.create_unlit_pipeline()
+
+        self.reset_lit_to_defaults()
 
         logger.warning("Initialised OpenGL renderer")
 
@@ -251,7 +274,6 @@ class GLRenderer:
         #    ],
         # )
 
-        # self.reset_lit_to_defaults()
         return render_object, unlit_render_object, outline_render_object
 
     # creates a texture usable by opengl from a pygame surface
@@ -320,8 +342,10 @@ class GLRenderer:
 
         self.lit_pipeline["Time"] = self.TIME
         # render it
-
-        self.lit_program.use()
+        self.lit_pipeline.run()
+        # debug = self.ctx.debug()
+        # self.lit_pipeline.use()
+        # print(str("uniforms in use ") + str(debug['uniforms']))
         # self.emission_sampler = self.ctx.sampler(self.emission)
         # self.emission_sampler.use(1)
         # self.normal_sampler = self.ctx.sampler(self.normal)
@@ -329,7 +353,7 @@ class GLRenderer:
 
         # self.lit_program.use()
         # self.unlit_program.use()
-        self.lit_pipeline.run()
+
         self.render_object.render(mode="triangle_strip")
         # frame_tex.release()
         # mask_tex.release()
@@ -346,8 +370,9 @@ class GLRenderer:
         self.emission.write(
             pg.image.tobytes(pg.transform.scale_by(self.unlit_surface, renderer.scale_factor), "RGBA", False)
         )
-        self.screen_sampler.use(0)
-        self.unlit_program.use()
+        self.emission_sampler.use(0)
+        self.screen_sampler.use(1)
+        self.unlit_pipeline.run()
         # set uniform tex to using 1
         # self.unlit_program[]
         # self.program['time'] = self.time
