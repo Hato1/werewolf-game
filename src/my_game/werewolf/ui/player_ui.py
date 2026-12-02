@@ -58,6 +58,10 @@ class Inventory:
         button_background.fill(self.BUTTON_COLOR)
         self.button_background = button_background
 
+        selected_button_background = pg.Surface(self.button_size)
+        selected_button_background.fill(pg.Color("gold"))
+        self.selected_button_background = selected_button_background
+
     def add_item(self, item: Prop | PropData) -> None:
         if isinstance(item, PropData):
             item = Prop.from_prop_data(item)
@@ -101,7 +105,10 @@ class Inventory:
             return
         for slot, item in enumerate(self.inventory):
             background_rect = self.get_rect(slot)
-            renderer(self.button_background, background_rect, unlit=True)
+            if item == self.selected:
+                renderer(self.selected_button_background, background_rect, unlit=True)
+            else:
+                renderer(self.button_background, background_rect, unlit=True)
             sprite = item.get_inventory_sprite()
             image_rect = sprite.get_rect(center=background_rect.center)
             renderer(sprite, image_rect, unlit=True)
