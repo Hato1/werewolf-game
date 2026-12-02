@@ -97,7 +97,10 @@ class Inventory:
         for i, item in enumerate(self.inventory):
             if self.get_rect(i).collidepoint(pos):
                 logger.info("Inventory item clicked", item=item.id)
-                self.selected = item
+                if self.selected == item:
+                    self.selected = None
+                else:
+                    self.selected = item
 
     def draw(self, renderer: Renderer) -> None:
         # TODO: Do we want to draw empty inventory slots?

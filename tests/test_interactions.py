@@ -202,7 +202,7 @@ def test_region_enter_and_exit_dispatch_interactions(monkeypatch: pytest.MonkeyP
     region = RegionData(
         id="region",
         description="A region.",
-        polygon=((200, 50), (480, 50), (480, 300), (200, 300)),
+        polygon=((2, 50), (180, 50), (180, 300), (2, 300)),
         interactions=(
             InteractionData(verb=Verb.ENTER, effects=(Describe("entered"),)),
             InteractionData(verb=Verb.EXIT, effects=(Describe("exited"),)),
@@ -217,10 +217,16 @@ def test_region_enter_and_exit_dispatch_interactions(monkeypatch: pytest.MonkeyP
     assert messages == []
 
     room_state.update(3.0, InputState(frozenset({Action.RIGHT}), {}))
-    assert messages == ["exited"]
+    assert messages == ["entered"]
 
     room_state.update(0.0, idle)
-    assert messages == ["exited"]
+    assert messages == ["entered"]
+
+    room_state.update(3.0, InputState(frozenset({Action.RIGHT}), {}))
+    assert messages == ["entered", "exited"]
+
+    room_state.update(0.0, idle)
+    assert messages == ["entered", "exited"]
 
 
 def test_region_without_interactions_is_silent(monkeypatch: pytest.MonkeyPatch) -> None:

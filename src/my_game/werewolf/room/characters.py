@@ -6,15 +6,15 @@ from my_game.werewolf.assets import Images
 from my_game.werewolf.room.loaders import CharacterData
 
 PLAYER = CharacterData(
+    id="player",
     description="The player character.",
     image=Images.MC_IDLE,
-    position=(240, 75),
+    position=(-300, 60),
     walk_image=Images.MC_WALK,
     normal_walk_image=Images.MC_WALK_NORMAL,
     normal_image=Images.MC_IDLE_NORMAL,
     scale=1,
     speed=110.0,
-    id="player",
 )
 
 PLAYER_SMALL = replace(

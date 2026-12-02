@@ -106,9 +106,10 @@ def test_main_menu_opens_registered_room() -> None:
 def test_player_moves_with_held_input_and_animates() -> None:
     pg.init()
     pg.display.set_mode((1, 1))
-    room_state = RoomState(rooms.INN_INTERIOR)
+    room_state = RoomState(RoomData("test room", "A test room."))
     player = room_state.player
-    start_feet = player.feet_position
+    start_feet = (100, 50)
+    player.feet_position = start_feet
 
     assert len(player.walk_frames) == 10
     room_state.update(0.5, InputState(frozenset({Action.LEFT}), {}))
@@ -300,12 +301,13 @@ def test_small_player_walks_slower_than_default() -> None:
 
     default = Player.from_character_data(PLAYER)
     small = Player.from_character_data(PLAYER_SMALL)
-    default_start_x = default.feet_position[0]
-    small_start_x = small.feet_position[0]
+    starting_position = (100, 50)
+    default.feet_position = starting_position
+    small.feet_position = starting_position
     default.update(1.0, right, room)
     small.update(1.0, right, room)
 
-    assert small.feet_position[0] - small_start_x < default.feet_position[0] - default_start_x
+    assert small.feet_position[0] - starting_position[0] < default.feet_position[0] - starting_position[0]
 
 
 def test_small_player_moves_diagonally_upward() -> None:

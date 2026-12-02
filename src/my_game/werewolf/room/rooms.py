@@ -408,6 +408,23 @@ TOWN_ENTRANCE = RoomData(
             interactions=(),
             walkable_area=True,
         ),
+        RegionData(
+            id="walk_to_the_right",
+            description="",
+            polygon=((2, 140), (2, 207), (-2, 207), (-2, 140)),
+            draw_order=0,
+            clickable=False,
+            interactions=(
+                InteractionData(
+                    verb=Verb.ENTER,
+                    effects=(WalkTo(),),
+                    priority=0,
+                    conditions=(),
+                    once=True,
+                ),
+            ),
+            walkable_area=False,
+        ),
     ),
     points=(
         NamedPointData(

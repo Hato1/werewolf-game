@@ -14,6 +14,7 @@ from my_game.werewolf.interactions.definitions import (
     Describe,
     Effect,
     EnterDialogue,
+    FailedCombine,
     FlagIs,
     InteractionData,
     Not,
@@ -48,6 +49,8 @@ class InteractionContext(Protocol):
 
     def show_message(self, text: str) -> None: ...
 
+    def failed_combine(self, target: InteractionTarget) -> None: ...
+
     def change_room(self, room: RoomData, *, entry_point: str | None) -> None: ...
 
     def pick_up(self, target: InteractionTarget) -> None: ...
@@ -71,9 +74,12 @@ class InteractionSystem:
         if selected is None:
             # Only a plain click falls back to describing the target. Proximity
             # verbs such as ENTER are silent when nothing is defined.
-            if verb is not Verb.INTERACT:
+            if verb is Verb.INTERACT:
+                effects: tuple[Effect, ...] = (Describe(),)
+            elif verb is Verb.COMBINE:
+                effects = (FailedCombine(),)
+            else:
                 return
-            effects: tuple[Effect, ...] = (Describe(),)
         else:
             index, interaction = selected
             if interaction.once:
@@ -140,6 +146,8 @@ class InteractionSystem:
         match effect:
             case Describe(text=text):
                 ctx.show_message(text if text is not None else target.description)
+            case FailedCombine():
+                ctx.failed_combine(target)
             case ChangeRoom(room_id=room_id, entry_point=entry_point):
                 ctx.change_room(get_room(room_id), entry_point=entry_point)
             case PickUp():

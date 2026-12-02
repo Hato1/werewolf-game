@@ -16,6 +16,7 @@ class Verb(StrEnum):
 
     # Mouse click on an object
     INTERACT = auto()
+    COMBINE = auto()
 
     # Player enters a region
     ENTER = auto()
@@ -81,6 +82,13 @@ class Describe(Effect):
     """Show the target's description, or explicit text when provided."""
 
     text: str | None = None
+
+
+@dataclass(frozen=True)
+class FailedCombine(Effect):
+    """Combine the selected inventory object with the target object."""
+
+    # No fields: the target is the object the interaction was dispatched on.
 
 
 @dataclass(frozen=True)

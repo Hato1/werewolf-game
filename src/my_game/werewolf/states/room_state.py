@@ -4,6 +4,7 @@ This state handles displaying a room, responding to prop clicks,
 showing timed messages, and handling room transitions.
 """
 
+import random
 from collections.abc import Callable
 from enum import Enum
 
@@ -199,6 +200,18 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
         self.message_surface = self.message_font.render(text, antialias=True, color=self.MESSAGE_COLOR)
         self.message_expires_at = pg.time.get_ticks() + self.MESSAGE_DURATION_MS
 
+    def failed_combine(self, target: InteractionTarget) -> None:
+        """Handle a failed combine attempt with the given target."""
+        msg = random.choice(
+            (
+                "That would be most unwise.",
+                "They don't go together.",
+                "I can't combine them.",
+            )
+        )
+        self.show_message(msg)
+        self.ui.inventory.clear_selection()
+
     def get_flag(self, flag: str) -> bool:
         """Return whether a runtime flag is set."""
         return self.flags.get(flag)
@@ -217,7 +230,10 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
     def interact_with(self, target: InteractionTarget) -> None:
         """Dispatch an INTERACT interaction on a room object."""
         kind = get_object_kind(target)
-        self.interactions.dispatch(target, kind, Verb.INTERACT, self)
+        if self.ui.inventory.get_selected_item():
+            self.interactions.dispatch(target, kind, Verb.COMBINE, self)
+        else:
+            self.interactions.dispatch(target, kind, Verb.INTERACT, self)
 
     def pick_up(self, target: InteractionTarget) -> None:
         """Move a prop from the room into the player's inventory."""
