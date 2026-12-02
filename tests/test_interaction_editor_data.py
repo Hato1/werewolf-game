@@ -36,6 +36,9 @@ def test_definitions_round_trip_through_editor_values() -> None:
         Describe(),
         Describe(text="Hello."),
         WalkTo(),
+        WalkTo(point_id="chair"),
+        WalkTo(can_cancel_walk=False),
+        WalkTo(point_id="chair", can_cancel_walk=False),
         PickUp(),
         ChangeRoom(room_id="church_cemetary"),
         EnterDialogue(dialogue=DialogueFile.MAYOR),
@@ -84,6 +87,7 @@ def test_authored_interactions_round_trip_through_editor_values() -> None:
 
 def test_blank_optional_text_is_converted_to_none() -> None:
     assert definition_from_dict({"type": "Describe", "text": ""}) == Describe()
+    assert definition_from_dict({"type": "WalkTo", "point_id": ""}) == WalkTo()
 
 
 def test_invalid_definition_types_are_rejected() -> None:

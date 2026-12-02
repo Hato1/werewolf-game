@@ -10,7 +10,6 @@ from my_game.werewolf.interactions.definitions import (
     Verb,
     WalkTo,
 )
-from my_game.werewolf.room import characters, props, regions  # noqa: F401
 from my_game.werewolf.room.loaders import CharacterData, NamedPointData, PropData, RegionData, RoomData
 
 TEST_ROOM = RoomData(
@@ -417,10 +416,15 @@ TOWN_ENTRANCE = RoomData(
             interactions=(
                 InteractionData(
                     verb=Verb.ENTER,
-                    effects=(WalkTo(),),
+                    effects=(
+                        WalkTo(
+                            point_id="walk_destination",
+                            can_cancel_walk=False,
+                        ),
+                    ),
                     priority=0,
                     conditions=(),
-                    once=True,
+                    once=False,
                 ),
             ),
             walkable_area=False,
@@ -443,6 +447,18 @@ TOWN_ENTRANCE = RoomData(
             id="from_townhall_to_townentrance",
             description="New point",
             position=(452, 177),
+            interactions=(),
+            light_index=-1,
+            light_z_position=0.9,
+            light_color=(1.0, 0.7, 0.1),
+            light_intensity=1,
+            light_flicker_intensity=0.1,
+            light_radius=0.5,
+        ),
+        NamedPointData(
+            id="walk_destination",
+            description="Player walks here from offscreen on game start",
+            position=(185, 175),
             interactions=(),
             light_index=-1,
             light_z_position=0.9,

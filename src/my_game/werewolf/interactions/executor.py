@@ -57,7 +57,14 @@ class InteractionContext(Protocol):
 
     def enter_dialogue_state(self, dialogue: DialogueFile) -> None: ...
 
-    def walk_to(self, target: InteractionTarget, on_arrive: Callable[[], None]) -> None: ...
+    def walk_to(
+        self,
+        target: InteractionTarget,
+        on_arrive: Callable[[], None],
+        *,
+        point_id: str | None = None,
+        can_cancel_walk: bool = True,
+    ) -> None: ...
 
     def get_flag(self, flag: str) -> bool: ...
 
@@ -136,7 +143,12 @@ class InteractionSystem:
         for index, effect in enumerate(effects):
             if isinstance(effect, WalkTo):
                 remaining = effects[index + 1 :]
-                ctx.walk_to(target, partial(cls._apply_effects, remaining, target, ctx))
+                ctx.walk_to(
+                    target,
+                    partial(cls._apply_effects, remaining, target, ctx),
+                    point_id=effect.point_id,
+                    can_cancel_walk=effect.can_cancel_walk,
+                )
                 return
             cls._apply_effect(effect, target, ctx)
 

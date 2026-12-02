@@ -71,6 +71,8 @@ def _python_expression(value: Any, indent: int = 0, *, use_catalog: bool = True)
         return f"{type(value).__name__}.{value.name}"
     if is_dataclass(value):
         members = fields(value)
+        if isinstance(value, WalkTo):
+            members = tuple(member for member in members if getattr(value, member.name) != member.default)
         if not members:
             return f"{type(value).__name__}()"
         padding = " " * (indent + 4)

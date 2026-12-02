@@ -458,7 +458,7 @@ class Player(Character):
     """A character whose movement is driven by player input.
 
     The player can also be sent to walk up to a target rect, calling `on_arrive` once within
-    `INTERACT_DISTANCE` of it. Any directional input cancels the walk.
+    `INTERACT_DISTANCE` of it. Directional input cancels the walk unless it is locked.
     """
 
     # How close (in pixels) the player's feet get to a target before stopping.
@@ -466,15 +466,24 @@ class Player(Character):
 
     target: pg.Rect | None = None
     on_arrive: Callable[[], None] | None = None
+    can_cancel_walk: bool = True
 
-    def walk_to(self, target: pg.Rect, on_arrive: Callable[[], None]) -> None:
+    def walk_to(self, target: pg.Rect, on_arrive: Callable[[], None], *, can_cancel_walk: bool = True) -> None:
         """Walk towards the target rect, then call `on_arrive`."""
         self.target = target
         self.on_arrive = on_arrive
+        self.can_cancel_walk = can_cancel_walk
 
     def cancel_walk(self) -> None:
         self.target = None
         self.on_arrive = None
+        self.can_cancel_walk = True
+
+    def is_busy(self) -> bool:
+        """Return whether the player is currently walking to a target and can't cancel the walk."""
+        if self.can_cancel_walk:
+            return False
+        return self.target is not None
 
     def vector_to_target(self) -> pg.Vector2:
         """Return the vector from the player's feet to the nearest point on the target."""
@@ -492,8 +501,9 @@ class Player(Character):
             (Action.DOWN in input_state) - (Action.UP in input_state),
         )
         if direction:
-            self.cancel_walk()
-            return direction.normalize()
+            if not self.is_busy():
+                self.cancel_walk()
+                return direction.normalize()
         to_target = self.vector_to_target()
         if self.target is None or to_target.length() <= self.INTERACT_DISTANCE:
             return pg.Vector2()

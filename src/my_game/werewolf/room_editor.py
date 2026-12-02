@@ -755,10 +755,12 @@ class DefinitionWidget(CTkFrame):
         kind: DefinitionKind,
         value: Condition | Effect | dict[str, Any] | None = None,
         room_ids: Sequence[str] = (),
+        point_ids: Sequence[str] = (),
     ) -> None:
         super().__init__(master)
         self.kind: DefinitionKind = kind
         self.room_ids = tuple(room_ids)
+        self.point_ids = tuple(point_ids)
         self.field_widgets: dict[str, object] = {}
         self.type_menu: CTkOptionMenu
         self._rebuild(value)
@@ -813,10 +815,14 @@ class DefinitionWidget(CTkFrame):
             widget.select() if current else widget.deselect()
             return widget
 
-        if field_name == "room_id" and self.room_ids:
-            room_widget = CTkOptionMenu(master, values=list(self.room_ids))
-            room_widget.set(str(current) if current in self.room_ids else self.room_ids[0])
-            return room_widget
+        if field_name in ("room_id", "point_id"):
+            ids = self.room_ids if field_name == "room_id" else self.point_ids
+            if ids:
+                values = ids if field_name == "room_id" else ("", *ids)
+                default = ids[0] if field_name == "room_id" else ""
+                selector = CTkOptionMenu(master, values=list(values))
+                selector.set(str(current) if current in ids else default)
+                return selector
 
         if isinstance(field_type, type) and issubclass(field_type, Enum):
             enum_widget = CTkOptionMenu(master, values=[member.name for member in field_type])
@@ -824,14 +830,14 @@ class DefinitionWidget(CTkFrame):
             return enum_widget
 
         if field_type is Condition or (isinstance(field_type, type) and issubclass(field_type, Condition)):
-            return DefinitionWidget(master, "condition", current, self.room_ids)
+            return DefinitionWidget(master, "condition", current, self.room_ids, self.point_ids)
 
         origin = get_origin(field_type)
         if origin is tuple:
             item_type = next(iter(get_args(field_type)), None)
             if item_type is Condition or (isinstance(item_type, type) and issubclass(item_type, Condition)):
                 current_definitions = current if isinstance(current, list) else []
-                return DefinitionListWidget(master, "condition", current_definitions, self.room_ids)
+                return DefinitionListWidget(master, "condition", current_definitions, self.room_ids, self.point_ids)
 
         entry = CTkEntry(master)
         if current is not None:
@@ -860,10 +866,12 @@ class DefinitionListWidget(CTkFrame):
         kind: DefinitionKind,
         values: Sequence[dict[str, Any]] = (),
         room_ids: Sequence[str] = (),
+        point_ids: Sequence[str] = (),
     ) -> None:
         super().__init__(master)
         self.kind: DefinitionKind = kind
         self.room_ids = tuple(room_ids)
+        self.point_ids = tuple(point_ids)
         self.rows: list[DefinitionWidget] = []
 
         self.rows_frame = CTkFrame(self)
@@ -883,7 +891,7 @@ class DefinitionListWidget(CTkFrame):
         row_frame = CTkFrame(self.rows_frame)
         row_frame.pack(fill="x", pady=2)
 
-        definition_widget = DefinitionWidget(row_frame, self.kind, value, self.room_ids)
+        definition_widget = DefinitionWidget(row_frame, self.kind, value, self.room_ids, self.point_ids)
         definition_widget.pack(side="left", fill="x", expand=True)
 
         remove_button = CTkButton(
@@ -913,6 +921,7 @@ class InteractionEditorDialog(CTkToplevel):
         master: Misc,
         interaction: InteractionData | None = None,
         room_ids: Sequence[str] = (),
+        point_ids: Sequence[str] = (),
     ) -> None:
         super().__init__(master)
         self.title("Edit Interaction" if interaction is not None else "Add Interaction")
@@ -920,6 +929,7 @@ class InteractionEditorDialog(CTkToplevel):
         self.transient(cast(Any, master))
         self.grab_set()
         self.room_ids = tuple(room_ids)
+        self.point_ids = tuple(point_ids)
         self.result: InteractionData | None = None
 
         data: dict[str, Any] = (
@@ -955,11 +965,13 @@ class InteractionEditorDialog(CTkToplevel):
         CTkLabel(content, text="Conditions (all must pass)", font=CTkFont(size=12, weight="bold")).pack(
             anchor="w", pady=(10, 2)
         )
-        self.conditions_widget = DefinitionListWidget(content, "condition", data["conditions"], self.room_ids)
+        self.conditions_widget = DefinitionListWidget(
+            content, "condition", data["conditions"], self.room_ids, self.point_ids
+        )
         self.conditions_widget.pack(fill="x")
 
         CTkLabel(content, text="Effects", font=CTkFont(size=12, weight="bold")).pack(anchor="w", pady=(10, 2))
-        self.effects_widget = DefinitionListWidget(content, "effect", data["effects"], self.room_ids)
+        self.effects_widget = DefinitionListWidget(content, "effect", data["effects"], self.room_ids, self.point_ids)
         self.effects_widget.pack(fill="x")
 
         buttons = CTkFrame(content)
@@ -1190,12 +1202,16 @@ class ObjectForm(CTkFrame):
         ids = (room.id or name for name, room in self.app_state.room_data.items())
         return tuple(sorted(dict.fromkeys(ids)))
 
+    def _point_ids(self) -> tuple[str, ...]:
+        """Return stable point IDs in the current room available to `WalkTo` effects."""
+        return tuple(sorted(dict.fromkeys(point.id for point in self.app_state.current_room.points)))
+
     def _add_interaction(self) -> None:
         """Open the interaction editor and append a new definition."""
         selected = self.app_state.selected
         if selected is None:
             return
-        dialog = InteractionEditorDialog(self.master, None, self._room_ids())
+        dialog = InteractionEditorDialog(self.master, None, self._room_ids(), self._point_ids())
         dialog.wait_window()
         if dialog.result is None:
             return
@@ -1206,7 +1222,7 @@ class ObjectForm(CTkFrame):
         selected = self.app_state.selected
         if selected is None or index >= len(selected.interactions):
             return
-        dialog = InteractionEditorDialog(self.master, selected.interactions[index], self._room_ids())
+        dialog = InteractionEditorDialog(self.master, selected.interactions[index], self._room_ids(), self._point_ids())
         dialog.wait_window()
         if dialog.result is None:
             return

@@ -28,7 +28,7 @@ from my_game.werewolf.interactions.flags import Flags
 from my_game.werewolf.room import props, rooms
 from my_game.werewolf.room.editor_data import update_room_source
 from my_game.werewolf.room.geometry import point_in_polygon
-from my_game.werewolf.room.loaders import CharacterData, PropData, RegionData, RoomData
+from my_game.werewolf.room.loaders import CharacterData, NamedPointData, PropData, RegionData, RoomData
 from my_game.werewolf.room.models import Room
 from my_game.werewolf.state_data import WerewolfTransitionData
 from my_game.werewolf.states.room_state import RoomState
@@ -178,6 +178,44 @@ def test_walk_to_defers_following_effects_until_arrival(monkeypatch: pytest.Monk
     assert messages == ["before", "after"]
 
 
+def test_walk_to_point_id_walks_to_named_point(monkeypatch: pytest.MonkeyPatch) -> None:
+    point = NamedPointData(id="spot", description="A spot.", position=(300, 100))
+    prop = PropData(
+        id="far_prop",
+        description="A far away prop.",
+        image=props.STUDIO.image,
+        position=(100, 100),
+        interactions=(InteractionData(verb=Verb.INTERACT, effects=(WalkTo(point_id="spot"), Describe("after"))),),
+    )
+    room_state = make_room_state(
+        RoomData(id="point_walk_room", description="A room with a point.", props=(prop,), points=(point,))
+    )
+    messages: list[str] = []
+    monkeypatch.setattr(room_state, "show_message", messages.append)
+
+    click(room_state, room_state.room.props[0].rect.center)
+
+    assert room_state.player.target == pg.Rect((300, 100), (0, 0))
+    assert messages == []
+    finish_player_walk(room_state)
+    assert messages == ["after"]
+
+
+def test_walk_to_unknown_point_id_raises(monkeypatch: pytest.MonkeyPatch) -> None:
+    prop = PropData(
+        id="far_prop",
+        description="A far away prop.",
+        image=props.STUDIO.image,
+        position=(100, 100),
+        interactions=(InteractionData(verb=Verb.INTERACT, effects=(WalkTo(point_id="missing"),)),),
+    )
+    room_state = make_room_state(RoomData(id="bad_point_walk_room", description="A room.", props=(prop,)))
+    monkeypatch.setattr(room_state, "show_message", lambda _: None)
+
+    with pytest.raises(KeyError, match="missing"):
+        click(room_state, room_state.room.props[0].rect.center)
+
+
 def test_cancelling_walk_to_skips_following_effects(monkeypatch: pytest.MonkeyPatch) -> None:
     room_state, messages = make_walk_to_room_state(monkeypatch)
 
@@ -189,6 +227,53 @@ def test_cancelling_walk_to_skips_following_effects(monkeypatch: pytest.MonkeyPa
     for _ in range(300):
         room_state.update(0.05, idle)
     assert messages == ["before"]
+
+
+def test_walk_to_can_ignore_cancellation_input(monkeypatch: pytest.MonkeyPatch) -> None:
+    prop = PropData(
+        id="far_prop",
+        description="A far away prop.",
+        image=props.STUDIO.image,
+        position=(100, 100),
+        interactions=(
+            InteractionData(
+                verb=Verb.INTERACT,
+                effects=(WalkTo(can_cancel_walk=False), Describe("after")),
+            ),
+        ),
+    )
+    room_state = make_room_state(RoomData(id="locked_walk_room", description="A room.", props=(prop,)))
+    messages: list[str] = []
+    monkeypatch.setattr(room_state, "show_message", messages.append)
+
+    click(room_state, room_state.room.props[0].rect.center)
+    room_state.update(0.05, InputState(frozenset({Action.RIGHT}), {}))
+
+    assert room_state.player.target is not None
+    finish_player_walk(room_state)
+    assert messages == ["after"]
+
+
+def test_locked_walk_cannot_be_cancelled_by_clicking(monkeypatch: pytest.MonkeyPatch) -> None:
+    prop = PropData(
+        id="far_prop",
+        description="A far away prop.",
+        image=props.STUDIO.image,
+        position=(100, 100),
+        interactions=(
+            InteractionData(
+                verb=Verb.INTERACT,
+                effects=(WalkTo(can_cancel_walk=False), Describe("after")),
+            ),
+        ),
+    )
+    room_state = make_room_state(RoomData(id="locked_click_room", description="A room.", props=(prop,)))
+    monkeypatch.setattr(room_state, "show_message", lambda _: None)
+
+    click(room_state, room_state.room.props[0].rect.center)
+    click(room_state, (200, 200))
+
+    assert room_state.player.target is not None
 
 
 def test_point_in_polygon_identifies_inside_and_outside() -> None:
@@ -408,6 +493,42 @@ def test_interaction_definitions_survive_editor_source_generation() -> None:
     assert "WalkTo()" in updated
     assert "ChangeRoom(" in updated
     assert "from my_game.werewolf.interactions.definitions import ChangeRoom, InteractionData, Verb, WalkTo" in updated
+
+
+def test_walk_to_point_id_survives_editor_source_generation() -> None:
+    prop = PropData(
+        id="chains",
+        description="Chains.",
+        image=Images.CHAINS_1,
+        interactions=(InteractionData(verb=Verb.INTERACT, effects=(WalkTo(point_id="spot"),)),),
+    )
+    room = replace(
+        RoomData(id="test_room", description="Test room."),
+        props=(prop,),
+        points=(NamedPointData(id="spot", description="A spot.", position=(10, 20)),),
+    )
+
+    updated = update_room_source("ROOM = None\n", {"ROOM": room})
+
+    ast.parse(updated)
+    assert 'point_id="spot"' in updated
+    assert "can_cancel_walk" not in updated
+
+
+def test_walk_to_can_cancel_flag_survives_editor_source_generation() -> None:
+    prop = PropData(
+        id="chains",
+        description="Chains.",
+        image=Images.CHAINS_1,
+        interactions=(InteractionData(verb=Verb.INTERACT, effects=(WalkTo(can_cancel_walk=False),)),),
+    )
+    room = replace(RoomData(id="test_room", description="Test room."), props=(prop,))
+
+    updated = update_room_source("ROOM = None\n", {"ROOM": room})
+
+    ast.parse(updated)
+    assert "WalkTo(" in updated
+    assert "can_cancel_walk=False" in updated
 
 
 def test_pick_up_definition_survives_editor_source_generation() -> None:

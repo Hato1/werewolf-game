@@ -220,12 +220,30 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
         """Set a runtime flag."""
         self.flags.set(flag, value=value)
 
-    def walk_to(self, target: InteractionTarget, on_arrive: Callable[[], None]) -> None:
-        """Walk the player up to an interaction target before continuing its effects."""
-        rect = getattr(target, "rect", None)
-        if not isinstance(rect, pg.Rect):
-            raise TypeError(f"Interaction target {target!r} has no walkable rect.")
-        self.player.walk_to(rect, on_arrive)
+    def walk_to(
+        self,
+        target: InteractionTarget,
+        on_arrive: Callable[[], None],
+        *,
+        point_id: str | None = None,
+        can_cancel_walk: bool = True,
+    ) -> None:
+        """Walk the player up to an interaction target before continuing its effects.
+
+        When ``point_id`` is given, walk to that named point in the current room
+        instead of the target's rect. ``can_cancel_walk`` controls whether
+        directional input interrupts the walk.
+        """
+        if point_id is None:
+            rect = getattr(target, "rect", None)
+            if not isinstance(rect, pg.Rect):
+                raise TypeError(f"Interaction target {target!r} has no walkable rect.")
+        else:
+            point = next((point for point in self.room.points if point.id == point_id), None)
+            if point is None:
+                raise KeyError(f"Room {self.room.id!r} has no point {point_id!r}.")
+            rect = pg.Rect(point.position, (0, 0))
+        self.player.walk_to(rect, on_arrive, can_cancel_walk=can_cancel_walk)
 
     def interact_with(self, target: InteractionTarget) -> None:
         """Dispatch an INTERACT interaction on a room object."""
@@ -243,6 +261,8 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
         target.hide()
 
     def handle_mouse_select(self, pos: tuple[int, int]) -> None:
+        if self.player.is_busy():
+            return
         self.player.cancel_walk()
         if clicked_object := self.room.get_clicked(pos):
             self.interact_with(clicked_object)

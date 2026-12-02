@@ -95,7 +95,10 @@ class FailedCombine(Effect):
 class WalkTo(Effect):
     """Walk the player up to the selected object before applying later effects."""
 
-    # No fields: the target is the object the interaction was dispatched on.
+    # NamedPointData.id in the current room. When omitted, walk to the target.
+    point_id: str | None = None
+    # When false, directional input does not interrupt the walk.
+    can_cancel_walk: bool = True
 
 
 @dataclass(frozen=True)
