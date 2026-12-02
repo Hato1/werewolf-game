@@ -23,6 +23,7 @@ from my_game.werewolf.interactions.definitions import (
     PickUp,
     SetFlag,
     Verb,
+    WalkDirection,
     WalkTo,
 )
 from my_game.werewolf.interactions.registry import get_room
@@ -64,6 +65,7 @@ class InteractionContext(Protocol):
         *,
         point_id: str | None = None,
         can_cancel_walk: bool = True,
+        direction: WalkDirection | None = None,
     ) -> None: ...
 
     def get_flag(self, flag: str) -> bool: ...
@@ -148,6 +150,7 @@ class InteractionSystem:
                     partial(cls._apply_effects, remaining, target, ctx),
                     point_id=effect.point_id,
                     can_cancel_walk=effect.can_cancel_walk,
+                    direction=effect.direction,
                 )
                 return
             cls._apply_effect(effect, target, ctx)

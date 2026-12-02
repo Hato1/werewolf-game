@@ -8,6 +8,7 @@ from my_game.werewolf.interactions.definitions import (
     InteractionData,
     PickUp,
     Verb,
+    WalkDirection,
     WalkTo,
 )
 from my_game.werewolf.room.loaders import CharacterData, NamedPointData, PropData, RegionData, RoomData
@@ -375,8 +376,8 @@ TOWN_ENTRANCE = RoomData(
                     verb=Verb.ENTER,
                     effects=(
                         WalkTo(
-                            point_id="off_stage_right",
                             can_cancel_walk=False,
+                            direction=WalkDirection.RIGHT,
                         ),
                         ChangeRoom(
                             room_id="town_hall_exterior",
@@ -451,33 +452,9 @@ TOWN_ENTRANCE = RoomData(
             light_radius=0.5,
         ),
         NamedPointData(
-            id="from_townhall_to_townentrance",
-            description="New point",
-            position=(452, 177),
-            interactions=(),
-            light_index=-1,
-            light_z_position=0.9,
-            light_color=(1.0, 0.7, 0.1),
-            light_intensity=1,
-            light_flicker_intensity=0.1,
-            light_radius=0.5,
-        ),
-        NamedPointData(
             id="walk_destination",
             description="Player walks here from offscreen on game start",
             position=(185, 175),
-            interactions=(),
-            light_index=-1,
-            light_z_position=0.9,
-            light_color=(1.0, 0.7, 0.1),
-            light_intensity=1,
-            light_flicker_intensity=0.1,
-            light_radius=0.5,
-        ),
-        NamedPointData(
-            id="off_stage_right",
-            description="New point",
-            position=(576, 176),
             interactions=(),
             light_index=-1,
             light_z_position=0.9,
@@ -665,9 +642,13 @@ WOODS = RoomData(
                 InteractionData(
                     verb=Verb.ENTER,
                     effects=(
+                        WalkTo(
+                            can_cancel_walk=False,
+                            direction=WalkDirection.RIGHT,
+                        ),
                         ChangeRoom(
                             room_id="INN_EXTERIOR",
-                            entry_point="from_woods",
+                            entry_point=None,
                         ),
                     ),
                     priority=0,
@@ -688,18 +669,6 @@ WOODS = RoomData(
         ),
     ),
     points=(
-        NamedPointData(
-            id="from_inn_outside",
-            description="New point",
-            position=(442, 187),
-            interactions=(),
-            light_index=-1,
-            light_z_position=0.9,
-            light_color=(1.0, 0.7, 0.1),
-            light_intensity=1,
-            light_flicker_intensity=0.1,
-            light_radius=0.5,
-        ),
         NamedPointData(
             id="main_light",
             description="New point",
@@ -935,7 +904,7 @@ INN_INTERIOR = RoomData(
         NamedPointData(
             id="from_outside_inn",
             description="New point",
-            position=(416, 185),
+            position=(443, 183),
             interactions=(),
             light_index=-1,
             light_z_position=0.9,
@@ -1109,9 +1078,13 @@ INN_EXTERIOR = RoomData(
                 InteractionData(
                     verb=Verb.ENTER,
                     effects=(
+                        WalkTo(
+                            can_cancel_walk=False,
+                            direction=WalkDirection.LEFT,
+                        ),
                         ChangeRoom(
                             room_id="Woods Room",
-                            entry_point="from_inn_outside",
+                            entry_point=None,
                         ),
                     ),
                     priority=0,
@@ -1124,16 +1097,20 @@ INN_EXTERIOR = RoomData(
         RegionData(
             id="to_town_hall_from_inn",
             description="",
-            polygon=((470, 149), (480, 149), (480, 209), (470, 209)),
+            polygon=((470, 140), (480, 140), (480, 209), (470, 209)),
             draw_order=0,
             clickable=False,
             interactions=(
                 InteractionData(
                     verb=Verb.ENTER,
                     effects=(
+                        WalkTo(
+                            can_cancel_walk=False,
+                            direction=WalkDirection.RIGHT,
+                        ),
                         ChangeRoom(
                             room_id="town_hall_exterior",
-                            entry_point="from_inn_exterior",
+                            entry_point=None,
                         ),
                     ),
                     priority=0,
@@ -1209,7 +1186,7 @@ INN_EXTERIOR = RoomData(
         NamedPointData(
             id="from_inn",
             description="New point",
-            position=(336, 168),
+            position=(333, 160),
             interactions=(),
             light_index=-1,
             light_z_position=1.0,
@@ -1227,42 +1204,6 @@ INN_EXTERIOR = RoomData(
             light_z_position=1.1,
             light_color=(1.0, 0.7, 0.1),
             light_intensity=1,
-            light_flicker_intensity=0.1,
-            light_radius=0.5,
-        ),
-        NamedPointData(
-            id="from_townhall_to_inn_exterior",
-            description="New point",
-            position=(452, 179),
-            interactions=(),
-            light_index=-1,
-            light_z_position=0.9,
-            light_color=(1.0, 0.7, 0.1),
-            light_intensity=1,
-            light_flicker_intensity=0.1,
-            light_radius=0.5,
-        ),
-        NamedPointData(
-            id="from_woods",
-            description="New point",
-            position=(45, 197),
-            interactions=(),
-            light_index=-1,
-            light_z_position=0.9,
-            light_color=(1.0, 0.7, 0.1),
-            light_intensity=1,
-            light_flicker_intensity=0.1,
-            light_radius=0.5,
-        ),
-        NamedPointData(
-            id="from_townhall_to_inn",
-            description="New point",
-            position=(452, 179),
-            interactions=(),
-            light_index=99,
-            light_z_position=-1.0,
-            light_color=(1.0, 0.7, 0.1),
-            light_intensity=0.01,
             light_flicker_intensity=0.1,
             light_radius=0.5,
         ),
@@ -1499,7 +1440,7 @@ TOWN_HALL_INTERIOR = RoomData(
         NamedPointData(
             id="from_townhall_exterior_to_townhall_interior",
             description="New point",
-            position=(62, 185),
+            position=(39, 183),
             interactions=(),
             light_index=-1,
             light_z_position=0.9,
@@ -1714,9 +1655,13 @@ TOWN_HALL_EXTERIOR = RoomData(
                 InteractionData(
                     verb=Verb.ENTER,
                     effects=(
+                        WalkTo(
+                            can_cancel_walk=False,
+                            direction=WalkDirection.RIGHT,
+                        ),
                         ChangeRoom(
                             room_id="CHURCH_EXTERIOR",
-                            entry_point="from_townhall_to_church",
+                            entry_point=None,
                         ),
                     ),
                     priority=0,
@@ -1736,9 +1681,13 @@ TOWN_HALL_EXTERIOR = RoomData(
                 InteractionData(
                     verb=Verb.ENTER,
                     effects=(
+                        WalkTo(
+                            can_cancel_walk=False,
+                            direction=WalkDirection.LEFT,
+                        ),
                         ChangeRoom(
                             room_id="INN_EXTERIOR",
-                            entry_point="from_townhall_to_inn",
+                            entry_point=None,
                         ),
                     ),
                     priority=0,
@@ -1758,9 +1707,13 @@ TOWN_HALL_EXTERIOR = RoomData(
                 InteractionData(
                     verb=Verb.ENTER,
                     effects=(
+                        WalkTo(
+                            can_cancel_walk=False,
+                            direction=WalkDirection.DOWN,
+                        ),
                         ChangeRoom(
                             room_id="Town Entrance Room",
-                            entry_point="from_townhall_to_townentrance",
+                            entry_point=None,
                         ),
                     ),
                     priority=0,
@@ -1819,45 +1772,9 @@ TOWN_HALL_EXTERIOR = RoomData(
             light_radius=0.5,
         ),
         NamedPointData(
-            id="from_inn_exterior",
-            description="New point",
-            position=(32, 161),
-            interactions=(),
-            light_index=-1,
-            light_z_position=0.9,
-            light_color=(1.0, 0.7, 0.1),
-            light_intensity=1,
-            light_flicker_intensity=0.1,
-            light_radius=0.5,
-        ),
-        NamedPointData(
-            id="from_town_entrance",
-            description="New point",
-            position=(232, 184),
-            interactions=(),
-            light_index=-1,
-            light_z_position=0.9,
-            light_color=(1.0, 0.7, 0.1),
-            light_intensity=1,
-            light_flicker_intensity=0.1,
-            light_radius=0.5,
-        ),
-        NamedPointData(
-            id="from_church_to_townhall",
-            description="New point",
-            position=(436, 161),
-            interactions=(),
-            light_index=-1,
-            light_z_position=0.9,
-            light_color=(1.0, 0.7, 0.1),
-            light_intensity=1,
-            light_flicker_intensity=0.1,
-            light_radius=0.5,
-        ),
-        NamedPointData(
             id="from_townhall_interior_to_townhall_exterior",
             description="New point",
-            position=(233, 155),
+            position=(233, 139),
             interactions=(),
             light_index=-1,
             light_z_position=0.9,
@@ -2023,6 +1940,10 @@ CHURCH_INTERIOR = RoomData(
                 InteractionData(
                     verb=Verb.ENTER,
                     effects=(
+                        WalkTo(
+                            can_cancel_walk=False,
+                            direction=WalkDirection.RIGHT,
+                        ),
                         ChangeRoom(
                             room_id="CHURCH_INTERIOR_2",
                             entry_point="from_church1_to_church2",
@@ -2043,10 +1964,10 @@ CHURCH_INTERIOR = RoomData(
                 (0, 185),
                 (35, 165),
                 (48, 164),
-                (65, 142),
-                (125, 146),
-                (126, 162),
-                (143, 164),
+                (61, 156),
+                (126, 158),
+                (126, 165),
+                (143, 166),
                 (155, 158),
                 (158, 151),
                 (194, 154),
@@ -2099,7 +2020,7 @@ CHURCH_INTERIOR = RoomData(
         NamedPointData(
             id="from_outside_to_church1",
             description="New point",
-            position=(85, 188),
+            position=(87, 160),
             interactions=(),
             light_index=-1,
             light_z_position=0.9,
@@ -2111,7 +2032,7 @@ CHURCH_INTERIOR = RoomData(
         NamedPointData(
             id="from_church2_to_1",
             description="New point",
-            position=(434, 185),
+            position=(461, 192),
             interactions=(),
             light_index=-1,
             light_z_position=0.9,
@@ -2248,7 +2169,7 @@ CHURCH_EXTERIOR = RoomData(
         RegionData(
             id="to_church_from_outdoors",
             description="",
-            polygon=((373, 175), (399, 174), (401, 178), (373, 179)),
+            polygon=((373, 169), (402, 168), (401, 180), (373, 180)),
             draw_order=0,
             clickable=False,
             interactions=(
@@ -2270,16 +2191,20 @@ CHURCH_EXTERIOR = RoomData(
         RegionData(
             id="to_town_hall_from_church",
             description="",
-            polygon=((10, 170), (10, 209), (0, 209), (0, 170)),
+            polygon=((10, 150), (10, 209), (0, 209), (0, 150)),
             draw_order=0,
             clickable=False,
             interactions=(
                 InteractionData(
                     verb=Verb.ENTER,
                     effects=(
+                        WalkTo(
+                            can_cancel_walk=False,
+                            direction=WalkDirection.LEFT,
+                        ),
                         ChangeRoom(
                             room_id="town_hall_exterior",
-                            entry_point="from_church_to_townhall",
+                            entry_point=None,
                         ),
                     ),
                     priority=0,
@@ -2292,7 +2217,7 @@ CHURCH_EXTERIOR = RoomData(
         RegionData(
             id="to_cemetary_from_church",
             description="",
-            polygon=((430, 176), (446, 185), (454, 168), (438, 166)),
+            polygon=((429, 170), (456, 173), (456, 164), (429, 164)),
             draw_order=0,
             clickable=False,
             interactions=(
@@ -2301,7 +2226,7 @@ CHURCH_EXTERIOR = RoomData(
                     effects=(
                         ChangeRoom(
                             room_id="church_cemetary",
-                            entry_point="from_church_outside_to_cemetary",
+                            entry_point=None,
                         ),
                     ),
                     priority=0,
@@ -2348,7 +2273,9 @@ CHURCH_EXTERIOR = RoomData(
                 (455, 170),
                 (455, 165),
                 (428, 165),
-                (428, 170),
+                (429, 170),
+                (402, 177),
+                (371, 176),
                 (341, 170),
                 (337, 165),
                 (0, 165),
@@ -2397,21 +2324,9 @@ CHURCH_EXTERIOR = RoomData(
             light_radius=0.5,
         ),
         NamedPointData(
-            id="from_townhall_to_church",
-            description="New point",
-            position=(32, 192),
-            interactions=(),
-            light_index=-1,
-            light_z_position=0.9,
-            light_color=(1.0, 0.7, 0.1),
-            light_intensity=1,
-            light_flicker_intensity=0.1,
-            light_radius=0.5,
-        ),
-        NamedPointData(
             id="from_cemetary",
             description="New point",
-            position=(425, 193),
+            position=(441, 178),
             interactions=(),
             light_index=-1,
             light_z_position=0.9,
@@ -2423,7 +2338,7 @@ CHURCH_EXTERIOR = RoomData(
         NamedPointData(
             id="from_church_to_outside",
             description="New point",
-            position=(390, 195),
+            position=(388, 179),
             interactions=(),
             light_index=-1,
             light_z_position=0.9,
@@ -2635,11 +2550,15 @@ CHURCH_CEMETARY = RoomData(
             description="to_church_exterior",
             polygon=((10, 209), (0, 209), (0, 184), (10, 184)),
             draw_order=0,
-            clickable=True,
+            clickable=False,
             interactions=(
                 InteractionData(
                     verb=Verb.ENTER,
                     effects=(
+                        WalkTo(
+                            can_cancel_walk=False,
+                            direction=WalkDirection.LEFT,
+                        ),
                         ChangeRoom(
                             room_id="CHURCH_EXTERIOR",
                             entry_point="from_cemetary",
@@ -2689,21 +2608,9 @@ CHURCH_CEMETARY = RoomData(
     ),
     points=(
         NamedPointData(
-            id="from_church_outside_to_cemetary",
-            description="New point",
-            position=(40, 183),
-            interactions=(),
-            light_index=-1,
-            light_z_position=0.9,
-            light_color=(1.0, 0.7, 0.1),
-            light_intensity=1,
-            light_flicker_intensity=0.1,
-            light_radius=0.5,
-        ),
-        NamedPointData(
             id="from_shed_to_cemetary",
             description="New point",
-            position=(397, 177),
+            position=(421, 172),
             interactions=(),
             light_index=-1,
             light_z_position=0.9,
@@ -3033,6 +2940,10 @@ CHURCH_INTERIOR_2 = RoomData(
                 InteractionData(
                     verb=Verb.ENTER,
                     effects=(
+                        WalkTo(
+                            can_cancel_walk=False,
+                            direction=WalkDirection.LEFT,
+                        ),
                         ChangeRoom(
                             room_id="church_interior",
                             entry_point="from_church2_to_1",
@@ -3076,7 +2987,7 @@ CHURCH_INTERIOR_2 = RoomData(
         NamedPointData(
             id="from_church1_to_church2",
             description="New point",
-            position=(71, 187),
+            position=(18, 187),
             interactions=(),
             light_index=-1,
             light_z_position=0.9,

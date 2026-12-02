@@ -17,7 +17,7 @@ from my_game.core.state_manager import State
 from my_game.werewolf.assets import DialogueFile, Fonts
 from my_game.werewolf.controllers.sound import SoundPlayer
 from my_game.werewolf.inputs import Action
-from my_game.werewolf.interactions.definitions import ChangeRoom, ObjectKind, Verb
+from my_game.werewolf.interactions.definitions import ChangeRoom, ObjectKind, Verb, WalkDirection
 from my_game.werewolf.interactions.executor import InteractionSystem, InteractionTarget
 from my_game.werewolf.interactions.flags import Flags
 from my_game.werewolf.room import props, rooms
@@ -227,23 +227,30 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
         *,
         point_id: str | None = None,
         can_cancel_walk: bool = True,
+        direction: WalkDirection | None = None,
     ) -> None:
-        """Walk the player up to an interaction target before continuing its effects.
+        """Walk the player before continuing its effects.
 
-        When ``point_id`` is given, walk to that named point in the current room
-        instead of the target's rect. ``can_cancel_walk`` controls whether
+        When ``direction`` is given, walk straight out of view in that direction.
+        Otherwise, ``point_id`` selects a named point in the current room, or the
+        target's rect is used when omitted. ``can_cancel_walk`` controls whether
         directional input interrupts the walk.
         """
-        if point_id is None:
-            rect = getattr(target, "rect", None)
-            if not isinstance(rect, pg.Rect):
+        ignore_bounds = direction is not None
+        rect: pg.Rect
+        if direction is not None:
+            rect = self.player.offscreen_target(direction)
+        elif point_id is None:
+            target_rect = getattr(target, "rect", None)
+            if not isinstance(target_rect, pg.Rect):
                 raise TypeError(f"Interaction target {target!r} has no walkable rect.")
+            rect = target_rect
         else:
             point = next((point for point in self.room.points if point.id == point_id), None)
             if point is None:
                 raise KeyError(f"Room {self.room.id!r} has no point {point_id!r}.")
             rect = pg.Rect(point.position, (0, 0))
-        self.player.walk_to(rect, on_arrive, can_cancel_walk=can_cancel_walk)
+        self.player.walk_to(rect, on_arrive, can_cancel_walk=can_cancel_walk, ignore_bounds=ignore_bounds)
 
     def interact_with(self, target: InteractionTarget) -> None:
         """Dispatch an INTERACT interaction on a room object."""

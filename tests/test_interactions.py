@@ -7,6 +7,7 @@ from enum import Enum
 import pygame as pg
 import pytest
 
+from my_game.constants import SCREEN_SIZE
 from my_game.core.input_manager import InputManager, InputState
 from my_game.core.renderer import Renderer
 from my_game.werewolf.assets import Images
@@ -22,6 +23,7 @@ from my_game.werewolf.interactions.definitions import (
     PickUp,
     SetFlag,
     Verb,
+    WalkDirection,
     WalkTo,
 )
 from my_game.werewolf.interactions.flags import Flags
@@ -214,6 +216,34 @@ def test_walk_to_unknown_point_id_raises(monkeypatch: pytest.MonkeyPatch) -> Non
 
     with pytest.raises(KeyError, match="missing"):
         click(room_state, room_state.room.props[0].rect.center)
+
+
+@pytest.mark.parametrize("direction", list(WalkDirection))
+def test_walk_to_direction_leaves_the_screen(direction: WalkDirection, monkeypatch: pytest.MonkeyPatch) -> None:
+    prop = PropData(
+        id="exit",
+        description="An exit.",
+        image=props.STUDIO.image,
+        position=(100, 100),
+        interactions=(
+            InteractionData(
+                verb=Verb.INTERACT,
+                effects=(WalkTo(direction=direction, can_cancel_walk=False), Describe("after")),
+            ),
+        ),
+    )
+    room_state = make_room_state(RoomData(id=f"walk_{direction.value}_room", description="A room.", props=(prop,)))
+    room_state.player.feet_position = (SCREEN_SIZE[0] / 2, SCREEN_SIZE[1] / 2)
+    messages: list[str] = []
+    monkeypatch.setattr(room_state, "show_message", messages.append)
+
+    click(room_state, room_state.room.props[0].rect.center)
+
+    assert room_state.player.target is not None
+    assert room_state.player.ignore_bounds
+    finish_player_walk(room_state)
+    assert not room_state.player.rect.colliderect(pg.Rect((0, 0), SCREEN_SIZE))
+    assert messages == ["after"]
 
 
 def test_cancelling_walk_to_skips_following_effects(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -512,7 +542,27 @@ def test_walk_to_point_id_survives_editor_source_generation() -> None:
 
     ast.parse(updated)
     assert 'point_id="spot"' in updated
-    assert "can_cancel_walk" not in updated
+    assert "can_cancel_walk=True" in updated
+
+
+def test_walk_to_direction_survives_editor_source_generation() -> None:
+    prop = PropData(
+        id="exit",
+        description="An exit.",
+        image=Images.CHAINS_1,
+        interactions=(InteractionData(verb=Verb.INTERACT, effects=(WalkTo(direction=WalkDirection.LEFT),)),),
+    )
+    room = replace(RoomData(id="test_room", description="Test room."), props=(prop,))
+
+    updated = update_room_source("ROOM = None\n", {"ROOM": room})
+
+    ast.parse(updated)
+    assert "direction=WalkDirection.LEFT" in updated
+    assert "can_cancel_walk=True" in updated
+    assert any(
+        line.startswith("from my_game.werewolf.interactions.definitions import") and "WalkDirection" in line
+        for line in updated.splitlines()
+    )
 
 
 def test_walk_to_can_cancel_flag_survives_editor_source_generation() -> None:

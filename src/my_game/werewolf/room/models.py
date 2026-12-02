@@ -13,7 +13,7 @@ from my_game.core.logger import get_logger
 from my_game.core.renderer import Renderer
 from my_game.werewolf.assets import Images, Sounds
 from my_game.werewolf.inputs import Action
-from my_game.werewolf.interactions.definitions import InteractionData
+from my_game.werewolf.interactions.definitions import InteractionData, WalkDirection
 from my_game.werewolf.room.geometry import Point, Polygon, point_in_polygon
 from my_game.werewolf.room.loaders import (
     CharacterData,
@@ -468,23 +468,49 @@ class Player(Character):
     target: pg.Rect | None = None
     on_arrive: Callable[[], None] | None = None
     can_cancel_walk: bool = True
+    ignore_bounds: bool = False
 
-    def walk_to(self, target: pg.Rect, on_arrive: Callable[[], None], *, can_cancel_walk: bool = True) -> None:
+    def walk_to(
+        self,
+        target: pg.Rect,
+        on_arrive: Callable[[], None],
+        *,
+        can_cancel_walk: bool = True,
+        ignore_bounds: bool = False,
+    ) -> None:
         """Walk towards the target rect, then call `on_arrive`."""
         self.target = target
         self.on_arrive = on_arrive
         self.can_cancel_walk = can_cancel_walk
+        self.ignore_bounds = ignore_bounds
 
     def cancel_walk(self) -> None:
         self.target = None
         self.on_arrive = None
         self.can_cancel_walk = True
+        self.ignore_bounds = False
 
     def is_busy(self) -> bool:
         """Return whether the player is currently walking to a target and can't cancel the walk."""
         if self.can_cancel_walk:
             return False
         return self.target is not None
+
+    def offscreen_target(self, direction: WalkDirection) -> pg.Rect:
+        """Return a target just beyond the screen edge so the sprite becomes invisible."""
+        rect = self.rect
+        margin = self.INTERACT_DISTANCE + 1
+        feet_x, feet_y = self.feet_position
+        point: tuple[float, float]
+        if direction is WalkDirection.LEFT:
+            point = (-rect.width / 2 - margin, feet_y)
+        elif direction is WalkDirection.RIGHT:
+            point = (SCREEN_SIZE[0] + rect.width / 2 + margin, feet_y)
+        elif direction is WalkDirection.UP:
+            point = (feet_x, -rect.height * 0.05 - margin)
+        else:
+            point = (feet_x, SCREEN_SIZE[1] + rect.height * 0.95 + margin)
+        return pg.Rect(round(point[0]), round(point[1]), 0, 0)
 
     def vector_to_target(self) -> pg.Vector2:
         """Return the vector from the player's feet to the nearest point on the target."""
@@ -511,9 +537,7 @@ class Player(Character):
         return to_target.normalize()
 
     def update(self, dt: float, input_state: InputState, room: Room, *, keep_in_bounds: bool = True) -> None:
-        if not keep_in_bounds:
-            raise ValueError("keep_in_bounds is ignored.")
-        super().update(dt, input_state, room, keep_in_bounds=self.can_cancel_walk)
+        super().update(dt, input_state, room, keep_in_bounds=keep_in_bounds and not self.ignore_bounds)
         if self.target is not None and self.vector_to_target().length() <= self.INTERACT_DISTANCE:
             on_arrive = self.on_arrive
             self.cancel_walk()

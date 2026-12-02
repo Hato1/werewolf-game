@@ -15,6 +15,7 @@ from enum import Enum
 from pathlib import Path
 from tkinter import Event, Misc, TclError
 from tkinter.constants import LEFT, NW, RIGHT, TOP
+from types import NoneType
 from typing import Any, Literal, NamedTuple, TypeVar, cast, get_args, get_origin
 
 from customtkinter import (
@@ -824,9 +825,18 @@ class DefinitionWidget(CTkFrame):
                 selector.set(str(current) if current in ids else default)
                 return selector
 
-        if isinstance(field_type, type) and issubclass(field_type, Enum):
-            enum_widget = CTkOptionMenu(master, values=[member.name for member in field_type])
-            enum_widget.set(str(current) if current is not None else next(iter(field_type)).name)
+        enum_type = field_type if isinstance(field_type, type) and issubclass(field_type, Enum) else None
+        if enum_type is None:
+            enum_type = next(
+                (option for option in get_args(field_type) if isinstance(option, type) and issubclass(option, Enum)),
+                None,
+            )
+        if enum_type is not None:
+            allow_empty = NoneType in get_args(field_type)
+            names = ("", *(member.name for member in enum_type)) if allow_empty else tuple(m.name for m in enum_type)
+            current_name = current.name if isinstance(current, Enum) else str(current or "")
+            enum_widget = CTkOptionMenu(master, values=list(names))
+            enum_widget.set(current_name if current_name in names else ("" if allow_empty else names[0]))
             return enum_widget
 
         if field_type is Condition or (isinstance(field_type, type) and issubclass(field_type, Condition)):

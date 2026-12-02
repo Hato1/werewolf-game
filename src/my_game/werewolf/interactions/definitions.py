@@ -32,6 +32,15 @@ class ObjectKind(StrEnum):
     POINT = auto()
 
 
+class WalkDirection(StrEnum):
+    """Screen direction for a walk that leaves the visible room."""
+
+    LEFT = auto()
+    RIGHT = auto()
+    UP = auto()
+    DOWN = auto()
+
+
 @dataclass(frozen=True)
 class ObjectRef:
     """Stable reference to a room object, independent of its display name."""
@@ -93,12 +102,15 @@ class FailedCombine(Effect):
 
 @dataclass(frozen=True)
 class WalkTo(Effect):
-    """Walk the player up to the selected object before applying later effects."""
+    """Walk the player before applying later effects."""
 
     # NamedPointData.id in the current room. When omitted, walk to the target.
     point_id: str | None = None
     # When false, directional input does not interrupt the walk.
     can_cancel_walk: bool = True
+    # Walk straight in this direction until the player is no longer visible.
+    # Takes precedence over `point_id`.
+    direction: WalkDirection | None = None
 
 
 @dataclass(frozen=True)

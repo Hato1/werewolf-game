@@ -28,6 +28,7 @@ from my_game.werewolf.interactions.definitions import (
     PickUp,
     SetFlag,
     Verb,
+    WalkDirection,
     WalkTo,
 )
 from my_game.werewolf.room import characters, props
@@ -72,7 +73,12 @@ def _python_expression(value: Any, indent: int = 0, *, use_catalog: bool = True)
     if is_dataclass(value):
         members = fields(value)
         if isinstance(value, WalkTo):
-            members = tuple(member for member in members if getattr(value, member.name) != member.default)
+            changed = tuple(member for member in members if getattr(value, member.name) != member.default)
+            if changed and value.can_cancel_walk:
+                # Keep an explicit True visible whenever another option is authored.
+                members = tuple(member for member in members if member in changed or member.name == "can_cancel_walk")
+            else:
+                members = changed
         if not members:
             return f"{type(value).__name__}()"
         padding = " " * (indent + 4)
@@ -185,7 +191,9 @@ def update_room_source(source: str, updates: dict[str, RoomData]) -> str:
         if re.search(rf"\b{definition.__name__}\(", updated)
     }
     interaction_names.update(
-        enum_type.__name__ for enum_type in (Verb, ObjectKind) if re.search(rf"\b{enum_type.__name__}\.", updated)
+        enum_type.__name__
+        for enum_type in (Verb, ObjectKind, WalkDirection)
+        if re.search(rf"\b{enum_type.__name__}\.", updated)
     )
     if interaction_names:
         updated = _set_import(updated, "my_game.werewolf.interactions.definitions", interaction_names)

@@ -17,6 +17,7 @@ from my_game.werewolf.interactions.definitions import (
     PickUp,
     SetFlag,
     Verb,
+    WalkDirection,
     WalkTo,
 )
 from my_game.werewolf.interactions.editor_data import (
@@ -39,6 +40,8 @@ def test_definitions_round_trip_through_editor_values() -> None:
         WalkTo(point_id="chair"),
         WalkTo(can_cancel_walk=False),
         WalkTo(point_id="chair", can_cancel_walk=False),
+        WalkTo(direction=WalkDirection.LEFT),
+        WalkTo(direction=WalkDirection.DOWN, can_cancel_walk=False),
         PickUp(),
         ChangeRoom(room_id="church_cemetary"),
         EnterDialogue(dialogue=DialogueFile.MAYOR),
