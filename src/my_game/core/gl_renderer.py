@@ -93,10 +93,12 @@ class GLRenderer:
         self.albedo_sampler = self.ctx.sampler(self.albedo, min_filter="nearest", mag_filter="nearest")
         self.normal_sampler = self.ctx.sampler(self.normal, min_filter="nearest", mag_filter="nearest")
         self.emission_sampler = self.ctx.sampler(self.emission, min_filter="nearest", mag_filter="nearest")
+        self.screen_sampler = self.ctx.sampler(self.screen, min_filter="nearest", mag_filter="nearest")
 
         self.albedo_sampler.use(0)
         self.normal_sampler.use(1)
         self.emission_sampler.use(2)
+        self.screen_sampler.use(3)
 
         # the shader skips lights with a radius less than or equal to 0
         self.light_position_radius_array = []
@@ -208,19 +210,19 @@ class GLRenderer:
                     -1.0,
                     1.0,
                     0.0,
+                    0.0,
                     1.0,
                     1.0,
                     1.0,
-                    1.0,
-                    1.0,
+                    0.0,
                     -1.0,
                     -1.0,
                     0.0,
-                    0.0,
+                    1.0,
                     1.0,
                     -1.0,
                     1.0,
-                    0.0,
+                    1.0,
                 ],
             )
         )
@@ -256,7 +258,7 @@ class GLRenderer:
     # this really doesnt need to be used anywhere but here.
     def surf_to_texture(self, surface: pg.Surface, context: moderngl.Context):
         tex: moderngl.Texture = context.texture(
-            surface.get_size(), "rgba8unorm", pg.image.tobytes(surface, "RGBA", True)
+            surface.get_size(), "rgba8unorm", pg.image.tobytes(surface, "RGBA", False)
         )
         # tex.swizzle = "BGRA"
         # rgba = pg.image.frombytes(pg.image.tobytes(surface, "RGBA", True), surface.get_size(), "RGBA")
@@ -290,14 +292,21 @@ class GLRenderer:
         )
 
     # run the lit shader.
-    def draw_lit(self):
+    def draw_lit(self, renderer):
         # these need to be done every frame
         # self.ctx.present(self.screen)
         # convert surface to texture
         # self.lit_surface.fill(pg.Color(255,255,255))
-        self.albedo = self.surf_to_texture(self.lit_surface, self.ctx)
-        self.emission = self.surf_to_texture(self.mask_surface, self.ctx)
-        self.normal = self.surf_to_texture(self.normal_surface, self.ctx)
+        self.albedo.write(
+            pg.image.tobytes(pg.transform.scale_by(self.lit_surface, renderer.scale_factor), "RGBA", False)
+        )
+        # self.albedo = self.surf_to_texture(self.lit_surface, self.ctx)
+        self.emission.write(
+            pg.image.tobytes(pg.transform.scale_by(self.mask_surface, renderer.scale_factor), "RGBA", False)
+        )
+        self.normal.write(
+            pg.image.tobytes(pg.transform.scale_by(self.normal_surface, renderer.scale_factor), "RGBA", False)
+        )
         # use this texture
 
         self.lit_pipeline["screen_size"] = [
@@ -332,30 +341,32 @@ class GLRenderer:
         self.mask_surface.fill(pg.Color(0, 0, 0, 0))
 
     # run the unlit shader
-    def draw_unlit(self):
-        frame_tex = self.surf_to_texture(self.unlit_surface, self.ctx)
+    def draw_unlit(self, renderer):
         # use this texture
-        self.albedo_sampler = self.ctx.sampler(frame_tex)
-        self.albedo_sampler.use(0)
+        self.emission.write(
+            pg.image.tobytes(pg.transform.scale_by(self.unlit_surface, renderer.scale_factor), "RGBA", False)
+        )
+        self.screen_sampler.use(0)
         self.unlit_program.use()
         # set uniform tex to using 1
         # self.unlit_program[]
         # self.program['time'] = self.time
         # render it
         self.unlit_render_object.render(mode="triangle_strip")
-        self.ctx.present(self.screen)
+
         self.unlit_surface.fill(pg.Color(0, 0, 0, 0))
 
     # called every frame to actually make things visible.
     # later draw calls are done on top of the previous ones!
     # make sure your surface is transparent!
-    def update(self):
+    def update(self, renderer):
         self.ctx.start_frame()
         self.framebuffer.clear()
-        self.draw_lit()
+        self.draw_lit(renderer)
         # self.draw_outlined_objects()
-        self.draw_unlit()
+        self.draw_unlit(renderer)
         self.TIME += 0.02
+        self.ctx.present(self.screen)
         # self.ctx.present(self.albedo)
         # self.ctx.present(self.screen)
 
@@ -363,11 +374,11 @@ class GLRenderer:
     def update_outline_render_pass(self, iterations, instace_count, surface: pg.Surface, transforms):
 
         o_frame_tex = self.surf_to_texture(surface.convert_alpha(), self.ctx)
-        single_pass_outline_program = self.ctx.program(
-            vertex_shader=self.outline_vert_shader, fragment_shader=self.outline_shader
-        )
+        # single_pass_outline_program = self.ctx.program(
+        #    vertex_shader=self.outline_vert_shader, fragment_shader=self.outline_shader
+        # )
         o_frame_tex.use(2)
-        single_pass_outline_program["tex"] = 2
+        # single_pass_outline_program["tex"] = 2
         # single_pass_outline_program["time"] = self.TIME
 
         quad_buffer = self.ctx.buffer(
@@ -396,14 +407,14 @@ class GLRenderer:
         )
         transform_buffer = self.ctx.buffer(data=transforms)
 
-        single_pass_render_object = self.ctx.vertex_array(
-            single_pass_outline_program,
-            [
-                (quad_buffer, "2f 2f", "vert", "texcoord"),
-                (transform_buffer, "2f 2f 1f /i", "offset", "scale", "outline_amount"),
-            ],
-        )
-        single_pass_render_object.render(mode=moderngl.TRIANGLE_STRIP, instances=instace_count)
+        # single_pass_render_object = self.ctx.vertex_array(
+        #    single_pass_outline_program,
+        #    [
+        #        (quad_buffer, "2f 2f", "vert", "texcoord"),
+        #        (transform_buffer, "2f 2f 1f /i", "offset", "scale", "outline_amount"),
+        #    ],
+        # )
+        # single_pass_render_object.render(mode=moderngl.TRIANGLE_STRIP, instances=instace_count)
 
         o_frame_tex.release()
 

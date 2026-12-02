@@ -164,7 +164,7 @@ class Renderer:
         surf = pg.transform.scale_by(surf, self.scale_factor)
         self.screen.blit(surf, (0, 0))
         if self.gl_renderer:
-            self.gl_renderer.update()
+            self.gl_renderer.update(self)
         else:
             pg.display.update()
         pg.display.flip()
