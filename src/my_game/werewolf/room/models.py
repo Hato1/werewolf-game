@@ -381,7 +381,7 @@ class Character:
             return delta / step if step else pg.Vector2()
         return delta.normalize()
 
-    def update(self, dt: float, input_state: InputState, room: Room) -> None:
+    def update(self, dt: float, input_state: InputState, room: Room, *, keep_in_bounds: bool = True) -> None:
         direction = self.get_direction(dt, input_state)
         was_walking = self.walking
         self.walking = direction.length_squared() > 0
@@ -394,7 +394,7 @@ class Character:
 
             walkable_regions = [r for r in room.regions if r.walkable_area]
             new_feet_position = self.feet_position + direction * self.speed * dt
-            if walkable_regions:
+            if walkable_regions and keep_in_bounds:
                 for walkable_region in walkable_regions:
                     if walkable_region.contains_point(new_feet_position):
                         self.position += direction * self.speed * dt
@@ -405,11 +405,12 @@ class Character:
             if direction.x:
                 self.facing_left = direction.x < 0
             # Clamp the unrounded feet point so slow diagonal movement is not lost to rounding.
-            feet = self._feet_vector
-            feet.x = min(max(feet.x, 0), SCREEN_SIZE[0])
-            feet.y = min(max(feet.y, 0), SCREEN_SIZE[1])
-            self.position.x = feet.x - self.rect.width * 0.5
-            self.position.y = feet.y - self.rect.height * 0.95
+            if keep_in_bounds:
+                feet = self._feet_vector
+                feet.x = min(max(feet.x, 0), SCREEN_SIZE[0])
+                feet.y = min(max(feet.y, 0), SCREEN_SIZE[1])
+                self.position.x = feet.x - self.rect.width * 0.5
+                self.position.y = feet.y - self.rect.height * 0.95
 
         self.frame_time += dt
         while self.frame_time >= self.FRAME_DURATION:
@@ -509,8 +510,10 @@ class Player(Character):
             return pg.Vector2()
         return to_target.normalize()
 
-    def update(self, dt: float, input_state: InputState, room: Room) -> None:
-        super().update(dt, input_state, room)
+    def update(self, dt: float, input_state: InputState, room: Room, *, keep_in_bounds: bool = True) -> None:
+        if not keep_in_bounds:
+            raise ValueError("keep_in_bounds is ignored.")
+        super().update(dt, input_state, room, keep_in_bounds=self.can_cancel_walk)
         if self.target is not None and self.vector_to_target().length() <= self.INTERACT_DISTANCE:
             on_arrive = self.on_arrive
             self.cancel_walk()
