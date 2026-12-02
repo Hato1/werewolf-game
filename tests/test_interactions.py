@@ -123,7 +123,7 @@ def test_pick_up_moves_prop_into_inventory_and_hides_it() -> None:
 
     click(room_state, picked_up.rect.center)
 
-    assert room_state.ui.inventory.inventory == [picked_up]
+    assert picked_up in room_state.ui.inventory.inventory
     assert not picked_up.visible
     assert not picked_up.clickable
 

@@ -7,14 +7,14 @@ from pathlib import Path
 import pygame as pg
 
 from my_game.core.renderer import Renderer
-from my_game.werewolf.room.models import Prop
+from my_game.werewolf.room.models import Prop, PropData
 
 if __import__("sys").platform == "emscripten":
     from platform import window  # type: ignore[attr-defined]
 
 from my_game.constants import SCREEN_SIZE
 from my_game.core.logger import get_logger
-from my_game.werewolf.assets import Fonts, Images
+from my_game.werewolf.assets import Fonts
 from my_game.werewolf.inputs import Action
 
 logger = get_logger(__name__)
@@ -58,7 +58,9 @@ class Inventory:
         button_background.fill(self.BUTTON_COLOR)
         self.button_background = button_background
 
-    def add_item(self, item: Prop) -> None:
+    def add_item(self, item: Prop | PropData) -> None:
+        if isinstance(item, PropData):
+            item = Prop.from_prop_data(item)
         self.inventory.append(item)
 
     def remove_item(self, item: Prop) -> None:
@@ -128,35 +130,19 @@ class UIPanel:
         self.bg_surf.fill(pg.Color("#1D0900"))
         self.bg_rect = UI_RECT
 
-        # Screen width is 480.
-        # Portrait is 65 = 59 + 4 border + 2 buffer
-        # With two portraits we're left with 480 - 2 * 63 = 350 pixels for the inventory and spacing.
-        # self.portrait = PortraitButton()
-
         self.inventory = Inventory(width=350)
-        self.text_panel = TextDisplayPanel(width=354)
-        # self.second_portrait = SecondPortrait()
+        # self.text_panel = TextDisplayPanel(width=354)
 
     def draw(self, renderer: Renderer) -> None:
         renderer(self.bg_surf, self.bg_rect, unlit=True)
         if self.inventory.visible:
             self.inventory.draw(renderer)
-        # self.portrait.draw(renderer)
-        self.text_panel.draw(renderer)
-        # self.second_portrait.draw(renderer)
+        # self.text_panel.draw(renderer)
 
     def handle_mouse(self, actions: set[Enum], event: pg.Event, portrait_func=None, inv_func=None) -> None:
         """Allow a room state to pass in custom functions for portrait/inventory. Otherwise, use default functionality"""
         if Action.MOUSE_SELECT in actions:
-            # if self.portrait.get_rect().collidepoint(event.pos):
-            #     if portrait_func is not None:
-            #         portrait_func()
-            #     else:
-            #         logger.info("Portrait button clicked")
-            # elif self.second_portrait.get_rect().collidepoint(event.pos):
-            #     self.text_panel.toggle_display()
-            # else:
-            """check each inventory slot for mouse click"""
+            # Check each inventory slot for mouse click
             if self.inventory.visible:
                 self.inventory.handle_mouse(event.pos)
 
@@ -186,8 +172,6 @@ class UIPanel:
 
         self.inventory.from_json(inventory_json)
 
-    """allow developers to enable/disable inventory wholesale, when needed"""
-
     def toggle_inventory(self, *, active: bool | None = None) -> None:
         """Set inventory visibility and interactibility.
 
@@ -197,73 +181,73 @@ class UIPanel:
         self.inventory.visible = active if active else not self.inventory.visible
 
 
-class PortraitButton:
-    """represents the portrait button"""
+# class PortraitButton:
+#     """represents the portrait button"""
 
-    def __init__(self):
-        self.sprite: pg.Surface = Images.MC_FACE1.load()
-        width, height = self.sprite.get_size()
+#     def __init__(self):
+#         self.sprite: pg.Surface = Images.MC_FACE1.load()
+#         width, height = self.sprite.get_size()
 
-        buffer = 4
-        self.portrait_surf = pg.Surface((width + buffer, height + buffer))
-        self.portrait_surf.fill("#b2972a")
+#         buffer = 4
+#         self.portrait_surf = pg.Surface((width + buffer, height + buffer))
+#         self.portrait_surf.fill("#b2972a")
 
-        x, y = UI_POSITION[0], SCREEN_SIZE[1] - buffer - height
-        self.portrait_rect = self.portrait_surf.get_rect(topleft=(x, y))
-        self.sprite_rect = self.sprite.get_rect(center=self.portrait_rect.center)
+#         x, y = UI_POSITION[0], SCREEN_SIZE[1] - buffer - height
+#         self.portrait_rect = self.portrait_surf.get_rect(topleft=(x, y))
+#         self.sprite_rect = self.sprite.get_rect(center=self.portrait_rect.center)
 
-    def get_rect(self) -> pg.Rect:
-        """only need to return portrait_rect because it is the whole button"""
-        return self.portrait_rect
+#     def get_rect(self) -> pg.Rect:
+#         """only need to return portrait_rect because it is the whole button"""
+#         return self.portrait_rect
 
-    def draw(self, renderer) -> None:
-        renderer(self.portrait_surf, self.portrait_rect, unlit=True)
-        renderer(self.sprite, self.sprite_rect, unlit=True)
-
-
-class SecondPortrait:
-    def __init__(self):
-        self.sprite: pg.Surface = Images.MC_FACE2.load()
-        width, height = self.sprite.get_size()
-
-        buffer = 4
-        self.portrait_surf = pg.Surface((width + buffer, height + buffer))
-        self.portrait_surf.fill("#b2972a")
-
-        x, y = SCREEN_SIZE[0] - buffer - width, SCREEN_SIZE[1] - buffer - height
-        self.portrait_rect = self.portrait_surf.get_rect(topleft=(x, y))
-        self.sprite_rect = self.sprite.get_rect(center=self.portrait_rect.center)
-
-    def get_rect(self) -> pg.Rect:
-        """only need to return portrait_rect because it is the whole button"""
-        return self.portrait_rect
-
-    def draw(self, renderer) -> None:
-        renderer(self.portrait_surf, self.portrait_rect, unlit=True)
-        renderer(self.sprite, self.sprite_rect, unlit=True)
+#     def draw(self, renderer) -> None:
+#         renderer(self.portrait_surf, self.portrait_rect, unlit=True)
+#         renderer(self.sprite, self.sprite_rect, unlit=True)
 
 
-class TextDisplayPanel:
-    def __init__(self, width: int) -> None:
-        self.xpos = SCREEN_SIZE[0] // 2 - width // 2
-        self.width = width
-        self.height = Images.MC_FACE1.load().get_height() + 4
-        self.ypos = SCREEN_SIZE[1] - self.height
+# class SecondPortrait:
+#     def __init__(self):
+#         self.sprite: pg.Surface = Images.MC_FACE2.load()
+#         width, height = self.sprite.get_size()
 
-        self.txt_surf = pg.Surface(size=(self.width, self.height))
-        self.txt_surf.fill("#b2972a")
-        self.txt_rect = pg.Rect(self.xpos, self.ypos, self.width, self.height)
+#         buffer = 4
+#         self.portrait_surf = pg.Surface((width + buffer, height + buffer))
+#         self.portrait_surf.fill("#b2972a")
 
-        self.txt_inner_surf = pg.Surface(size=(self.width - 4, self.height - 4))
-        self.txt_inner_surf.fill("saddlebrown")
-        self.txt_inner_rect = self.txt_inner_surf.get_rect(center=self.txt_rect.center)
+#         x, y = SCREEN_SIZE[0] - buffer - width, SCREEN_SIZE[1] - buffer - height
+#         self.portrait_rect = self.portrait_surf.get_rect(topleft=(x, y))
+#         self.sprite_rect = self.sprite.get_rect(center=self.portrait_rect.center)
 
-        self.visible = False
+#     def get_rect(self) -> pg.Rect:
+#         """only need to return portrait_rect because it is the whole button"""
+#         return self.portrait_rect
 
-    def toggle_display(self) -> None:
-        self.visible = not self.visible
+#     def draw(self, renderer) -> None:
+#         renderer(self.portrait_surf, self.portrait_rect, unlit=True)
+#         renderer(self.sprite, self.sprite_rect, unlit=True)
 
-    def draw(self, renderer) -> None:
-        if self.visible:
-            renderer(self.txt_surf, self.txt_rect, unlit=True)
-            renderer(self.txt_inner_surf, self.txt_inner_rect, unlit=True)
+
+# class TextDisplayPanel:
+#     def __init__(self, width: int) -> None:
+#         self.xpos = SCREEN_SIZE[0] // 2 - width // 2
+#         self.width = width
+#         self.height = Images.MC_FACE1.load().get_height() + 4
+#         self.ypos = SCREEN_SIZE[1] - self.height
+
+#         self.txt_surf = pg.Surface(size=(self.width, self.height))
+#         self.txt_surf.fill("#b2972a")
+#         self.txt_rect = pg.Rect(self.xpos, self.ypos, self.width, self.height)
+
+#         self.txt_inner_surf = pg.Surface(size=(self.width - 4, self.height - 4))
+#         self.txt_inner_surf.fill("saddlebrown")
+#         self.txt_inner_rect = self.txt_inner_surf.get_rect(center=self.txt_rect.center)
+
+#         self.visible = False
+
+#     def toggle_display(self) -> None:
+#         self.visible = not self.visible
+
+#     def draw(self, renderer) -> None:
+#         if self.visible:
+#             renderer(self.txt_surf, self.txt_rect, unlit=True)
+#             renderer(self.txt_inner_surf, self.txt_inner_rect, unlit=True)
