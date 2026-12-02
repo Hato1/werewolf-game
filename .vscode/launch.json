@@ -1,0 +1,31 @@
+{
+    // Run and debug the game (F5). Select the .venv interpreter if VS Code
+    // does not detect it automatically.
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Run Game",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "my_game.main",
+            "cwd": "${workspaceFolder}",
+            "env": {
+                "PYTHONPATH": "${workspaceFolder}/src"
+            },
+            "console": "integratedTerminal",
+            "justMyCode": true
+        },
+        {
+            "name": "Run Room Editor",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "my_game.werewolf.room_editor",
+            "cwd": "${workspaceFolder}",
+            "env": {
+                "PYTHONPATH": "${workspaceFolder}/src"
+            },
+            "console": "integratedTerminal",
+            "justMyCode": true
+        }
+    ]
+}

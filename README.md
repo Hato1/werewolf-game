@@ -60,6 +60,15 @@ On Windows, non-programmers can double-click `Launch Room Editor.bat` in the pro
 > * VSCode should detect it automatically.
 > * If not, manually select .venv.
 
+### Running from VSCode
+
+Open the project folder and select the `.venv` interpreter if prompted.
+
+* Press **F5** and choose **Run Game** (or **Run Room Editor**) to launch with the debugger.
+* Press **Ctrl+F5** to launch the selected configuration without the debugger (faster startup).
+* Press **Ctrl+Shift+B** to run the game in the integrated terminal.
+* Use **Terminal → Run Task** for the game, room editor, tests, ruff and mypy tasks.
+
 
 ## 🏗️ Automatic Builds
 

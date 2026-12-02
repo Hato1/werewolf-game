@@ -1,0 +1,65 @@
+{
+    // Tasks use `uv` so the same command works on Linux, macOS and Windows.
+    // Terminal > Run Task... (or Ctrl+Shift+B for the default build task).
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "uv: Run Game",
+            "detail": "Launch the game with `uv run run-game`",
+            "type": "shell",
+            "command": "uv run run-game",
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "uv: Run Room Editor",
+            "detail": "Launch the room editor with `uv run room-editor`",
+            "type": "shell",
+            "command": "uv run room-editor",
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "uv: Test",
+            "detail": "Run the test suite with pytest",
+            "type": "shell",
+            "command": "uv run pytest",
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "group": {
+                "kind": "test",
+                "isDefault": true
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "uv: Lint (ruff)",
+            "detail": "Run the ruff linter",
+            "type": "shell",
+            "command": "uv run ruff check .",
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "uv: Type Check (mypy)",
+            "detail": "Run the mypy type checker",
+            "type": "shell",
+            "command": "uv run mypy .",
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": []
+        }
+    ]
+}
