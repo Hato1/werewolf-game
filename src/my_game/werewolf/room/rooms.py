@@ -1,7 +1,15 @@
 """Room definitions for the werewolf game."""
 
 from my_game.werewolf.assets import DialogueFile, Images, Sounds
-from my_game.werewolf.interactions.definitions import ChangeRoom, Describe, EnterDialogue, InteractionData, Verb, WalkTo
+from my_game.werewolf.interactions.definitions import (
+    ChangeRoom,
+    Describe,
+    EnterDialogue,
+    InteractionData,
+    PickUp,
+    Verb,
+    WalkTo,
+)
 from my_game.werewolf.room import characters, props, regions  # noqa: F401
 from my_game.werewolf.room.loaders import CharacterData, NamedPointData, PropData, RegionData, RoomData
 
@@ -471,7 +479,15 @@ WOODS = RoomData(
             draw_order=0,
             baseline=0,
             walk_to_interact=True,
-            interactions=(),
+            interactions=(
+                InteractionData(
+                    verb=Verb.INTERACT,
+                    effects=(WalkTo(), PickUp()),
+                    priority=0,
+                    conditions=(),
+                    once=False,
+                ),
+            ),
             main_light_image=None,
             background=False,
             behind_area=None,
@@ -511,7 +527,15 @@ WOODS = RoomData(
             draw_order=-50,
             baseline=0,
             walk_to_interact=True,
-            interactions=(),
+            interactions=(
+                InteractionData(
+                    verb=Verb.INTERACT,
+                    effects=(WalkTo(), PickUp()),
+                    priority=0,
+                    conditions=(),
+                    once=False,
+                ),
+            ),
             main_light_image=None,
             background=False,
             behind_area=None,
@@ -2702,7 +2726,15 @@ CHURCH_SHED = RoomData(
             draw_order=0,
             baseline=0,
             walk_to_interact=False,
-            interactions=(),
+            interactions=(
+                InteractionData(
+                    verb=Verb.INTERACT,
+                    effects=(WalkTo(), PickUp()),
+                    priority=0,
+                    conditions=(),
+                    once=False,
+                ),
+            ),
             main_light_image=None,
             background=False,
             behind_area=None,
