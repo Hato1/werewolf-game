@@ -110,6 +110,7 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
         """Persist flags before leaving this state."""
         self.transition_data.flags = self.flags
         self.transition_data.current_room = self.room
+        self.room.on_exit(self.renderer)
         return super().exit()
 
     def guess_entry_point(self, next_room: RoomData) -> Point | None:
