@@ -3,7 +3,7 @@
 uniform sampler2D tex;
 
 in vec2 uvs;
-out vec4 f_color;
+ layout (location = 0)out vec4 f_color;
 
 void main() {
     vec4 sample = texture(tex, uvs ).rgba;
