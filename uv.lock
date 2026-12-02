@@ -151,24 +151,6 @@ wheels = [
 ]
 
 [[package]]
-name = "glcontext"
-version = "3.1.0"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/5f/99/e877a962bfa5783f6c01116483471f0666b53d5f805ea0ebdbb0c66d159b/glcontext-3.1.0.tar.gz", hash = "sha256:754d33f73aaf07e016e503b722e44c6ef914d9f101643be524cb185e1d55717f", size = 16536, upload-time = "2026-10-07T10:22:51.302Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/92/16/9bfbb8ff8c2c905442299f967cf09e9b806f7abaf2add6f3ade2b89e677c/glcontext-3.1.0-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:88633a25a6b709fe48c4dd5f89953732a77f89e3576e4eb33b81405849f6e429", size = 9931, upload-time = "2026-10-07T10:23:25.313Z" },
-    { url = "https://files.pythonhosted.org/packages/14/39/f726f1ea2927175f9fbb5f6fae8d3f487e2af824f6e167c03ff1f4734e56/glcontext-3.1.0-cp314-cp314-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl", hash = "sha256:3a96f4424212e79358a105b4869faa0818bd18f36a55155cf67f01e9f37341d5", size = 53107, upload-time = "2026-10-07T10:23:27.051Z" },
-    { url = "https://files.pythonhosted.org/packages/d1/55/01767c0f9bd107a17af5a64c6f067aabfa9c49b3e1d8e4eadfeaa29af1e1/glcontext-3.1.0-cp314-cp314-musllinux_1_2_x86_64.whl", hash = "sha256:c0de0b3bb4d39945dcc6d38b1032a23c81803f29a0633a2b4aea953829efd8d4", size = 46533, upload-time = "2026-10-07T10:23:28.487Z" },
-    { url = "https://files.pythonhosted.org/packages/0c/b4/99706c0eddd0cd9fa46c8e8dae97e89f8f458f714976221651fa2e913ce1/glcontext-3.1.0-cp314-cp314-win32.whl", hash = "sha256:e1562a50303e9eb6acebec058dc23d72a67d1c2888760a55603d220ce9bab511", size = 11990, upload-time = "2026-10-07T10:23:35.756Z" },
-    { url = "https://files.pythonhosted.org/packages/79/13/7b5fa7f75e9b05b6d15614bf4424211233b2274435e0adda265daab78058/glcontext-3.1.0-cp314-cp314-win_amd64.whl", hash = "sha256:ec2f1678fe91b788569b02fdd58e9309e372f176b1acd606ba0bc383c1043f40", size = 12848, upload-time = "2026-10-07T10:23:36.882Z" },
-    { url = "https://files.pythonhosted.org/packages/e5/2f/ee748973abaab8cb140cec5f25ad7879d798e4d9aca30709cf942cbb4b83/glcontext-3.1.0-cp314-cp314t-macosx_11_0_arm64.whl", hash = "sha256:77bcdf2037981d485b00cc25667545b5766c1841d358da0ee6697572a376a9c1", size = 10032, upload-time = "2026-10-07T10:23:30.021Z" },
-    { url = "https://files.pythonhosted.org/packages/d5/1c/2cb3997751767a6dd73642b4f57901b8fbfdf07b9d9da797df5d6724199b/glcontext-3.1.0-cp314-cp314t-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl", hash = "sha256:a2898591b8e848fc307ce197c22a1ea4c135144831fd555a74dc8ff0b88d6b8b", size = 53226, upload-time = "2026-10-07T10:23:31.252Z" },
-    { url = "https://files.pythonhosted.org/packages/47/ec/f47263f7ff49409dd829afd6a223e289258169a9eea9dfe5411b5ce97d27/glcontext-3.1.0-cp314-cp314t-musllinux_1_2_x86_64.whl", hash = "sha256:047c4ebfb75f468e52eb043230dc41195aa91264f9aeb117e5aa7e8fb452824e", size = 46624, upload-time = "2026-10-07T10:23:32.581Z" },
-    { url = "https://files.pythonhosted.org/packages/ae/70/bc48d64200c307f3b7d00804728d5d904e20f9a00dd0fc6472668ebe1976/glcontext-3.1.0-cp314-cp314t-win32.whl", hash = "sha256:f16c99dd7a3c39650c526e1910c724288e54ef95770074383df0644f87f5a386", size = 11995, upload-time = "2026-10-07T10:23:33.709Z" },
-    { url = "https://files.pythonhosted.org/packages/20/b2/6a168a80209a24e6b1b763d1d8be84218ac9c3110a5a80b0a0792751d512/glcontext-3.1.0-cp314-cp314t-win_amd64.whl", hash = "sha256:fb27b52bf8f317c0447f955105884aeea5532356e924e66f9b52cbba233cd804", size = 12830, upload-time = "2026-10-07T10:23:34.731Z" },
-]
-
-[[package]]
 name = "identify"
 version = "2.6.15"
 source = { registry = "https://pypi.org/simple" }
@@ -269,23 +251,29 @@ wheels = [
 
 [[package]]
 name = "moderngl"
-version = "5.13.0"
+version = "6.0.1b3"
 source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "glcontext" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/92/8a/c39cf051226c51105aac20bbe613a0ef05d006c2f2b2403fad25ca80a23c/moderngl-5.13.0.tar.gz", hash = "sha256:7e8b39e85702e097c4d680f6cc0c51aabf0c1eac741719a159ac405d37c95404", size = 204155, upload-time = "2026-10-07T11:56:26.639Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/91/20/134cfaefbeab4a990a39c3ea8c0ce76c7eb87dfcf74280eaf8340b399168/moderngl-6.0.1b3.tar.gz", hash = "sha256:10a215a4e0a474828b0a28ebae33cfabef35a39888c1c3f723bd6deacabd0ee0", size = 86455, upload-time = "2026-12-01T11:25:37.406Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/3d/3e/f075b421c472243d1d1ace0746b2d3c281cd758b74a08988ff6dd72955b4/moderngl-5.13.0-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:b3f85a69442fcbf60d82098f91cdd2e188e90000245be262d99f42c8e7ea16a5", size = 113621, upload-time = "2026-10-07T11:55:42.396Z" },
-    { url = "https://files.pythonhosted.org/packages/c6/71/312dc730a2e544d2309ebb51cbc2696fca8f378af4e64ca5284824883cc6/moderngl-5.13.0-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:e58fd41ce49b52701fec5a08d20733d64527e6efdabaf242b09e7f717734db1a", size = 307533, upload-time = "2026-10-07T11:55:44.04Z" },
-    { url = "https://files.pythonhosted.org/packages/90/cf/ce8a94366bab1dbf9164b7f455c1500c916f5c33e511859f0d57669283ef/moderngl-5.13.0-cp314-cp314-musllinux_1_2_x86_64.whl", hash = "sha256:ab46afd16a05f3b85e86a6e442a83fb8e923426eee5095718d1ca7fa990c8b4c", size = 1330566, upload-time = "2026-10-07T11:55:45.922Z" },
-    { url = "https://files.pythonhosted.org/packages/fd/53/4b79d04c5d0a1cd1528084544ba1e0c2a26b272d0446ea65f970650fa08e/moderngl-5.13.0-cp314-cp314-win32.whl", hash = "sha256:534cfb5eac1241bac22da051d22eeacacc7ad88a76c8286e5eb14a21aab8be02", size = 104664, upload-time = "2026-10-07T11:55:54.996Z" },
-    { url = "https://files.pythonhosted.org/packages/6a/06/f64315fea412beb3db4673beba25578af481c615c7d22d91529de24b3f56/moderngl-5.13.0-cp314-cp314-win_amd64.whl", hash = "sha256:317010ee5d9f26c32e00c06363032ba79463cf66d9178e5159d0827c159f2f08", size = 111885, upload-time = "2026-10-07T11:55:56.358Z" },
-    { url = "https://files.pythonhosted.org/packages/10/27/0eafeda42619b5a50ba1d4a7c3f257c7651197e3ae265c89fdcfa1a86cd7/moderngl-5.13.0-cp314-cp314t-macosx_11_0_arm64.whl", hash = "sha256:9f9fa53973fa2cc785b6457412422c456dbf2e0eebd86e8a7ed75e1882b2df5a", size = 115379, upload-time = "2026-10-07T11:55:47.312Z" },
-    { url = "https://files.pythonhosted.org/packages/5d/ab/4d95eca3e57c40d0a8a954950c0191ee740d81513fed633432f99b1fff36/moderngl-5.13.0-cp314-cp314t-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:36d82c174fa99d565b4872e0c0aee43c19378dbbce41cfed9e74c9fbacb2dedf", size = 318014, upload-time = "2026-10-07T11:55:48.792Z" },
-    { url = "https://files.pythonhosted.org/packages/27/f7/26ba1e7d98dc7ae209f2303e74945adc54999e550cfb061493af45afbea0/moderngl-5.13.0-cp314-cp314t-musllinux_1_2_x86_64.whl", hash = "sha256:2145b322dc96b16c9851fbc37aa37570bb1b8576804e0a9253ba5f5bc16b28d5", size = 1338749, upload-time = "2026-10-07T11:55:50.914Z" },
-    { url = "https://files.pythonhosted.org/packages/6f/5a/9f429a0fa22d9fd88f581a2418fc364882d39f802b6758ed44027183fb6f/moderngl-5.13.0-cp314-cp314t-win32.whl", hash = "sha256:f4c5b73e563e19d89ae3c6704079383e175e7982e9000d06854bee06e5cfb3c2", size = 105920, upload-time = "2026-10-07T11:55:52.138Z" },
-    { url = "https://files.pythonhosted.org/packages/ef/98/700dd5b8c31935cceb224fd184c3e875535ce074908e7f08f06ef8bee8af/moderngl-5.13.0-cp314-cp314t-win_amd64.whl", hash = "sha256:f39bebc12a1a81a43856bf2b1a0f0b27219d2c011d4b3b3b6aa44667987a8518", size = 113555, upload-time = "2026-10-07T11:55:53.358Z" },
+    { url = "https://files.pythonhosted.org/packages/cb/ea/56dd2bcebb74ada84d4b4f15f2763f4fbc85ab2d60d6b0bec258ecfe7b2f/moderngl-6.0.1b3-cp314-cp314-macosx_10_15_x86_64.whl", hash = "sha256:e731af06e48536f062e0939f4a126049c55f217ae49cf720c1d3c77e6b8c1b7c", size = 85975, upload-time = "2026-12-01T11:26:34.639Z" },
+    { url = "https://files.pythonhosted.org/packages/02/67/4034b853e78606ebe53f25168ed8a391ffe1661aadc3627791c21646730a/moderngl-6.0.1b3-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:3d06bcc469c65f6964046df4566b58cb950323c1a43f8816b6d56c718e6b2923", size = 85072, upload-time = "2026-12-01T11:26:35.871Z" },
+    { url = "https://files.pythonhosted.org/packages/31/42/8f82d3d8d66a8586e63bcebead014c1ae819a8446c0409a621a62cf24ab2/moderngl-6.0.1b3-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:a927ac71f0f637b91f219f8360fbf58aed2256cc69fd3fac7f54e9a7f6005952", size = 305692, upload-time = "2026-12-01T11:26:37.413Z" },
+    { url = "https://files.pythonhosted.org/packages/0c/56/0ea23b86a58d8317321ed4cd16c446d9424af1e53d841de98fd95a5aab9f/moderngl-6.0.1b3-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:ddc0dc806565c7f75824e42cef91a7f59b210aacb7b31da08a4f22fdaa3c6415", size = 307070, upload-time = "2026-12-01T11:26:38.854Z" },
+    { url = "https://files.pythonhosted.org/packages/78/e7/cb63661808c7e29076f13c42c9275d04789bd7a5c1b31dbb91615adcc57f/moderngl-6.0.1b3-cp314-cp314-musllinux_1_2_aarch64.whl", hash = "sha256:07db24431e4fd3a4a2f18e9f09f89af104206faa8db33988297b5dda59b9b1a4", size = 303591, upload-time = "2026-12-01T11:26:40.433Z" },
+    { url = "https://files.pythonhosted.org/packages/e1/35/5bebe79302a103ac9adb6835128d45abbef3e4353255a4f6906f2d7423e4/moderngl-6.0.1b3-cp314-cp314-musllinux_1_2_x86_64.whl", hash = "sha256:715ac8864f71ecd17698892654e8e250678056213338579b9e1850f0c842f3ff", size = 302375, upload-time = "2026-12-01T11:26:42.219Z" },
+    { url = "https://files.pythonhosted.org/packages/09/81/e4a25c00542ee8402d3aaeaa4642d0fa7f6c9a8533a866e907f69dbaaede/moderngl-6.0.1b3-cp314-cp314-pyemscripten_2026_0_wasm32.whl", hash = "sha256:63d9b2070118f3265031c7b3e73741c3554a34946a6d3218413e00f265dba05b", size = 50434, upload-time = "2026-12-01T11:26:43.512Z" },
+    { url = "https://files.pythonhosted.org/packages/da/f6/4f8e62ba9c1a785827f5da7bf276a4d7b2ea139d3e0bc6bfac3290002d3f/moderngl-6.0.1b3-cp314-cp314-win32.whl", hash = "sha256:1260a325a1e5359b48ed62d22b12b16431d8a4b086defef1e5788fc3fded7bc6", size = 67424, upload-time = "2026-12-01T11:26:57.378Z" },
+    { url = "https://files.pythonhosted.org/packages/1f/a6/85d1c6d50ba434b837e51c8bda56ad320d541d79f982f90ee1beb15f987e/moderngl-6.0.1b3-cp314-cp314-win_amd64.whl", hash = "sha256:03ab84e98ce866870d729bd61d6082db4725adf67fcb33f46604613a29888cda", size = 81203, upload-time = "2026-12-01T11:26:58.602Z" },
+    { url = "https://files.pythonhosted.org/packages/65/f5/26e4b466592db5b23bf4b7898d94f092b6bbb78894e8f3e41f685a599db6/moderngl-6.0.1b3-cp314-cp314-win_arm64.whl", hash = "sha256:52316f88ed2a055c8824dcb299944ecf1d12b3996b64d4f3108604f52844b6ec", size = 75503, upload-time = "2026-12-01T11:26:59.727Z" },
+    { url = "https://files.pythonhosted.org/packages/33/88/ea5648cac0f015c3ec12c31b3aa94753626adc12e8bc8d6494199b76ebf0/moderngl-6.0.1b3-cp314-cp314t-macosx_10_15_x86_64.whl", hash = "sha256:0e57de7e15b91048d3a433193d262564ac5a968c6e0f275aa5a9c4784eeb4bf3", size = 89777, upload-time = "2026-12-01T11:26:44.989Z" },
+    { url = "https://files.pythonhosted.org/packages/e0/a1/361cb5a5830688cd62f790eb0597e4acffc4a77b2ef503404703415f8f9b/moderngl-6.0.1b3-cp314-cp314t-macosx_11_0_arm64.whl", hash = "sha256:a338ea5ba62ed48d9709e92e912bdf5053b18df2f9eedb7c411c2d4429101ee2", size = 88369, upload-time = "2026-12-01T11:26:46.417Z" },
+    { url = "https://files.pythonhosted.org/packages/3c/66/701cb2e6b7182b19b7622b42959ca232d4b23003f35e55309ca56e9a6895/moderngl-6.0.1b3-cp314-cp314t-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:fe9bac98472aa7eb7ae1a548b2dbe5ecadfb6532dda6ddefd8dece02aad5b686", size = 352974, upload-time = "2026-12-01T11:26:47.56Z" },
+    { url = "https://files.pythonhosted.org/packages/70/77/e97c9ba4ac1735b91351febafbe5e2b2ee89a247a15ab6149ac3dd3df948/moderngl-6.0.1b3-cp314-cp314t-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:21e898a2960c620d4dad94156cba7b136b9289b2645508dc69311db29cc295b5", size = 350307, upload-time = "2026-12-01T11:26:49.394Z" },
+    { url = "https://files.pythonhosted.org/packages/c0/f1/3f6df934ed68e90c152f1624c1d40bbf8f1ce3ca433f2f95fb5773ecee18/moderngl-6.0.1b3-cp314-cp314t-musllinux_1_2_aarch64.whl", hash = "sha256:d3a36e75def6ef46950fd2d36740c88e720f3311e641774a6f5aad912c67ef43", size = 350402, upload-time = "2026-12-01T11:26:50.823Z" },
+    { url = "https://files.pythonhosted.org/packages/b1/a3/ab8d26ec080f4bfc4cf7dbff3287802f949bd7838d1046f32e545fa63de0/moderngl-6.0.1b3-cp314-cp314t-musllinux_1_2_x86_64.whl", hash = "sha256:3c1ca8b2aec71c4d819ce0a7a045ee338278f67de93425b910151fa8b717dd3f", size = 343310, upload-time = "2026-12-01T11:26:52.263Z" },
+    { url = "https://files.pythonhosted.org/packages/5a/b4/22eeecd7d922ed1872203cab597aff867ffc93510ef981ac9e1b459187ba/moderngl-6.0.1b3-cp314-cp314t-win32.whl", hash = "sha256:53cb517372f412c9773a80461449ffc21293296f4ff13ac45afc223daa1e72a5", size = 70302, upload-time = "2026-12-01T11:26:53.786Z" },
+    { url = "https://files.pythonhosted.org/packages/fe/5c/19c494b4a5d2e75f3780b15b0153be6d379f52f95e51e582d91167e5c5b4/moderngl-6.0.1b3-cp314-cp314t-win_amd64.whl", hash = "sha256:3744b289927f60790f604d0bfd6e5df15544af50ba70d66cff73ee73e1c13597", size = 84234, upload-time = "2026-12-01T11:26:55.021Z" },
+    { url = "https://files.pythonhosted.org/packages/f8/8a/ce430d958df9012d526ba61785c32eb7a2688f5b5768bff7b20ef61e39b6/moderngl-6.0.1b3-cp314-cp314t-win_arm64.whl", hash = "sha256:b58460958cda50161ed232459ce08c6be7b3431a6bfa0c02c7f927ece90aef31", size = 77552, upload-time = "2026-12-01T11:26:56.349Z" },
 ]
 
 [[package]]

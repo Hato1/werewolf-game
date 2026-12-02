@@ -147,7 +147,7 @@ class Renderer:
             # Recreate GLRenderer and set viewport to known size
             self.gl_renderer = GLRenderer()
             # Explicitly set viewport with calculated dimensions
-            self.gl_renderer.ctx.viewport = (0, 0, new_width, new_height)
+            self.gl_renderer.framebuffer.viewport = (0, 0, new_width, new_height)
 
     def fill(self, color: pg.Color | str) -> None:
         self.surface.fill(color)

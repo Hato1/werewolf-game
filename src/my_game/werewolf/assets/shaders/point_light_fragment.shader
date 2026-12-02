@@ -1,6 +1,6 @@
 #version 330 core
 
-uniform sampler2D tex;
+uniform sampler2D albedo;
 uniform sampler2D mask;
 uniform sampler2D normals;
 
@@ -138,7 +138,7 @@ vec3 process_light(int index, vec2 uvs){
 
 void main() {
     vec3 light_color = vec3(1, 0.75, 0.45);
-    vec3 sample_base = texture(tex,uvs).rgb;
+    vec4 sample_base = texture(albedo,uvs);
     vec3 light_samples = vec3(0,0,0);
     float light_mask = 0;
     for(int i = 0; i < light_color_intensity.length(); i++){
@@ -146,10 +146,13 @@ void main() {
         light_samples += light;
         light_mask += light.x + light.y + light.z;
     }
-    vec3 sample_total = sample_base + (light_samples) + main_light();
+    vec3 sample_total = sample_base.rgb + (light_samples) + main_light();
 
     bool show_normals = true;
-    //if(!ignore_distance)
-    //  sample_total = texture(normals,uvs).rgb;
-    f_color = vec4(sample_total.r , sample_total.g , sample_total.b , 1.0);
+    if(!ignore_distance){
+      f_color = vec4(sample_base.r,sample_base.g,sample_base.b, 1.0);
+    }
+    else{
+      f_color = vec4(sample_total.r , sample_total.g , sample_total.b , 1.0);
+    }
 }
