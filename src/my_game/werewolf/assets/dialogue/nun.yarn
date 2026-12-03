@@ -1,16 +1,39 @@
 title: default_act_1
 ---
 -> Introduce yourself
-<<detour Intro>>
+<<detour intro>>
 -> Ask about the night the Taxman disappeared
-<<detour Taxman>>
+<<detour taxman>>
 -> Ask about the lack of men
-<<detour Men>>
+<<detour men>>
 -> Exit
-<<jump End>>
+<<jump done_ch1>>
+<<jump default_act_1>>
 ===
 
-title: Intro
+title: default_act_2
+---
+-> Alibi
+<<detour alibi>>
+-> Know anything about this pie tin?
+<<detour pie_tin>>
+-> Did the Tax Collector treat anyone harshly?
+<<detour tax_harsh>>
+-> Know anything about these bloody clothes?
+<<detour blood_clothes>>
+-> Exit
+<<jump done_ch2>>
+<<jump default_act_2>>
+===
+
+title: generic_item_offered
+---
+Nun: You are kind, but the church has no need of such an item.
+===
+
+
+
+title: intro
 ---
 player:Greetings Sister. My name is Heug Budock and I am a hunter.
 Nun:Welcome, Child of the Two. The Goddess welcomes any and all into her holy church. I am Sister Artemisia.
@@ -20,7 +43,7 @@ player:I see. I didn't realize a Hellenist was the local faith leader.
 Nun:Does my position concern you, hunter? I believe my years of service show I am certainly loyal to this village and its people.
 ===
 
-title: Taxman
+title: taxman
 ---
 player: Could I ask what you saw the night the Tax Collector was last seen? Spare nothing.
 Nun: I could not guide you towards your truth should I desire it. You seek an answer only the goddess might provide. The evening night preceding the full moon is a time of devout prayer for sisters of the huntress.
@@ -30,7 +53,7 @@ Nun: As such, the scholar's methods are liable to breed falsehood and fiction, r
 [I do not fully get what she means, but this is going nowhere. In site of what the mayor said, she claims to have seen nothing, so I should probably drop this.]
 ===
 
-title: Men
+title: men
 ---
 player: I noticed the town's population had a very clear skew towards the feminine.
 Nun: Indeed, our village has been blessed with many mothers. One might think we pray to the goddess of fertility.
@@ -39,12 +62,58 @@ Nun: It matters not. We need only turn to the goddess for our needs.
 player: Right...
 ===
 
-title: End
+title: done_ch1
 ---
 Nun: May Artemis go with you on your hunts.
 ===
 
-title: generic_item_offered
+
+
+title: alibi
 ---
-Nun: I don't know what to do with this, Child of the Two
+player:So we discussed something similar before, but where were you the night of the disappearance?
+Nun: Still in the church, praising the goddess.
+player: Alone?
+Nun: Yes, the others do not share my devotion to Her.
+player: I do hope you know this makes you a suspect.
+Nun: I theá me échei ídi krínei, écho vrei tin esoterikí mou galíni.
+player: ???
+player: [What was that supposed to mean?]
+===
+
+title: pie_tin
+---
+player: Would you happen to know anything about this pie tin?
+Nun: Yes, I borrowed it from Miss Ivis some time ago. I had given it to the collector to let him enjoy on his trip out into the woods.
+player: Out into the woods?
+Nun: Yes, I believe he kept the money stashed out there for secrecy.
+player: That appears to be true from what I've seen.
+Nun: So we agree.
+player: [She didn't really answer my question...]
+===
+
+title: tax_harsh
+---
+player: Has the tax collector acted untoward anyone in the village, to your recollection?
+Nun: Not at all, a perfect gentleman.
+player: Even though he is taking from the village.
+Nun: He takes none from the church, despite it not being the recognized faith of his majesty.
+player: Ah, I understand.
+===
+
+title: blood_clothes
+---
+player: I couldn't help but notice some bloody clothes in the basket, which has dried.
+Nun: Oh yes, I took a tumble while doing some labors around the church and fell on something. We took care of it and I just left it out to get it cleaned later.
+
+player: I talked to Charlotte and she claimed no injury of anyone within the time for the blood to still be that fresh!
+Nun: Oh, I didn't want to bother her with it, she had bigger issues to handle.
+player: I understand, but I'm certain she doesn't mind.
+Nun: Sir Hunter, I know this town well enough to tell when to keep quiet a minor issue.
+player: [That's too much blood for a minor issue. But I can't really just accuse her on that alone.]
+===
+
+title: done_ch2
+---
+Nun: May the goddess guide you.
 ===

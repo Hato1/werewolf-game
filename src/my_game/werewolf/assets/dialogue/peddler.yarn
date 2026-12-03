@@ -1,22 +1,7 @@
-title: Start
----
-Peddler: Well, that all then? Best of luck on yer hunt, lad.
-===
-
-title: Item
----
-player: [I shouldn't show this to him... He'd just think I was trying to sell it.]
-===
-
 title: default_act_1
 ---
 Peddler: Evening. I was just gettin' ready to pack up. Need anything?
 player: [Now where did I put my coin purse...]
-===
-
-title: Pre-Mayor
----
-player: [I see a few things on the man's cart I need, but It's best I talk to the Mayor first.]
 ===
 
 title: generic_item_offered

@@ -1,18 +1,42 @@
 title: default_act_1
 ---
 -> Introduce yourself
-<<detour Intro>>
+<<detour intro>>
 -> Ask about the night the Taxman disappeared
-<<detour Taxman>>
+<<detour taxman>>
 -> Ask about the lack of men
-<<detour Men>>
+<<detour men>>
 -> Ask about the drag marks
-<<detour Drag_Marks>>
+<<detour drag_marks>>
 -> Exit
-<<jump End>>
+<<jump done_ch1>>
+<<jump default_act_1>>
 ===
 
-title: Intro
+title: default_act_2
+---
+-> Alibi
+<<detour alibi>>
+-> Know anything about this pie tin?
+<<detour pie_tin>>
+-> Did the Tax Collector treat anyone harshly?
+<<detour tax_harsh>>
+-> Any injuries from the townsfolk recently?
+<<detour chain_watdis>>
+-> Exit
+<<jump done_ch2>>
+<<jump default_act_2>>
+===
+
+title: generic_item_offered
+---
+groundskeeper: Don't know what that is.
+player: Why did I think that would do anything?
+===
+
+
+
+title: intro
 ---
 player: Greetings, My name is Heug Budock, Hunter.
 groundskeeper: Just call me M.
@@ -23,7 +47,7 @@ groundskeeper: ...
 player: [I guess she's a woman of few words?]
 ===
 
-title: Taxman
+title: taxman
 ---
 player: Did you happen to see or hear anything the last night the taxman was seen?
 groundskeeper: Nope. Was working.
@@ -31,7 +55,7 @@ player: At night?
 groundskeeper: Yep. Moon gives enough light.
 ===
 
-title: Men
+title: men
 ---
 player: I couldn't help but notice, there appears to be a lack of men in the town.
 groundskeeper: Ye?
@@ -42,7 +66,7 @@ groundskeeper: No, A reason. Just how it is here.
 player: I see.
 ===
 
-title: Drag_Marks
+title: drag_marks
 ---
 player: Did you notice the drag marks towards the woods outside of town near the inn?
 groundskeeper: Drag marks? You sure that wasn't my wheelbarrow?
@@ -53,7 +77,7 @@ groundskeeper: Lost it.
 player: I see.
 ===
 
-title: End
+title: done_ch1
 ---
 groundskeeper: That all?
 player: I think so. There's nothing else I can think of.
@@ -61,7 +85,63 @@ groundskeeper: I'll be off, then.
 player: Right...
 ===
 
-title: generic_item_offered
+
+
+title: alibi
 ---
+player: I wanted to know what you were doing the night the taxman disappeared.
+groundskeeper:  I was working.
+player: Okay, but... What kind of work...?
+groundskeeper: Cleaned the graveyard, then went home.
+player: Alright, when was this?
+groundskeeper: I started around 6, and finished around midnight.
+player: Did you do anything before that?
+groundskeeper: Just fixed up an old desk for the mayor. I dropped it off, then started cleaning the graveyard.
+player: [So around 6 then, I think.]
+player: Alright, thank you.
+===
+
+title: pie_tin
+---
+player: Do you know anything about this pie tin?
+groundskeeper: Looks familiar... Not sure.
+player: Do you recall seeing it someplace in particular? Or at a specific time? Maybe you've seen someone use it?
 groundskeeper: ...
+player: ...
+groundskeeper: ...
+player: [I can't tell if she's thinking, or just done with the subject.]
+player: Um-
+groundskeeper: It's probably Charlotte's.
+player: Great, thank you very much.
+groundskeeper: Sure.
+===
+
+title: tax_harsh
+---
+player: Has the tax collector acted untoward anyone in the village, to your recollection?
+groundskeeper: No.
+player: ...
+groundskeeper: ...
+player: [I think that's all I'm getting on the subject.]
+===
+
+title: chain_watdis
+---
+player: I noticed there's some chains just sitting there.
+groundskeeper: Yeah?
+player: What do you use them for?
+groundskeeper: Why do you need to know?
+player: Just curious.
+groundskeeper: Winter.
+player: Winter?
+groundskeeper: For my wheelbarrow.
+player: Ah, it would get stuck in snowbanks otherwise during the winter months, I see.
+groundskeeper: Yeah.
+player: [There's too much chain there for just one wheel, but I doubt getting another answer would be as easy.]
+===
+
+title: done_ch2
+---
+player: Ok, I'll be off then.
+groundskeeper: Grunts
 ===
