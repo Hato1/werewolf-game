@@ -87,3 +87,27 @@ player: Yes, of course. I'd hate to keep you from your duties.
 
 Mayor: Thank you kindly.
 ===
+
+
+title: mayor_intro
+---
+Mayor: My name is Clarissa Fennel, and I handle the day to day of our lovely village. Apologies for the door, it has a mind of its own at times.
+
+player: Heug Budock, Hunter.
+player: [My title seems to surprise her.]
+Mayor: Hunter? You believe some creature took him?
+player: [Her eyes look around, in disbelief.]
+player: Not any creature... . The King believes the Beast of Temerev is responsible.
+player: [Her eyes only widen more. The Elder gives a good laugh before noticing my stern expression remained.]
+Mayor: And the king has only sent one hunter?
+player: [She gestures to myself, armed with only a flintlock and no ammo; definitely should get on that before I begin investigating in full.]
+player: He offered a platoon, but I turned it down; I travel faster alone.
+Mayor: Ah... And what do you think is the culprit?
+player: [The mayor emphasizes the word 'you' as if she can feel my own hesitation breathing over the whole situation.]
+player: I am to look at the facts and judge from there, that is all that matters.
+player: [I say with not as much conviction as I should probably share with the town leader.]
+
+player: [The Elder smiles as she gestures through a window to another large building.]
+Mayor: There's the Inn; Charlotte should be wrapping up cleaning soon so if you say I sent ya, you should be able to get a room and any help if you got injured on the trip. Get plenty of rest and I'm sure we can solve this in the morning.
+player: [She seems to be hurrying me along now.]
+===
