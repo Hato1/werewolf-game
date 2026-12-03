@@ -8,7 +8,7 @@ title: Item
 player: [I shouldn't show this to him... He'd just think I was trying to sell it.]
 ===
 
-title: Coin_Bag
+title: default_act_1
 ---
 Peddler: Evening. I was just gettin' ready to pack up. Need anything?
 player: [Now where did I put my coin purse...]

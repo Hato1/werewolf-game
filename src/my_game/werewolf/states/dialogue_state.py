@@ -319,7 +319,10 @@ class DialogueView(State[WerewolfState, WerewolfTransitionData]):
         if self.transition_data.flags and "ch1" not in self.transition_data.flags.values:
             self.transition_data.flags.set("ch1", value=True)
 
-        self.dialogue_parser.set_node(self.determine_start())
+        node = transition_data.dialogue_entry_point
+        if node is None:
+            node = "default_act_1"
+        self.dialogue_parser.set_node(node)
         self.next_line()
 
     def exit(self) -> WerewolfTransitionData:
@@ -328,44 +331,6 @@ class DialogueView(State[WerewolfState, WerewolfTransitionData]):
             self.transition_data.flags.set("coin_bag_used", value=False)
 
         return self.transition_data
-
-    def determine_start(self) -> str:
-        if self.transition_data.flags is None:
-            return "Start"
-        elif self.get_flag("ch1"):
-            match self.talker.id:
-                case "Peddler":
-                    return self.determine_start_peddler()
-                case "Mayor":
-                    return self.determine_start_mayor()
-                case "innkeeper":
-                    return self.determine_start_innkeeper()
-        return "Start"
-
-    def determine_start_mayor(self) -> str:
-        if self.transition_data.flags:
-            self.transition_data.flags.set("talked_mayor", value=True)
-
-        if self.get_flag("has_lantern_oil"):
-            return "Ask_Lantern"
-
-        return "Start"
-
-    def determine_start_innkeeper(self) -> str:
-        if self.get_flag("has_lantern_oil"):
-            return "Ask_Lantern"
-
-        return "Start"
-
-    def determine_start_peddler(self) -> str:
-        if self.get_flag("use_item"):
-            return "Item"
-        elif not self.get_flag("talked_mayor"):
-            return "Pre-Mayor"
-        elif not self.get_flag("coin_bag_used"):
-            return "Coin_Bag"
-        else:
-            return "Start"
 
     def get_flag(self, flag):
         if not self.transition_data.flags or flag not in self.transition_data.flags.values:

@@ -1,4 +1,4 @@
-title: Start
+title: default_act_1
 ---
 -> Introduce yourself
 <<detour Intro>>
@@ -8,7 +8,7 @@ title: Start
 <<detour Men>>
 -> Exit
 <<jump Done>>
-<<jump Start>>
+<<jump default_act_1>>
 ===
 
 title: Ask_Lantern

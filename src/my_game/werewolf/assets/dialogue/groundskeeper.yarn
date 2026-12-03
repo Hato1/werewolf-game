@@ -1,13 +1,13 @@
-title: Start
+title: default_act_1
 ---
 -> Introduce yourself
-<<jump Intro>>
+<<detour Intro>>
 -> Ask about the night the Taxman disappeared
-<<jump Taxman>>
+<<detour Taxman>>
 -> Ask about the lack of men
-<<jump Men>>
+<<detour Men>>
 -> Ask about the drag marks
-<<jump Drag_Marks>>
+<<detour Drag_Marks>>
 -> Exit
 <<jump End>>
 ===
@@ -29,7 +29,6 @@ player: Did you happen to see or hear anything the last night the taxman was see
 groundskeeper: Nope. Was working.
 player: At night?
 groundskeeper: Yep. Moon gives enough light.
-<<jump Start>>
 ===
 
 title: Men
@@ -41,7 +40,6 @@ groundskeeper: Do we need em?
 player: Men? I would say -
 groundskeeper: No, A reason. Just how it is here.
 player: I see.
-<<jump Start>>
 ===
 
 title: Drag_Marks
@@ -53,7 +51,6 @@ groundskeeper: Near the inn, like you said.
 player: And where is it now?
 groundskeeper: Lost it.
 player: I see.
-<<jump Start>>
 ===
 
 title: End
