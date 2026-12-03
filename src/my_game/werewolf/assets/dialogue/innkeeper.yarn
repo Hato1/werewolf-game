@@ -75,3 +75,8 @@ player: [But what amount of alcohol would cause a man to run out into the forest
 player: You said the man was staying here. Why would he leave the tavern in the first place? Surely you noticed that much?
 innkeeper: Couldn't say. He was there when I entered the storeroom, and gone when I came out.
 ===
+
+title: generic_item_offered
+---
+innkeeper: I don't know what to do with this, Sir Budock
+===

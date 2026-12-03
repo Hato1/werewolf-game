@@ -111,3 +111,8 @@ player: [The Elder smiles as she gestures through a window to another large buil
 Mayor: There's the Inn; Charlotte should be wrapping up cleaning soon so if you say I sent ya, you should be able to get a room and any help if you got injured on the trip. Get plenty of rest and I'm sure we can solve this in the morning.
 player: [She seems to be hurrying me along now.]
 ===
+
+title: generic_item_offered
+---
+Mayor: I don't know what to do with this
+===

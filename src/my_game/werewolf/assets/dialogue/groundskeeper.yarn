@@ -60,3 +60,8 @@ player: I think so. There's nothing else I can think of.
 groundskeeper: I'll be off, then.
 player: Right...
 ===
+
+title: generic_item_offered
+---
+groundskeeper: ...
+===

@@ -18,3 +18,8 @@ title: Pre-Mayor
 ---
 player: [I see a few things on the man's cart I need, but It's best I talk to the Mayor first.]
 ===
+
+title: generic_item_offered
+---
+Peddler: I'm not looking to buy this at the moment
+===
