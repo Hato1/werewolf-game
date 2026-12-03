@@ -62,7 +62,7 @@ class Converser:
         self.textbox_surf.fill(self.FILL)
         self.textbox_rect = self.textbox_surf.get_rect(bottomleft=self.textbox_loc)
 
-        self.line = Line("", "", [])
+        self.line = Line("", 0, "", [])
 
         self.says = ""
         self.says_surf = pg.Surface((0, 0))

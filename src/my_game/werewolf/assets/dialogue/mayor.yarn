@@ -1,22 +1,25 @@
 title: Start
 ---
 -> Ask about the night the Taxman disappeared
-<<jump Taxman>>
+<<detour Taxman>>
 -> Ask about the lack of men
-<<jump Men>>
+<<detour Men>>
 -> Exit
+<<jump Done>>
+<<jump Start>>
 ===
 
 title: Ask_Lantern
 ---
 -> Ask about the night the Taxman disappeared
-<<jump Taxman>>
+<<detour Taxman>>
 -> Ask about the lack of men
-<<jump Men>>
+<<detour Men>>
 -> Ask about the merchant
-<<jump Merchant>>
+<<detour Merchant>>
 -> Exit
 <<jump Done>>
+<<jump Start>>
 ===
 
 title: Taxman

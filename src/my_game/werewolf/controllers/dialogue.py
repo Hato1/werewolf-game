@@ -16,16 +16,19 @@ class YarnFormatError(Exception):
 class Option:
     option: str
     jump: str | None = None
+    detour = bool = False
     name: str = ""
 
 
 @dataclass
 class Line:
     name: str
+    number: int
     dialogue: str
     options: list[Option]
     done: bool = False
     jump: str | None = None
+    detour: bool = False
 
 
 @dataclass
@@ -45,6 +48,7 @@ class DialogueParser:
         self._dialogue = dialogue
         self._script: Script
         self._node: Node
+        self._detour: list[tuple[str, int]] = []  # Holds a node title and line number
         if load_unvalidated:
             self.unvalidated_load_file()
         else:
@@ -55,7 +59,7 @@ class DialogueParser:
         self._script.nodes[title] = Node(title, [])
         return title
 
-    def __read_option(self, line_text, title) -> None:
+    def __read_option(self, line_text, title, index) -> None:
         lines = self._script.nodes[title].lines
         name = ""
         text = ""
@@ -69,29 +73,35 @@ class DialogueParser:
         if len(lines) > 0 and len(lines[len(lines) - 1].options) > 0:
             lines[len(lines) - 1].options.append(Option(text))
         else:
-            line_node = Line("", "", [Option(text, name=name)])
+            line_node = Line("", index, "", [Option(text, name=name)])
             lines.append(line_node)
 
-    def __read_jump(self, line_text, title) -> None:
+    def __read_jump(self, line_text, title, index, *, detour=False) -> None:
         lines = self._script.nodes[title].lines
-        jump_to = line_text.strip()[7:].strip("> ")
+        jump_to = line_text.strip()[line_text.index(" ") :].strip("> ")
 
-        if len(lines) == 0:
-            lines.append(Line("", "", [], jump=jump_to))
-        elif len(lines[len(lines) - 1].options) == 0:
-            lines[len(lines) - 1].jump = jump_to
+        if (
+            len(lines) == 0
+            or lines[-1].jump is not None
+            or (len(lines[-1].options) > 0 and lines[-1].options[-1].jump is not None)
+        ):
+            lines.append(Line("", index, "", [], jump=jump_to, detour=detour))
+        elif len(lines[-1].options) == 0:
+            lines[-1].jump = jump_to
+            lines[-1].detour = detour
         else:
-            lines[len(lines) - 1].options[len(lines[len(lines) - 1].options) - 1].jump = jump_to
+            lines[-1].options[-1].jump = jump_to
+            lines[-1].options[-1].detour = detour
 
-    def __read_dialogue(self, line_text, title) -> None:
+    def __read_dialogue(self, line_text, title, index) -> None:
         lines = self._script.nodes[title].lines
 
         if ":" in line_text:
             colon_index = line_text.index(":")
-            line_node = Line(line_text[:colon_index].strip(), line_text[colon_index + 1 :].strip(), [])
+            line_node = Line(line_text[:colon_index].strip(), index, line_text[colon_index + 1 :].strip(), [])
             lines.append(line_node)
         else:
-            line_node = Line("", line_text.strip(), [])
+            line_node = Line("", index, line_text.strip(), [])
             lines.append(line_node)
 
     def load_file(self) -> None:
@@ -106,9 +116,10 @@ class DialogueParser:
         self._node = Node("", [])
 
         title = ""
+        i = 0
 
         for line_text in lines_text:
-            if line_text.strip() == "":  # Check for blank lines
+            if line_text.strip() == "":  # Check for blank lines (and do not number line)
                 continue
             # Check for the beginning of a block
             elif line_text.strip()[:7] == "title: ":
@@ -116,16 +127,19 @@ class DialogueParser:
                 if len(self._script.nodes) == 1:  # Sets the first node as the starting point
                     self._node = self._script.nodes[title]
             elif line_text.strip() == "---":  # Beginning of section
-                continue
+                pass
             elif line_text.strip() == "===":  # End of section
                 title = ""
             elif line_text.strip()[:2] == "->":  # Option
-                self.__read_option(line_text, title)
+                self.__read_option(line_text, title, i)
             elif line_text.strip()[:7] == "<<jump ":  # Jump
-                self.__read_jump(line_text, title)
+                self.__read_jump(line_text, title, i)
+            elif line_text.strip()[:9] == "<<detour ":  # Detour
+                self.__read_jump(line_text, title, i, detour=True)
             # This should only be standard dialogue lines
             else:
-                self.__read_dialogue(line_text, title)
+                self.__read_dialogue(line_text, title, i)
+            i += 1
 
     def set_node(self, title):
         if title not in self._script.nodes:
@@ -135,26 +149,41 @@ class DialogueParser:
             self._node = self._script.nodes[title]
 
     def get_next_line(self, selected=-1) -> Line:
-
-        prior_line = Line("", "", [])
+        cur_line = Line("", 0, "", [])
         if self._pos >= 0:
-            prior_line = self._node.lines[self._pos]
+            cur_line = self._node.lines[self._pos]
 
-        if prior_line.jump:
-            self.set_node(prior_line.jump)
+        if cur_line.jump:
+            if cur_line.detour:
+                self._detour.append((self._node.title, cur_line.number))
+            else:  # Jumping breaks off any open detours
+                self._detour = []
+
+            self.set_node(cur_line.jump)
             return self.get_next_line(-1)
-        elif selected >= 0 and len(prior_line.options) > selected and prior_line.options[selected].jump:
-            self.set_node(prior_line.options[selected].jump)
+
+        elif selected >= 0 and len(cur_line.options) > selected and cur_line.options[selected].jump:
+            if cur_line.options[selected].detour:
+                self._detour.append((self._node.title, cur_line.number))
+            else:  # Jumping breaks off any open detours
+                self._detour = []
+
+            self.set_node(cur_line.options[selected].jump)
             return self.get_next_line(-1)
 
         self._pos += 1
 
         if self._pos >= len(self._node.lines):
-            line = Line("", "", [], done=True)
-            return line
+            if len(self._detour) > 0:
+                detour_loc = self._detour.pop()
+                self.set_node(detour_loc[0])
+                return self.get_next_line(detour_loc[1])
+            else:
+                next_line = Line("", 0, "", [], done=True)
+                return next_line
 
-        line = self._node.lines[self._pos]
-        return line
+        next_line = self._node.lines[self._pos]
+        return next_line
 
     def validate_file(self):
         dialogue = self._dialogue.load()
@@ -185,9 +214,10 @@ class DialogueParser:
                 continue
             elif line_text.strip() == "===":
                 title = ""
-            elif line_text.strip()[:6] == "<<jump":
+            elif line_text.strip()[:6] == "<<jump" or line_text.strip()[:8] == "<<detour":
                 self.__validate_jump(line_text, row)
 
+        # Jumptos not actually being filled?
         self.__validate_jump_locations(jump_tos, titles)
 
     def __validate_title(self, line_text, title, row, titles):
@@ -206,10 +236,10 @@ class DialogueParser:
 
     def __validate_jump(self, line_text, row):
         if ">" not in line_text:
-            YarnFormatError("jump command not closed on line " + str(row))
+            YarnFormatError("jump / detour command not closed on line " + str(row))
         jump_to = line_text.strip()[7:].strip("> ")
         if " " in jump_to or "\t" in jump_to:
-            YarnFormatError("Invalid character in jump to title on line " + str(row))
+            YarnFormatError("Invalid blank character in jump / detour to title on line " + str(row))
 
     def __validate_jump_locations(self, jump_tos, titles):
         for jump, row in jump_tos:
