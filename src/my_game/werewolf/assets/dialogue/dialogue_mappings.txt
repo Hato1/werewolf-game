@@ -1,0 +1,32 @@
+File
+    Entrypoint
+
+Merchant.yarn
+	generic_item_offered
+	default_act_1
+	default_act_2
+	coins_offered (remove coins from inventory, add supplies & ammo)
+Innkeeper.yarn
+	generic_item_offered
+	default_act_1
+	default_act_2
+Mayor.yarn
+	generic_item_offered
+	default_act_1
+	default_act_2 (has the accuse option which removes all inventory items and warps to the shed)
+	mayor_intro
+Groundskeeper.yarn
+	generic_item_offered
+	default_act_1
+	default_act_2
+Nun.yarn
+	generic_item_offered
+	default_act_1
+	default_act_2
+Heug.yarn
+	prologue
+	generic_item_offered
+	default_act_1
+	default_act_2
+	transformation cutscene (change player portrait, idle & walk) (add cutscene state?)
+	escaped_town (Afterwards display 'to be continued' and return to main menu or credits)
