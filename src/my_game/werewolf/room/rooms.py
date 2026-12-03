@@ -355,6 +355,7 @@ TOWN_ENTRANCE = RoomData(
                     effects=(
                         EnterDialogue(
                             dialogue=DialogueFile.PEDDLER,
+                            dialogue_entry_point=None,
                         ),
                     ),
                     priority=0,
@@ -795,6 +796,7 @@ INN_INTERIOR = RoomData(
                     effects=(
                         EnterDialogue(
                             dialogue=DialogueFile.INNKEEPER,
+                            dialogue_entry_point=None,
                         ),
                     ),
                     priority=0,
@@ -1366,6 +1368,7 @@ TOWN_HALL_INTERIOR = RoomData(
                     effects=(
                         EnterDialogue(
                             dialogue=DialogueFile.MAYOR,
+                            dialogue_entry_point=None,
                         ),
                     ),
                     priority=0,
@@ -1630,6 +1633,22 @@ TOWN_HALL_EXTERIOR = RoomData(
             draw_order=0,
             clickable=False,
             interactions=(
+                InteractionData(
+                    verb=Verb.ENTER,
+                    effects=(
+                        ChangeRoom(
+                            room_id="town_hall_interior",
+                            entry_point="from_townhall_exterior_to_townhall_interior",
+                        ),
+                        EnterDialogue(
+                            dialogue=DialogueFile.MAYOR,
+                            dialogue_entry_point="mayor_intro",
+                        ),
+                    ),
+                    priority=1,
+                    conditions=(),
+                    once=True,
+                ),
                 InteractionData(
                     verb=Verb.ENTER,
                     effects=(
@@ -2513,6 +2532,7 @@ CHURCH_CEMETARY = RoomData(
                     effects=(
                         EnterDialogue(
                             dialogue=DialogueFile.GROUNDSKEEPER,
+                            dialogue_entry_point=None,
                         ),
                     ),
                     priority=0,
@@ -2920,6 +2940,7 @@ CHURCH_INTERIOR_2 = RoomData(
                     effects=(
                         EnterDialogue(
                             dialogue=DialogueFile.NUN,
+                            dialogue_entry_point=None,
                         ),
                     ),
                     priority=0,
