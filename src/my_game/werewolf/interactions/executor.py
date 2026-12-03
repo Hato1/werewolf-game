@@ -56,7 +56,7 @@ class InteractionContext(Protocol):
 
     def pick_up(self, target: InteractionTarget) -> None: ...
 
-    def enter_dialogue_state(self, dialogue: DialogueFile) -> None: ...
+    def enter_dialogue_state(self, dialogue: DialogueFile, dialogue_entry_point: str) -> None: ...
 
     def walk_to(
         self,
@@ -167,8 +167,8 @@ class InteractionSystem:
                 ctx.change_room(get_room(room_id), entry_point=entry_point)
             case PickUp():
                 ctx.pick_up(target)
-            case EnterDialogue(dialogue=dialogue):
-                ctx.enter_dialogue_state(dialogue)
+            case EnterDialogue(dialogue=dialogue, dialogue_entry_point=dialogue_entry_point):
+                ctx.enter_dialogue_state(dialogue, dialogue_entry_point=dialogue_entry_point)
             case SetFlag(flag=flag, value=value):
                 ctx.set_flag(flag, value=value)
             case unknown:

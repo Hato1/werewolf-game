@@ -29,3 +29,4 @@ class WerewolfTransitionData(TransitionData):
 
     # Dialogue
     dialogue: DialogueFile | None = None
+    dialogue_entry_point: str | None = None
