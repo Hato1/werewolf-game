@@ -134,6 +134,7 @@ class EnterDialogue(Effect):
     """Enter a dialogue with the given ID."""
 
     dialogue: DialogueFile
+    dialogue_entry_point: str | None = None
 
 
 @dataclass(frozen=True)
