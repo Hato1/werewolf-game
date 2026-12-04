@@ -727,3 +727,79 @@ def test_has_item_condition_survives_editor_source_generation() -> None:
 
     assert "HasItem(" in updated
     assert 'item_id="supplies"' in updated
+
+
+def test_clicking_tax_collector_corpse_sets_body_found_flag() -> None:
+    room_state = make_room_state(rooms.WOODS)
+    corpse = next(prop for prop in room_state.room.props if prop.id == "tax collector corpse")
+
+    click(room_state, (50, 180))
+    finish_player_walk(room_state)
+
+    assert corpse.visible
+    assert room_state.get_flag("woods_body_found")
+
+
+def make_woods_exit_room_state(monkeypatch: pytest.MonkeyPatch) -> tuple[RoomState, list[str]]:
+    region = next(region for region in rooms.WOODS.regions if region.id == "to_inn_from_woods")
+    room_state = make_room_state(RoomData(id="woods_exit_room", description="A room.", regions=(region,)))
+    messages: list[str] = []
+    monkeypatch.setattr(room_state, "show_message", messages.append)
+    return room_state, messages
+
+
+def enter_woods_exit(room_state: RoomState) -> None:
+    room_state.player.feet_position = (475.0, 190.0)
+    room_state.update(0.0, InputState(frozenset(), {}))
+
+
+def add_woods_exit_items(room_state: RoomState, *, pie_tin: bool, box_of_coins: bool) -> None:
+    if pie_tin:
+        room_state.ui.inventory.add_item(PropData(id="pie tin", description="A pie tin.", image=Images.PIE_TIN2))
+    if box_of_coins:
+        room_state.ui.inventory.add_item(PropData(id="box of coins", description="A box.", image=Images.BOX_COINS))
+
+
+@pytest.mark.parametrize(
+    ("body_found", "pie_tin", "box_of_coins"),
+    [
+        (False, True, True),
+        (True, False, True),
+        (True, True, False),
+        (False, False, False),
+    ],
+)
+def test_woods_exit_requires_corpse_pie_tin_and_coins(
+    monkeypatch: pytest.MonkeyPatch,
+    *,
+    body_found: bool,
+    pie_tin: bool,
+    box_of_coins: bool,
+) -> None:
+    room_state, messages = make_woods_exit_room_state(monkeypatch)
+    room_state.set_flag("woods_body_found", value=body_found)
+    add_woods_exit_items(room_state, pie_tin=pie_tin, box_of_coins=box_of_coins)
+
+    enter_woods_exit(room_state)
+
+    assert messages == ["I should look around more before leaving"]
+    assert room_state.player.target is None
+    assert room_state.room.id == "woods_exit_room"
+    assert room_state.next_state is None
+
+
+def test_woods_exit_takes_prepared_player_to_mayor_confrontation(monkeypatch: pytest.MonkeyPatch) -> None:
+    room_state, messages = make_woods_exit_room_state(monkeypatch)
+    room_state.set_flag("woods_body_found", value=True)
+    add_woods_exit_items(room_state, pie_tin=True, box_of_coins=True)
+
+    enter_woods_exit(room_state)
+
+    assert messages == []
+    assert room_state.player.target is not None
+    finish_player_walk(room_state)
+
+    assert room_state.room.id == "town_hall_interior"
+    assert room_state.next_state == WerewolfState.DIALOGUE
+    assert room_state.transition_data.dialogue == DialogueFile.MAYOR
+    assert room_state.transition_data.dialogue_entry_point == "mayor_confrontation"

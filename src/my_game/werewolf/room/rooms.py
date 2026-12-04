@@ -6,10 +6,12 @@ from my_game.werewolf.interactions.definitions import (
     ChangeRoom,
     Describe,
     EnterDialogue,
+    FlagIs,
     HasItem,
     InteractionData,
     PickUp,
     SelectedItemIs,
+    SetFlag,
     Verb,
     WalkDirection,
     WalkTo,
@@ -564,7 +566,19 @@ WOODS = RoomData(
             draw_order=0,
             baseline=0,
             walk_to_interact=True,
-            interactions=(),
+            interactions=(
+                InteractionData(
+                    verb=Verb.INTERACT,
+                    effects=(
+                        WalkTo(),
+                        SetFlag(flag="woods_body_found", value=True),
+                        Describe(),
+                    ),
+                    priority=0,
+                    conditions=(),
+                    once=False,
+                ),
+            ),
             main_light_image=None,
             background=False,
             behind_area=None,
@@ -675,8 +689,55 @@ WOODS = RoomData(
                             direction=WalkDirection.RIGHT,
                         ),
                         ChangeRoom(
-                            room_id="INN_EXTERIOR",
-                            entry_point=None,
+                            room_id="town_hall_interior",
+                            entry_point="from_townhall_exterior_to_townhall_interior",
+                        ),
+                        EnterDialogue(
+                            dialogue=DialogueFile.MAYOR,
+                            dialogue_entry_point="mayor_confrontation",
+                        ),
+                    ),
+                    priority=20,
+                    conditions=(
+                        AllOf(
+                            (
+                                FlagIs(flag="woods_body_found"),
+                                HasItem(item_id="pie tin"),
+                                HasItem(item_id="box of coins"),
+                            )
+                        ),
+                    ),
+                    once=True,
+                ),
+                InteractionData(
+                    verb=Verb.ENTER,
+                    effects=(
+                        WalkTo(
+                            can_cancel_walk=False,
+                            direction=WalkDirection.RIGHT,
+                        ),
+                        ChangeRoom(
+                            room_id="town_hall_interior",
+                            entry_point="from_townhall_exterior_to_townhall_interior",
+                        ),
+                    ),
+                    priority=10,
+                    conditions=(
+                        AllOf(
+                            (
+                                FlagIs(flag="woods_body_found"),
+                                HasItem(item_id="pie tin"),
+                                HasItem(item_id="box of coins"),
+                            )
+                        ),
+                    ),
+                    once=False,
+                ),
+                InteractionData(
+                    verb=Verb.ENTER,
+                    effects=(
+                        Describe(
+                            text="I should look around more before leaving",
                         ),
                     ),
                     priority=0,
