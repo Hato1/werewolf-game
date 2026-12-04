@@ -13,5 +13,5 @@ void main() {
     if(sample.a == 0)
         f_color = lit;
     else
-        f_color = sample;
+        f_color = mix;
 }
