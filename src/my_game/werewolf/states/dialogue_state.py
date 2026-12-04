@@ -6,8 +6,9 @@ from my_game.constants import DIALOGUE_ANTI_ALIAS, DIALOGUE_FONT_SIZE, SCREEN_SI
 from my_game.core.logger import get_logger
 from my_game.core.renderer import DummyRenderer, Renderer
 from my_game.core.state_manager import State
-from my_game.werewolf.assets import DialogueFile, Fonts, Images
+from my_game.werewolf.assets import DialogueFile, Fonts, Images, Sounds
 from my_game.werewolf.controllers.dialogue import DialogueParser, Line
+from my_game.werewolf.controllers.sound import SoundPlayer
 from my_game.werewolf.inputs import Action
 from my_game.werewolf.interactions import registry
 from my_game.werewolf.interactions.flags import Flags
@@ -95,6 +96,8 @@ class Converser:
 
         if self.id.strip() == line.name.strip():
             self.says = line.dialogue
+            self.play_dialogue_audio(len(line.dialogue))
+
         elif self.id == "player" and len(line.options) > 0:
             self.says = ""
 
@@ -202,6 +205,32 @@ class Converser:
             case "Peddler":
                 color = "gainsboro"
         return pg.Color(color)
+
+    def play_dialogue_audio(self, length: int):
+        logger.info(f"{self.id} is speaking...")
+        speaker_sound: Sounds | None = None
+
+        match self.id:
+            case "player":
+                speaker_sound = Sounds.HEUG_DIALOGUE
+            case "Mayor":
+                speaker_sound = Sounds.MAYOR_DIALOGUE
+            case "Peddler":
+                speaker_sound = Sounds.MERCHANT_DIALOGUE
+            case "Nun":
+                speaker_sound = Sounds.NUN_DIALOGUE
+            case "innkeeper":
+                speaker_sound = Sounds.INNKEEPER_DIALOGUE
+            case "groundskeeper":
+                # Nun dialogue sound as a placeholder until groundskeeper sounds added
+                speaker_sound = Sounds.NUN_DIALOGUE
+            case "Beast":
+                speaker_sound = Sounds.BEAST_DIALOGUE
+
+        if speaker_sound is not None:
+            SoundPlayer.change_music_volume(0.5)
+            SoundPlayer.play_dialogue_sound(speaker_sound, length)
+            SoundPlayer.change_music_volume(1)
 
     def change_option(self, *, down=True):
 
