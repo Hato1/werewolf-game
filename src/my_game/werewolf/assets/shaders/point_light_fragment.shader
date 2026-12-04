@@ -70,8 +70,8 @@ vec3 main_light()
 {
 
   vec2 deltaTexCoord = (uvs - main_light_position.rg);
-  //if(_main_light_position.z <= 0)
-  //  deltaTexCoord = _main_light_position.rg;
+  if(main_light_position.z <= 0)
+    deltaTexCoord = main_light_position.rg;
   float _px = 1.0;
   float _samples = 128;
   deltaTexCoord *= 1.0f / sample_count * px_per_sample;
