@@ -207,9 +207,7 @@ class Converser:
         return pg.Color(color)
 
     def play_dialogue_audio(self, length: int):
-        logger.info(f"{self.id} is speaking...")
         speaker_sound: Sounds | None = None
-
         match self.id:
             case "player":
                 speaker_sound = Sounds.HEUG_DIALOGUE
