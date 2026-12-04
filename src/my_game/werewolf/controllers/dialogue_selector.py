@@ -1,10 +1,11 @@
 from my_game.werewolf.assets import DialogueFile
 from my_game.werewolf.interactions.flags import Flags
+from my_game.werewolf.room.models import Prop
 
 
 class DialogueSelector:
     @classmethod
-    def get_start(cls, dialogue: DialogueFile, flags: Flags) -> str:
+    def get_start(cls, dialogue: DialogueFile, flags: Flags, item: Prop | None) -> str:
         start = "default_act_1"
 
         if dialogue == DialogueFile.PEDDLER and flags.get("coins_offered"):
@@ -25,8 +26,7 @@ class DialogueSelector:
             flags.set((str(dialogue.name) + "_ch2"), value=True)
 
         if (
-            flags.get("PEDDLER_ch2")
-            and flags.get("INNKEEPER_ch2")
+            flags.get("INNKEEPER_ch2")
             and flags.get("GROUNDSKEEPER_ch2")
             and flags.get("NUN_ch2")
             and flags.get("MAYOR_ch2")

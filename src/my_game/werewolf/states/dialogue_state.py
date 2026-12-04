@@ -350,7 +350,7 @@ class DialogueView(State[WerewolfState, WerewolfTransitionData]):
             self.transition_data.flags.set("ch_1", value=True)
 
         self.dialogue_parser.set_node(
-            DialogueSelector.get_start(self.transition_data.dialogue, self.transition_data.flags)
+            DialogueSelector.get_start(self.transition_data.dialogue, self.transition_data.flags, None)
         )
         self.next_line()
 
