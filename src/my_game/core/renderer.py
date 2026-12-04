@@ -138,16 +138,19 @@ class Renderer:
                 logger.warning("Cannot change windowed scale factor while in fullscreen mode.")
                 return
 
+        # Releasing must happen while the old OpenGL context is still current.
+        # ``make_screen`` destroys and recreates the context, so releasing
+        # afterwards would delete old object IDs inside the new context.
+        gl_renderer = self.gl_renderer
+        if gl_renderer is not None:
+            gl_renderer.release_context()
+            self.gl_renderer = None
+
         self.scale_factor = scale_factor
-        new_width = SCREEN_SIZE[0] * scale_factor
-        new_height = SCREEN_SIZE[1] * scale_factor
         self.screen = self.make_screen()
         self.input_manager.set_screen_scale_factor(scale_factor)
-        if self.gl_renderer is not None:
-            # Recreate GLRenderer and set viewport to known size
+        if gl_renderer is not None:
             self.gl_renderer = GLRenderer()
-            # Explicitly set viewport with calculated dimensions
-            self.gl_renderer.framebuffer.viewport = (0, 0, new_width, new_height)
 
     def fill(self, color: pg.Color | str) -> None:
         self.surface.fill(color)

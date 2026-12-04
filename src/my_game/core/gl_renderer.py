@@ -4,8 +4,9 @@ import array
 import struct
 import sys
 from enum import Enum
+from functools import lru_cache
 from itertools import chain
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from my_game import constants
 from my_game.werewolf.assets import Shaders
@@ -26,6 +27,63 @@ from my_game.core.logger import get_logger
 
 logger = get_logger(__name__)
 
+# Pixel-store parameters that Pygame may leave dirty after recreating the
+# display surface. moderngl assumes these defaults when uploading and
+# downloading texture data.
+_GL_PIXEL_STORE_DEFAULTS = (
+    (0x0CF2, 0),  # GL_UNPACK_ROW_LENGTH
+    (0x0CF3, 0),  # GL_UNPACK_SKIP_ROWS
+    (0x0CF4, 0),  # GL_UNPACK_SKIP_PIXELS
+    (0x0CF5, 4),  # GL_UNPACK_ALIGNMENT
+    (0x0D02, 0),  # GL_PACK_ROW_LENGTH
+    (0x0D03, 0),  # GL_PACK_SKIP_ROWS
+    (0x0D04, 0),  # GL_PACK_SKIP_PIXELS
+    (0x0D05, 4),  # GL_PACK_ALIGNMENT
+)
+
+
+@lru_cache(maxsize=1)
+def _gl_pixel_store() -> Any:
+    """Return ``glPixelStorei`` from the platform's OpenGL library, if available."""
+    if sys.platform == "emscripten":
+        return None
+
+    # Imported lazily so the web build does not need ctypes.
+    import ctypes
+    import ctypes.util
+
+    candidates = [ctypes.util.find_library(name) for name in ("GL", "OpenGL", "GLESv2", "opengl32")]
+    # find_library can come up empty on systems without a linker cache.
+    candidates += ["libGL.so.1", "libOpenGL.so.0", "libGLESv2.so.2", "opengl32.dll"]
+    for path in candidates:
+        if not path:
+            continue
+        try:
+            function = ctypes.CDLL(path).glPixelStorei
+        except OSError, AttributeError:
+            continue
+        function.argtypes = (ctypes.c_uint, ctypes.c_int)
+        function.restype = None
+        return function
+    logger.warning("Could not load glPixelStorei; textures may be sheared after a resolution change.")
+    return None
+
+
+def reset_gl_pixel_store() -> None:
+    """Restore the OpenGL pixel-store state to its defaults.
+
+    Recreating the display surface with ``pygame.display.set_mode`` makes Pygame
+    upload its software surface, which leaves ``GL_UNPACK_ROW_LENGTH`` set to the
+    width of the previous surface. moderngl assumes tightly packed rows when
+    uploading texture data, so leaving it set shears the image after a
+    resolution change.
+    """
+    pixel_store = _gl_pixel_store()
+    if pixel_store is None:
+        return
+    for parameter, value in _GL_PIXEL_STORE_DEFAULTS:
+        pixel_store(parameter, value)
+
 
 class RenderPassType(Enum):
     LIT_PASS = 0
@@ -45,6 +103,21 @@ class GLRenderer:
     DEFAULT_POINT_LIGHT_DISABLED = (0.0, 0.0, 0.0, 0.0)
     DEFAULT_POINT_LIGHT_ENABLED = (0.5, 0.5, 0.5, 1.0)
     DEFAULT_POINT_LIGHT_COLOR = (1.0, 0.75, 0.45, 1.0)
+
+    def release_context(self) -> None:
+        """Release the cached moderngl context.
+
+        Pygame recreates the underlying OpenGL context whenever the display mode
+        changes (for example when the window is resized for a new resolution
+        scale). ModernGL caches the first context it attached to, which then
+        becomes stale and fails to compile shaders. Releasing it makes the next
+        ``GLRenderer`` attach to the newly created context instead.
+        """
+        try:
+            self.ctx.release("context")
+        except TypeError:
+            # moderngl < 6 releases the context without an argument.
+            self.ctx.release()  # type: ignore[call-arg]
 
     def create_lit_pipeline(self):
         resources = self.ctx.resources(
@@ -190,12 +263,12 @@ class GLRenderer:
 
     def _setup_viewport(self):
         """Set the viewport to match the current framebuffer size."""
-        display_surface = pg.display.get_surface()
-        if display_surface:
-            width, height = display_surface.get_size()
-            self.framebuffer.viewport = (0, 0, width, height)
-            # Clear the screen to ensure clean rendering at new resolution
-            # self.ctx.clear(0.33, 0.33, 0.33, 1)
+        # ``pg.display.get_surface()`` can still report the old size after a
+        # runtime ``set_mode``, while ``get_window_size()`` is always current.
+        width, height = pg.display.get_window_size()
+        self.framebuffer.viewport = (0, 0, width, height)
+        # Clear the screen to ensure clean rendering at new resolution
+        # self.ctx.clear(0.33, 0.33, 0.33, 1)
 
     def create_render_objects(self):
         # scene_clamp = [1.0/self.RENDER_SCALE[0], 1.0/self.RENDER_SCALE[1]]
@@ -258,6 +331,7 @@ class GLRenderer:
     # creates a texture usable by opengl from a pygame surface
     # this really doesnt need to be used anywhere but here.
     def surf_to_texture(self, surface: pg.Surface, context: moderngl.Context):
+        reset_gl_pixel_store()
         tex: moderngl.Texture = context.texture(
             surface.get_size(), "rgba8unorm", pg.image.tobytes(surface, "RGBA", flipped=False)
         )
@@ -298,6 +372,7 @@ class GLRenderer:
         # self.ctx.present(self.screen)
         # convert surface to texture
         # self.lit_surface.fill(pg.Color(255,255,255))
+        reset_gl_pixel_store()
         self.albedo.write(
             pg.image.tobytes(pg.transform.scale_by(self.lit_surface, renderer.scale_factor), "RGBA", flipped=False)
         )
@@ -349,6 +424,7 @@ class GLRenderer:
     # run the unlit shader
     def draw_unlit(self, renderer):
         # use this texture
+        reset_gl_pixel_store()
         self.emission.write(
             pg.image.tobytes(pg.transform.scale_by(self.unlit_surface, renderer.scale_factor), "RGBA", flipped=False)
         )
