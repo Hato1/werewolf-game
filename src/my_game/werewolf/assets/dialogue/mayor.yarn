@@ -12,11 +12,11 @@ title: default_act_1
 title: default_act_2
 ---
 -> Alibi
-<<jump alibi>>
+<<detour alibi>>
 -> Did the Tax Collector treat anyone harshly?
-<<jump tax_harsh>>
+<<detour tax_harsh>>
 -> Know anything about this pie tin?
-<<jump pie_tin>>
+<<detour pie_tin>>
 -> Exit
 <<jump done_ch2>>
 <<jump default_act_2>>

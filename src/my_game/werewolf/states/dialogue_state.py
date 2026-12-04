@@ -8,6 +8,7 @@ from my_game.core.renderer import DummyRenderer, Renderer
 from my_game.core.state_manager import State
 from my_game.werewolf.assets import DialogueFile, Fonts, Images, Sounds
 from my_game.werewolf.controllers.dialogue import DialogueParser, Line
+from my_game.werewolf.controllers.dialogue_selector import DialogueSelector
 from my_game.werewolf.controllers.sound import SoundPlayer
 from my_game.werewolf.inputs import Action
 from my_game.werewolf.interactions import registry
@@ -345,13 +346,12 @@ class DialogueView(State[WerewolfState, WerewolfTransitionData]):
         if not self.transition_data.flags:
             self.transition_data.flags = Flags({})
 
-        if self.transition_data.flags and "ch1" not in self.transition_data.flags.values:
-            self.transition_data.flags.set("ch1", value=True)
+        if self.transition_data.flags and "ch_1" not in self.transition_data.flags.values:
+            self.transition_data.flags.set("ch_1", value=True)
 
-        node = transition_data.dialogue_entry_point
-        if node is None:
-            node = "default_act_1"
-        self.dialogue_parser.set_node(node)
+        self.dialogue_parser.set_node(
+            DialogueSelector.get_start(self.transition_data.dialogue, self.transition_data.flags)
+        )
         self.next_line()
 
     def exit(self) -> WerewolfTransitionData:

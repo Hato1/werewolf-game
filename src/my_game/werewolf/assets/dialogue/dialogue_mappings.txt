@@ -4,7 +4,6 @@ File
 Merchant.yarn
 	generic_item_offered
 	default_act_1
-	default_act_2
 	coins_offered (remove coins from inventory, add supplies & ammo)
 Innkeeper.yarn
 	generic_item_offered
@@ -19,6 +18,7 @@ Mayor.yarn
 Groundskeeper.yarn
 	generic_item_offered
 	default_act_1
+	default_act_2
 Nun.yarn
 	generic_item_offered
 	default_act_1
