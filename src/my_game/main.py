@@ -9,6 +9,8 @@ from pathlib import Path
 
 import pygame as pg
 
+from my_game.core import webgl_bootstrap
+
 # Hack for Pygbag to ensure the my_game package is correctly recognized.
 if sys.platform == "emscripten":
     if "my_game" not in sys.modules:
@@ -18,27 +20,28 @@ if sys.platform == "emscripten":
 
     platform.window.canvas.style.imageRendering = "pixelated"
 
-import my_game.initialise_pygame  # noqa: F401
-from my_game.core.logger import LogLevel, get_logger, initialize_logger
-from my_game.core.state_manager import StateManager
-from my_game.examples.bullet_hell import registry as bullet_hell
-from my_game.werewolf import registry as werewolf
-
-initialize_logger(LogLevel.INFO)
-logger = get_logger(__name__)
-
-# TODO: Allow configuration via command line arguments or something.
-GAMES = [bullet_hell, werewolf]
-DEFAULT_GAME = werewolf
-
 
 async def main():
     """Run the program."""
+    if sys.platform == "emscripten":
+        await webgl_bootstrap.setup(create_window)
+
+    import my_game.initialise_pygame  # noqa: F401
+    from my_game.core.logger import LogLevel, initialize_logger
+    from my_game.core.state_manager import StateManager
+    from my_game.werewolf import registry as werewolf
+
+    initialize_logger(LogLevel.INFO)
+
+    # TODO: Allow configuration via command line arguments or something.
+    # GAMES = [bullet_hell, werewolf]
+    default_game = werewolf
+
     initialize_logger(LogLevel.INFO)
 
     state_manager = StateManager(
-        DEFAULT_GAME.STATE_REGISTRY,
-        DEFAULT_GAME.input_manager,
+        default_game.STATE_REGISTRY,
+        default_game.input_manager,
     )
 
     # Run main loop.
@@ -52,7 +55,28 @@ def run() -> None:
     try:
         asyncio.run(main())
     except KeyboardInterrupt:
+        from my_game.core.logger import get_logger
+
+        logger = get_logger(__name__)
         logger.warning("Program interrupted by user.")
+
+
+def create_window() -> None:
+    """Create a pygame window with an OpenGL context."""
+    pg.display.init()
+    pg.display.gl_set_attribute(pg.GL_CONTEXT_MAJOR_VERSION, 3)
+
+    if sys.platform == "emscripten":
+        # WebGL2 is OpenGL ES 3.0.
+        pg.display.gl_set_attribute(pg.GL_CONTEXT_MINOR_VERSION, 0)
+        pg.display.gl_set_attribute(pg.GL_CONTEXT_PROFILE_MASK, pg.GL_CONTEXT_PROFILE_ES)
+    else:
+        pg.display.gl_set_attribute(pg.GL_CONTEXT_MINOR_VERSION, 3)
+        pg.display.gl_set_attribute(pg.GL_CONTEXT_PROFILE_MASK, pg.GL_CONTEXT_PROFILE_CORE)
+        pg.display.gl_set_attribute(pg.GL_CONTEXT_FORWARD_COMPATIBLE_FLAG, 1)
+    pg.init()
+    pg.display.set_caption("ModernGL 6 renderer test")
+    pg.display.set_mode((480, 270), flags=pg.OPENGL | pg.DOUBLEBUF, vsync=True)
 
 
 if __name__ == "__main__":
