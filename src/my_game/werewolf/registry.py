@@ -6,6 +6,7 @@ from my_game.core.state_manager import State, StateRegistry
 from my_game.werewolf.inputs import input_manager
 from my_game.werewolf.state_data import WerewolfState, WerewolfTransitionData
 from my_game.werewolf.states.credits_state import CreditsState
+from my_game.werewolf.states.cutscene_state import CutsceneState
 from my_game.werewolf.states.dialogue_state import DialogueView
 from my_game.werewolf.states.main_menu import MainMenu
 from my_game.werewolf.states.options_menu import OptionsMenu
@@ -23,6 +24,7 @@ STATE_FACTORIES: dict[
     WerewolfState.RENDER_TEST: RenderTest,
     WerewolfState.OPTIONS_MENU: OptionsMenu,
     WerewolfState.DIALOGUE: DialogueView,
+    WerewolfState.CUTSCENE: CutsceneState,
     WerewolfState.CREDITS: CreditsState,
 }
 STATE_REGISTRY = StateRegistry(STATE_FACTORIES, WerewolfState.MAIN_MENU, WerewolfTransitionData)

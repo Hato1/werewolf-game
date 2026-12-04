@@ -313,6 +313,9 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
             self.change_room(rooms.CHURCH_SHED)
         elif Action.DEBUG_ROOM_11 in actions:
             self.change_room(rooms.WOODS)
+        elif Action.DEBUG_ROOM_12 in actions:
+            self.done = True
+            self.next_state = WerewolfState.CUTSCENE
         elif Action.UI_CANCEL in actions:
             self.done = True
             self.next_state = WerewolfState.MAIN_MENU

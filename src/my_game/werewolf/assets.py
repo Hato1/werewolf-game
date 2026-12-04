@@ -277,6 +277,12 @@ class Images(StrEnum, metaclass=_ImagesMeta):
 
     @cache
     def load(self) -> pg.Surface:
+        from my_game.werewolf.settings import Settings
+
+        if not Settings.from_persistent_storage().nudity:
+            variant = SFW_IMAGE_VARIANTS.get(self)
+            if variant is not None:
+                return variant.load()
         return load_image(IMAGES_PATH / self.value)
 
     def get_path(self) -> str:
@@ -287,6 +293,12 @@ class Images(StrEnum, metaclass=_ImagesMeta):
         logger.error(f"Debug image loader called with file_name: {file_name}")
         return load_image(IMAGES_PATH / file_name)
 
+
+SFW_IMAGE_VARIANTS: dict[Images, Images] = {
+    Images.IMAGE_0: Images.IMAGE_0_SFW,
+    Images.SEQUENCE_HEUG_TO_WEREWOLF_6: Images.IMAGE_6_SFW,
+    Images.SEQUENCE_HEUG_TO_WEREWOLF_7: Images.IMAGE_7_SFW,
+}
 
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp", ".bmp", ".gif"}
 

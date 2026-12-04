@@ -18,6 +18,7 @@ class WerewolfState(StrEnum):
     RENDER_TEST = auto()
     OPTIONS_MENU = auto()
     DIALOGUE = auto()
+    CUTSCENE = auto()
 
 
 @dataclass

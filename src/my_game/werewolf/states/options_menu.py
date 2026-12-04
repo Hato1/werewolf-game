@@ -216,6 +216,7 @@ class OptionsMenu(State[WerewolfState, WerewolfTransitionData]):
         self.buttons: list[SelectorButton | ExitButton] = []
         self.add_button("music", callback=self._on_toggle_music)
         self.add_button("sound effects")
+        self.add_button("nudity", callback=self._on_nudity_change)
         if sys.platform != "emscripten":
             self.add_button("fullscreen", callback=self._on_fullscreen_change)
             self.add_button("resolution scale", get_available_scales(), callback=self._on_resolution_scale_change)
@@ -254,6 +255,11 @@ class OptionsMenu(State[WerewolfState, WerewolfTransitionData]):
             SoundPlayer.play_music(Sounds.MAIN_MENU, override_mute=True)
         elif value == "off":
             SoundPlayer.stop_music()
+
+    def _on_nudity_change(self, _value: Literal["on", "off"]) -> None:
+        """Persist the setting and reload images using the selected variants."""
+        self.save()
+        Images.load.cache_clear()
 
     def add_button(
         self,

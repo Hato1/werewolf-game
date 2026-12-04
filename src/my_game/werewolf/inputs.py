@@ -28,6 +28,7 @@ class Action(Enum):
     DEBUG_ROOM_9 = auto()
     DEBUG_ROOM_10 = auto()
     DEBUG_ROOM_11 = auto()
+    DEBUG_ROOM_12 = auto()
 
     MOUSE_SCROLL = auto()
 
@@ -61,6 +62,7 @@ input_manager.bind(Action.DEBUG_ROOM_8, InputEvent.keyboard(pg.K_8))
 input_manager.bind(Action.DEBUG_ROOM_9, InputEvent.keyboard(pg.K_9))
 input_manager.bind(Action.DEBUG_ROOM_10, InputEvent.keyboard(pg.K_0))
 input_manager.bind(Action.DEBUG_ROOM_11, InputEvent.keyboard(pg.K_MINUS))
+input_manager.bind(Action.DEBUG_ROOM_12, InputEvent.keyboard(pg.K_EQUALS))
 
 input_manager.bind(Action.MOUSE_SCROLL, InputEvent.mouse_button(pg.MOUSEWHEEL))
 

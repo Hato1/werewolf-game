@@ -21,6 +21,7 @@ class Settings:
     resolution_scale: int = field(default_factory=suggest_resolution_scale)
     sound_effects: bool = True
     music: bool = True
+    nudity: bool = False
 
     @classmethod
     def from_persistent_storage_desktop(cls) -> Self:
