@@ -73,14 +73,14 @@ player: Would you mind showing me those documents?
 Mayor: Why would you need to see them?
 player: There may be a clue there somewhere.
 Mayor: Those documents are supposed to be confidential. Oh, but I suppose these are special circumstances.
-Narrator: She walks over to her desk and pulls open a drawer, procuring a small, but not insignificant, pile of papers.
+player: [She walks over to her desk and pulls open a drawer, procuring a small, but not insignificant, pile of papers.]
 Mayor: Here you are. Take whatever time you need. I can't let you take them outside, though. I'm sure you can understand.
 player: Yes, of course. Thank you. I'll go through them now.
-Narrator: I spend a time sifting through the documents, looking for something that could be helpful…
-Narrator: Hmm… town occupants… business levies… interest… Everything seems in place.
-Narrator: Ah, it says here that the total sum was paid without issue… Hmm… Surely there's something helpful here.
+player: [I spend a time sifting through the documents, looking for something that could be helpful...]
+player: [Hmm... town occupants... business levies... interest... Everything seems in place.]
+player: [Ah, it says here that the total sum was paid without issue... Hmm... Surely there's something helpful here.]
 player: (Thinking) Date collected, as expected, time collected, 5:40 in the afternoon. And the latest  recorded I could find was 9:30 in the afternoon...
-Narrator: I skim through the stack one last time, finding nothing, and hand back the documents, thanking her.
+player: [I skim through the stack one last time, finding nothing, and hand back the documents, thanking her.]
 player: Do you recall seeing anyone else that night?
 Mayor: Of course! Charlotte dropped off a bit of bread for me at around half past 6. M came by a few minutes later to drop off a desk she fixed up.
 Mayor: Sister Artemisia stopped by to accept some donations for the church that had been left at my office. I believe that's all.
@@ -104,7 +104,7 @@ player: Thank you.
 title: done_ch2
 ---
 Mayor: Good Luck on your search for the beast, Hunter.
-Narrator: She returns to her duties, leaving me to mine.
+player: [She returns to her duties, leaving me to mine.]
 
 ===
 
@@ -135,6 +135,54 @@ player: [She seems to be hurrying me along now.]
 
 
 
+title: mayor_accuse
+---
+player: I have spoken enough with the town to make a call and it is this.
+
+-> It is the Groundskeeper.
+<<jump incorrect>>
+-> It is the Innkeeper.
+<<jump incorrect>>
+-> It is you, the Mayor.
+<<jump incorrect>>
+-> It is the Nun.
+<<jump correct>>
+===
+
+title: correct
+---
+player: [The mayor sighs a sad resignation.]
+Mayor: An unfortunate thing. She has pledged herself to peace for many years. Such a shame to hear that.
+
+player: [I pause as she says this, then point an accusing finger at her.]
+player: So you are aware?
+
+Mayor: I became aware when you told me and learned of their error while you were talking to another of the villagers.
+player: [Her eyes gaze out the window longingly.]
+
+player: May I ask why she did?
+
+Mayor: She didn't give a motive for what she did. Think she got a little... overprotective of the village.
+
+player: With the wounds on the taxman matching more a beast, she is likely a werewolf. Why did you not tell me this, especially since you were aware of it?
+
+Mayor: To give you time to catch on and leave...
+===
+
+title: incorrect
+---
+player: [The mayor frowns a little, Disappointed with my deductive reasoning.]
+Mayor: Come now, sir hunter. That's simply preposterous. I had already vouched for their innocence when you asked me prior. I can see a good amount from my window here. Except for the Sister.
+
+player: So you learned who it was? Or knew all along!?
+player: [I point a finger at her accusingly.]
+
+Mayor: While you were struggling to find the guilty party, they came to me and confessed their error, knowing it was only a matter of time before suspicions rose for the village.
+
+player: So the nun was the werewolf; And the reason you are telling me this?
+
+Mayor: Because it matters no more if you know.
+===
 
 
 
