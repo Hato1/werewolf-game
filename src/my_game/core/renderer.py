@@ -11,6 +11,17 @@ from my_game.core.logger import get_logger
 
 logger = get_logger(__name__)
 
+# Masks for a 32-bit surface without an alpha channel (RGBA order).
+# On macOS the default surface format includes an alpha channel. Drawing alpha-blended
+# sprites onto that surface leaves the frame transparent, which shows up as a black
+# screen when the software renderer blits it to the display.
+OPAQUE_SURFACE_MASKS = (0xFF0000, 0x00FF00, 0x0000FF, 0)
+
+
+def make_opaque_surface(size: tuple[int, int]) -> pg.Surface:
+    """Create a surface with an opaque 32-bit pixel format on every platform."""
+    return pg.Surface(size, 0, 32, OPAQUE_SURFACE_MASKS)
+
 
 def set_opengl_flags():
     # Set OpenGL context attributes for Pygame before creating the window.
@@ -91,7 +102,7 @@ class Renderer:
         self.screen = self.make_screen()
         self.input_manager.set_screen_scale_factor(self.scale_factor)
 
-        self.surface = pg.Surface(SCREEN_SIZE)
+        self.surface = make_opaque_surface(SCREEN_SIZE)
         self.gl_renderer = GLRenderer() if open_gl else None
 
     @property
@@ -204,7 +215,7 @@ class Renderer:
 
 class DummyRenderer(Renderer):
     def __init__(self):
-        self.surface = pg.Surface(SCREEN_SIZE)
+        self.surface = make_opaque_surface(SCREEN_SIZE)
 
     def get_rect(self) -> pg.Rect:
         return self.surface.get_rect()
