@@ -19,6 +19,7 @@ from my_game.werewolf.interactions.definitions import (
     Describe,
     EnterDialogue,
     FlagIs,
+    HasItem,
     InteractionData,
     Not,
     PickUp,
@@ -671,3 +672,58 @@ def test_selected_item_condition_survives_editor_source_generation() -> None:
     assert "SelectedItemIs(" in updated
     assert 'item_id="coins"' in updated
     assert "SelectedItemIs" in updated
+
+
+def make_woods_gate_room_state(monkeypatch: pytest.MonkeyPatch) -> tuple[RoomState, list[str]]:
+    region = next(r for r in rooms.INN_EXTERIOR.regions if r.id == "to_woods_from_inn")
+    room_state = make_room_state(RoomData(id="woods_gate_room", description="A room.", regions=(region,)))
+    messages: list[str] = []
+    monkeypatch.setattr(room_state, "show_message", messages.append)
+    return room_state, messages
+
+
+def test_woods_gate_blocks_unprepared_player(monkeypatch: pytest.MonkeyPatch) -> None:
+    room_state, messages = make_woods_gate_room_state(monkeypatch)
+
+    room_state.player.feet_position = (5.0, 200.0)
+    room_state.update(0.0, InputState(frozenset(), {}))
+
+    assert messages == ["I shouldn't head into the woods unprepared"]
+    assert room_state.player.target is None
+    assert room_state.room.id == "woods_gate_room"
+
+
+def test_woods_gate_allows_player_with_supplies_and_ammo(monkeypatch: pytest.MonkeyPatch) -> None:
+    room_state, messages = make_woods_gate_room_state(monkeypatch)
+    room_state.ui.inventory.add_item(PropData(id="supplies", description="Supplies", image=Images.SUPPLIES1))
+    room_state.ui.inventory.add_item(PropData(id="ammo", description="Ammo", image=Images.AMMO_2))
+
+    room_state.player.feet_position = (5.0, 200.0)
+    room_state.update(0.0, InputState(frozenset(), {}))
+
+    assert messages == []
+    assert room_state.player.target is not None
+    finish_player_walk(room_state)
+    assert room_state.room.id == "Woods Room"
+
+
+def test_has_item_condition_survives_editor_source_generation() -> None:
+    prop = PropData(
+        id="gate",
+        description="Gate.",
+        image=Images.CHAINS_1,
+        interactions=(
+            InteractionData(
+                verb=Verb.ENTER,
+                effects=(Describe("blocked"),),
+                conditions=(HasItem(item_id="supplies"),),
+            ),
+        ),
+    )
+    room = replace(RoomData(id="test_room", description="Test room."), props=(prop,))
+
+    updated = update_room_source("ROOM = None\n", {"ROOM": room})
+    ast.parse(updated)
+
+    assert "HasItem(" in updated
+    assert 'item_id="supplies"' in updated

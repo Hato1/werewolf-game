@@ -2,9 +2,11 @@
 
 from my_game.werewolf.assets import DialogueFile, Images, Sounds
 from my_game.werewolf.interactions.definitions import (
+    AllOf,
     ChangeRoom,
     Describe,
     EnterDialogue,
+    HasItem,
     InteractionData,
     PickUp,
     SelectedItemIs,
@@ -1124,6 +1126,17 @@ INN_EXTERIOR = RoomData(
                         ChangeRoom(
                             room_id="Woods Room",
                             entry_point=None,
+                        ),
+                    ),
+                    priority=10,
+                    conditions=(AllOf((HasItem(item_id="supplies"), HasItem(item_id="ammo"))),),
+                    once=False,
+                ),
+                InteractionData(
+                    verb=Verb.ENTER,
+                    effects=(
+                        Describe(
+                            text="I shouldn't head into the woods unprepared",
                         ),
                     ),
                     priority=0,

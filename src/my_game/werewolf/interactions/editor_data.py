@@ -20,6 +20,7 @@ from my_game.werewolf.interactions.definitions import (
     Effect,
     EnterDialogue,
     FlagIs,
+    HasItem,
     InteractionData,
     Not,
     PickUp,
@@ -29,7 +30,7 @@ from my_game.werewolf.interactions.definitions import (
     WalkTo,
 )
 
-CONDITION_TYPES: tuple[type[Condition], ...] = (FlagIs, SelectedItemIs, Not, AllOf, AnyOf)
+CONDITION_TYPES: tuple[type[Condition], ...] = (FlagIs, SelectedItemIs, HasItem, Not, AllOf, AnyOf)
 EFFECT_TYPES: tuple[type[Effect], ...] = (Describe, WalkTo, PickUp, ChangeRoom, EnterDialogue, SetFlag)
 DEFINITION_TYPES: tuple[type[Condition | Effect], ...] = (*CONDITION_TYPES, *EFFECT_TYPES)
 DEFINITION_REGISTRY: dict[str, type[Condition | Effect]] = {

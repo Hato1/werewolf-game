@@ -69,6 +69,13 @@ class SelectedItemIs(Condition):
 
 
 @dataclass(frozen=True)
+class HasItem(Condition):
+    """Pass when the player's inventory contains an item with the given ID."""
+
+    item_id: str
+
+
+@dataclass(frozen=True)
 class Not(Condition):
     """Pass when the wrapped condition does not."""
 

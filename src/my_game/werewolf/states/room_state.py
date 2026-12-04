@@ -226,6 +226,10 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
         item = self.ui.inventory.get_selected_item()
         return item.id if item is not None else None
 
+    def has_item(self, item_id: str) -> bool:
+        """Return whether the player's inventory contains an item with the given ID."""
+        return any(item.id == item_id for item in self.ui.inventory.inventory)
+
     def walk_to(
         self,
         target: InteractionTarget,
