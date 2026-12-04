@@ -15,7 +15,7 @@ Mayor.yarn
 	default_act_1
 	default_act_2 (has the accuse option which removes all inventory items and warps to the shed)
 	mayor_intro
-    mayor_confrontation (Triggers when leaving the woods for the first time, after finding the body)
+    mayor_confrontation (Triggers when leaving the woods for the first time, after finding the body) (Set act 2)
 Groundskeeper.yarn
 	generic_item_offered
 	default_act_1
