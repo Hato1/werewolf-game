@@ -210,7 +210,6 @@ class Converser:
 
     def play_dialogue_audio(self, length: int):
         speaker_sound: Sounds | None = None
-
         match self.id:
             case "player":
                 speaker_sound = Sounds.HEUG_DIALOGUE

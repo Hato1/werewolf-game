@@ -194,6 +194,10 @@ class MainMenu(State[WerewolfState, WerewolfTransitionData]):
         """
         self.done = True
         self.next_state = self.buttons[self.button_index].next_state
+
+        if self.next_state in (WerewolfState.DIALOGUE, WerewolfState.ROOM):
+            SoundPlayer.play_sound(Sounds.START_END_RIFF)
+
         if not self.next_state:
             self.quit = True
 
@@ -221,7 +225,6 @@ class MainMenu(State[WerewolfState, WerewolfTransitionData]):
                     self.button_index = i
 
     def exit(self) -> WerewolfTransitionData:
-
         if self.next_state == WerewolfState.DIALOGUE:
             return WerewolfTransitionData(
                 dialogue=DialogueFile.PROLOGUE,
