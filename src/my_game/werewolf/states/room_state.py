@@ -221,6 +221,11 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
         """Set a runtime flag."""
         self.flags.set(flag, value=value)
 
+    def selected_item_id(self) -> str | None:
+        """Return the ID of the selected inventory item, if any."""
+        item = self.ui.inventory.get_selected_item()
+        return item.id if item is not None else None
+
     def walk_to(
         self,
         target: InteractionTarget,
@@ -258,6 +263,7 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
         kind = get_object_kind(target)
         if self.ui.inventory.get_selected_item():
             self.interactions.dispatch(target, kind, Verb.COMBINE, self)
+            self.ui.inventory.clear_selection()
         else:
             self.interactions.dispatch(target, kind, Verb.INTERACT, self)
 

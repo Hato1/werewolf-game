@@ -23,12 +23,13 @@ from my_game.werewolf.interactions.definitions import (
     InteractionData,
     Not,
     PickUp,
+    SelectedItemIs,
     SetFlag,
     Verb,
     WalkTo,
 )
 
-CONDITION_TYPES: tuple[type[Condition], ...] = (FlagIs, Not, AllOf, AnyOf)
+CONDITION_TYPES: tuple[type[Condition], ...] = (FlagIs, SelectedItemIs, Not, AllOf, AnyOf)
 EFFECT_TYPES: tuple[type[Effect], ...] = (Describe, WalkTo, PickUp, ChangeRoom, EnterDialogue, SetFlag)
 DEFINITION_TYPES: tuple[type[Condition | Effect], ...] = (*CONDITION_TYPES, *EFFECT_TYPES)
 DEFINITION_REGISTRY: dict[str, type[Condition | Effect]] = {

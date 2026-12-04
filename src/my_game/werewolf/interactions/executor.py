@@ -21,6 +21,7 @@ from my_game.werewolf.interactions.definitions import (
     ObjectKind,
     ObjectRef,
     PickUp,
+    SelectedItemIs,
     SetFlag,
     Verb,
     WalkDirection,
@@ -71,6 +72,8 @@ class InteractionContext(Protocol):
     def get_flag(self, flag: str) -> bool: ...
 
     def set_flag(self, flag: str, *, value: bool) -> None: ...
+
+    def selected_item_id(self) -> str | None: ...
 
 
 class InteractionSystem:
@@ -130,6 +133,8 @@ class InteractionSystem:
         match condition:
             case FlagIs(flag=flag, value=value):
                 return ctx.get_flag(flag) is value
+            case SelectedItemIs(item_id=item_id):
+                return ctx.selected_item_id() == item_id
             case Not(condition=inner):
                 return not cls._condition_met(inner, ctx)
             case AllOf(conditions=conditions):

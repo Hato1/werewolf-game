@@ -7,6 +7,7 @@ from my_game.werewolf.interactions.definitions import (
     EnterDialogue,
     InteractionData,
     PickUp,
+    SelectedItemIs,
     Verb,
     WalkDirection,
     WalkTo,
@@ -356,6 +357,30 @@ TOWN_ENTRANCE = RoomData(
                         EnterDialogue(
                             dialogue=DialogueFile.PEDDLER,
                             dialogue_entry_point=None,
+                        ),
+                    ),
+                    priority=0,
+                    conditions=(),
+                    once=False,
+                ),
+                InteractionData(
+                    verb=Verb.COMBINE,
+                    effects=(
+                        EnterDialogue(
+                            dialogue=DialogueFile.PEDDLER,
+                            dialogue_entry_point="coins_offered",
+                        ),
+                    ),
+                    priority=10,
+                    conditions=(SelectedItemIs(item_id="coins"),),
+                    once=False,
+                ),
+                InteractionData(
+                    verb=Verb.COMBINE,
+                    effects=(
+                        EnterDialogue(
+                            dialogue=DialogueFile.PEDDLER,
+                            dialogue_entry_point="generic_item_offered",
                         ),
                     ),
                     priority=0,
@@ -797,6 +822,18 @@ INN_INTERIOR = RoomData(
                         EnterDialogue(
                             dialogue=DialogueFile.INNKEEPER,
                             dialogue_entry_point=None,
+                        ),
+                    ),
+                    priority=0,
+                    conditions=(),
+                    once=False,
+                ),
+                InteractionData(
+                    verb=Verb.COMBINE,
+                    effects=(
+                        EnterDialogue(
+                            dialogue=DialogueFile.INNKEEPER,
+                            dialogue_entry_point="generic_item_offered",
                         ),
                     ),
                     priority=0,
@@ -1369,6 +1406,18 @@ TOWN_HALL_INTERIOR = RoomData(
                         EnterDialogue(
                             dialogue=DialogueFile.MAYOR,
                             dialogue_entry_point=None,
+                        ),
+                    ),
+                    priority=0,
+                    conditions=(),
+                    once=False,
+                ),
+                InteractionData(
+                    verb=Verb.COMBINE,
+                    effects=(
+                        EnterDialogue(
+                            dialogue=DialogueFile.MAYOR,
+                            dialogue_entry_point="generic_item_offered",
                         ),
                     ),
                     priority=0,
@@ -2539,6 +2588,18 @@ CHURCH_CEMETARY = RoomData(
                     conditions=(),
                     once=False,
                 ),
+                InteractionData(
+                    verb=Verb.COMBINE,
+                    effects=(
+                        EnterDialogue(
+                            dialogue=DialogueFile.GROUNDSKEEPER,
+                            dialogue_entry_point="generic_item_offered",
+                        ),
+                    ),
+                    priority=0,
+                    conditions=(),
+                    once=False,
+                ),
             ),
         ),
     ),
@@ -2941,6 +3002,18 @@ CHURCH_INTERIOR_2 = RoomData(
                         EnterDialogue(
                             dialogue=DialogueFile.NUN,
                             dialogue_entry_point=None,
+                        ),
+                    ),
+                    priority=0,
+                    conditions=(),
+                    once=False,
+                ),
+                InteractionData(
+                    verb=Verb.COMBINE,
+                    effects=(
+                        EnterDialogue(
+                            dialogue=DialogueFile.NUN,
+                            dialogue_entry_point="generic_item_offered",
                         ),
                     ),
                     priority=0,

@@ -10,17 +10,19 @@ import pytest
 from my_game.constants import SCREEN_SIZE
 from my_game.core.input_manager import InputManager, InputState
 from my_game.core.renderer import Renderer
-from my_game.werewolf.assets import Images
+from my_game.werewolf.assets import DialogueFile, Images
 from my_game.werewolf.inputs import Action
 from my_game.werewolf.interactions.definitions import (
     AllOf,
     AnyOf,
     ChangeRoom,
     Describe,
+    EnterDialogue,
     FlagIs,
     InteractionData,
     Not,
     PickUp,
+    SelectedItemIs,
     SetFlag,
     Verb,
     WalkDirection,
@@ -32,7 +34,7 @@ from my_game.werewolf.room.editor_data import update_room_source
 from my_game.werewolf.room.geometry import point_in_polygon
 from my_game.werewolf.room.loaders import CharacterData, NamedPointData, PropData, RegionData, RoomData
 from my_game.werewolf.room.models import Room
-from my_game.werewolf.state_data import WerewolfTransitionData
+from my_game.werewolf.state_data import WerewolfState, WerewolfTransitionData
 from my_game.werewolf.states.room_state import RoomState
 
 
@@ -595,3 +597,77 @@ def test_pick_up_definition_survives_editor_source_generation() -> None:
     ast.parse(updated)
     assert "PickUp()" in updated
     assert "from my_game.werewolf.interactions.definitions import InteractionData, PickUp, Verb" in updated
+
+
+def test_selected_item_condition_routes_merchant_coin_offer() -> None:
+    room_state = make_room_state(rooms.TOWN_ENTRANCE)
+    peddler = next(character for character in room_state.room.characters if character.id == "Peddler")
+    coins = next(item for item in room_state.ui.inventory.inventory if item.id == "coins")
+    room_state.ui.inventory.selected = coins
+
+    click(room_state, peddler.rect.center)
+
+    assert room_state.next_state == WerewolfState.DIALOGUE
+    assert room_state.transition_data.dialogue == DialogueFile.PEDDLER
+    assert room_state.transition_data.dialogue_entry_point == "coins_offered"
+    assert room_state.ui.inventory.get_selected_item() is None
+
+
+def test_selected_item_condition_routes_generic_item_offer() -> None:
+    room_state = make_room_state(rooms.TOWN_ENTRANCE)
+    peddler = next(character for character in room_state.room.characters if character.id == "Peddler")
+    gun = next(item for item in room_state.ui.inventory.inventory if item.id == "gun")
+    room_state.ui.inventory.selected = gun
+
+    click(room_state, peddler.rect.center)
+
+    assert room_state.next_state == WerewolfState.DIALOGUE
+    assert room_state.transition_data.dialogue == DialogueFile.PEDDLER
+    assert room_state.transition_data.dialogue_entry_point == "generic_item_offered"
+    assert room_state.ui.inventory.get_selected_item() is None
+
+
+def test_town_entrance_peddler_has_coin_and_generic_combine_interactions() -> None:
+    peddler = next(character for character in rooms.TOWN_ENTRANCE.characters if character.id == "Peddler")
+
+    assert (
+        InteractionData(
+            verb=Verb.COMBINE,
+            effects=(EnterDialogue(dialogue=DialogueFile.PEDDLER, dialogue_entry_point="coins_offered"),),
+            priority=10,
+            conditions=(SelectedItemIs(item_id="coins"),),
+        )
+        in peddler.interactions
+    )
+    assert (
+        InteractionData(
+            verb=Verb.COMBINE,
+            effects=(EnterDialogue(dialogue=DialogueFile.PEDDLER, dialogue_entry_point="generic_item_offered"),),
+            priority=0,
+            conditions=(),
+        )
+        in peddler.interactions
+    )
+
+
+def test_selected_item_condition_survives_editor_source_generation() -> None:
+    prop = PropData(
+        id="merchant",
+        description="Merchant.",
+        image=Images.CHAINS_1,
+        interactions=(
+            InteractionData(
+                verb=Verb.COMBINE,
+                effects=(Describe("coins"),),
+                conditions=(SelectedItemIs(item_id="coins"),),
+            ),
+        ),
+    )
+    room = replace(RoomData(id="test_room", description="Test room."), props=(prop,))
+
+    updated = update_room_source("ROOM = None\n", {"ROOM": room})
+    ast.parse(updated)
+
+    assert "SelectedItemIs(" in updated
+    assert 'item_id="coins"' in updated
+    assert "SelectedItemIs" in updated

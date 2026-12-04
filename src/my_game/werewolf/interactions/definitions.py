@@ -62,6 +62,13 @@ class FlagIs(Condition):
 
 
 @dataclass(frozen=True)
+class SelectedItemIs(Condition):
+    """Pass when the selected inventory item has the given ID."""
+
+    item_id: str
+
+
+@dataclass(frozen=True)
 class Not(Condition):
     """Pass when the wrapped condition does not."""
 
