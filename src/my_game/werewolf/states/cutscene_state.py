@@ -26,7 +26,7 @@ class CutsceneState(State[WerewolfState, WerewolfTransitionData]):
         Images.SEQUENCE_HEUG_TO_WEREWOLF_6,
         Images.SEQUENCE_HEUG_TO_WEREWOLF_7,
     )
-    FRAME_DURATION = 0.6
+    FRAME_DURATION = 2
 
     def __init__(
         self,
@@ -40,7 +40,7 @@ class CutsceneState(State[WerewolfState, WerewolfTransitionData]):
         if not self.frame_images:
             raise ValueError("A cutscene requires at least one frame.")
         self.frames = tuple(image.load() for image in self.frame_images)
-        self.frame_duration = frame_duration if frame_duration is not None else self.FRAME_DURATION
+        self.frame_duration = frame_duration or self.FRAME_DURATION
         if self.frame_duration <= 0:
             raise ValueError("Cutscene frame duration must be positive.")
         self.frame_index = 0
@@ -55,9 +55,9 @@ class CutsceneState(State[WerewolfState, WerewolfTransitionData]):
 
     def handle_event(self, actions: set[Enum], event: pg.Event) -> None:
         """Advance on confirm, or skip the whole cutscene on cancel."""
-        if Action.UI_CANCEL in actions:
-            self._finish()
-        elif Action.UI_SELECT in actions or Action.MOUSE_SELECT in actions:
+        # if Action.UI_CANCEL in actions:
+        #     self._finish()
+        if Action.UI_SELECT in actions or Action.MOUSE_SELECT in actions:
             self._advance_frame()
 
     def update(self, dt: float, input_state: InputState) -> None:
@@ -72,7 +72,8 @@ class CutsceneState(State[WerewolfState, WerewolfTransitionData]):
 
     def draw(self, renderer: Renderer, dt: float) -> None:
         """Draw the current cutscene frame across the full screen."""
-        renderer(self.frames[self.frame_index], renderer.rect, fit=True, unlit=True)
+        for i in range(self.frame_index + 1):
+            renderer(self.frames[i], renderer.rect, fit=True, unlit=True)
 
     def _advance_frame(self, *, reset_elapsed: bool = True) -> None:
         """Show the next frame, or finish after the final frame."""

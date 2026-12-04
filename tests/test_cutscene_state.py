@@ -60,17 +60,13 @@ def test_cutscene_advances_automatically_and_returns_to_previous_state(idle: Inp
     assert cutscene.next_state is WerewolfState.ROOM
 
 
-def test_cutscene_can_be_advanced_with_confirm_and_skipped_with_cancel() -> None:
+def test_cutscene_can_be_advanced_with_confirm() -> None:
     cutscene = make_cutscene()
     event = pg.event.Event(pg.KEYDOWN, key=pg.K_RETURN)
 
     cutscene.handle_event({Action.UI_SELECT}, event)
     assert cutscene.frame_index == 1
     assert not cutscene.done
-
-    cutscene.handle_event({Action.UI_CANCEL}, event)
-    assert cutscene.done
-    assert cutscene.next_state is WerewolfState.ROOM
 
 
 def test_cutscene_without_previous_state_returns_to_main_menu(idle: InputState) -> None:
