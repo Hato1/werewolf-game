@@ -9,6 +9,8 @@ from pathlib import Path
 
 import pygame as pg
 
+from my_game.core import webgl_bootstrap
+
 # Hack for Pygbag to ensure the my_game package is correctly recognized.
 if sys.platform == "emscripten":
     if "my_game" not in sys.modules:
@@ -17,7 +19,6 @@ if sys.platform == "emscripten":
         sys.modules["my_game"] = pkg
 
     platform.window.canvas.style.imageRendering = "pixelated"
-from my_game.core import webgl_bootstrap
 
 
 async def main():
@@ -25,7 +26,7 @@ async def main():
     if sys.platform == "emscripten":
         await webgl_bootstrap.setup(create_window)
 
-    # import my_game.initialise_pygame
+    import my_game.initialise_pygame  # noqa: F401
     from my_game.core.logger import LogLevel, initialize_logger
     from my_game.core.state_manager import StateManager
     from my_game.werewolf import registry as werewolf
@@ -62,8 +63,7 @@ def run() -> None:
 
 def create_window() -> None:
     """Create a pygame window with an OpenGL context."""
-    print("running create window")
-    ##pg.display.init()
+    pg.display.init()
     pg.display.gl_set_attribute(pg.GL_CONTEXT_MAJOR_VERSION, 3)
 
     if sys.platform == "emscripten":
@@ -74,8 +74,8 @@ def create_window() -> None:
         pg.display.gl_set_attribute(pg.GL_CONTEXT_MINOR_VERSION, 3)
         pg.display.gl_set_attribute(pg.GL_CONTEXT_PROFILE_MASK, pg.GL_CONTEXT_PROFILE_CORE)
         pg.display.gl_set_attribute(pg.GL_CONTEXT_FORWARD_COMPATIBLE_FLAG, 1)
-    # pg.init()
-    # pg.display.set_caption("ModernGL 6 renderer test")
+    pg.init()
+    pg.display.set_caption("ModernGL 6 renderer test")
     pg.display.set_mode((480, 270), flags=pg.OPENGL | pg.DOUBLEBUF, vsync=True)
 
 
