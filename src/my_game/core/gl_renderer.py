@@ -49,13 +49,11 @@ class GLRenderer:
     def create_lit_pipeline(self):
         resources = self.ctx.resources(
             samplers={0: self.albedo_sampler, 1: self.emission_sampler, 2: self.normal_sampler},
-            uniform_buffers={0: self.lit_uniform_buffer},
         )
         pipeline = self.ctx.pipeline(
             "vert_shader",
             "point_lighting_shader",
             samplers={"albedo": 0, "mask": 1, "normals": 2},
-            uniform_buffers={"lit_uniform_buffer": 0},
             uniforms={
                 "main_light_position": "vec3",
                 "screen_size": "vec2",
@@ -90,50 +88,11 @@ class GLRenderer:
         )
         return pipeline
 
-    def __init__(self):
+    def __init__(self, renderer):
         self.ctx = moderngl.get_context()
         self.ctx.blend("src_alpha", "one_minus_src_alpha")
         self.outline_render_list = []
 
-        self.screen = self.ctx.texture(pg.display.get_window_size(), "rgba8unorm")
-
-        self.lit_screen = self.ctx.texture(pg.display.get_window_size(), "rgba8unorm")
-
-        self.framebuffer = self.ctx.framebuffer([self.lit_screen])
-        self.framebuffer.clear_color = (1.0, 0.0, 1.0, 0.0)
-
-        self.unlit_framebuffer = self.ctx.framebuffer([self.screen])
-
-        self.albedo = self.ctx.texture(pg.display.get_window_size(), "rgba8unorm")
-        self.normal = self.ctx.texture(pg.display.get_window_size(), "rgba8unorm")
-        self.emission = self.ctx.texture(pg.display.get_window_size(), "rgba8unorm")
-
-        # self.ctx.clear(0.33, 0.33, 0.33, 1)
-        self._setup_viewport()
-        self.albedo_sampler = self.ctx.sampler(self.albedo, min_filter="nearest", mag_filter="nearest")
-        self.normal_sampler = self.ctx.sampler(self.normal, min_filter="nearest", mag_filter="nearest")
-        self.emission_sampler = self.ctx.sampler(self.emission, min_filter="nearest", mag_filter="nearest")
-        self.screen_sampler = self.ctx.sampler(self.lit_screen, min_filter="nearest", mag_filter="nearest")
-
-        self.albedo_sampler.use(0)
-        self.normal_sampler.use(1)
-        self.emission_sampler.use(2)
-        self.screen_sampler.use(3)
-
-        # the shader skips lights with a radius less than or equal to 0
-        self.light_position_radius_array = []
-        self.light_color_intensity_array = []
-        self.light_flicker_intensity_array = []
-        for _i in range(6):
-            self.light_position_radius_array.append(self.DEFAULT_POINT_LIGHT_DISABLED)
-            self.light_color_intensity_array.append(self.DEFAULT_POINT_LIGHT_COLOR)
-            self.light_flicker_intensity_array.append(0.25)
-        # shaders are instructions for the GPU to run.
-        # these are essentially glsl files that im writing as
-        # multiline strings.
-
-        # vertex shader. doesnt do anything because we're only gonna be
-        # drawing to the window's size.
         self.ctx.shaders["vert_shader"] = Shaders.load(Shaders.STANDARD_VERT)
 
         # fragment shader for the lit pass.
@@ -149,6 +108,39 @@ class GLRenderer:
         self.ctx.shaders["unlit_shader"] = Shaders.load(Shaders.UNLIT_FRAG)
         # with open("src/my_game/werewolf/assets/shaders/outline_fragment.shader", "r", encoding="utf-8") as f:
         self.ctx.shaders["outline_shader"] = Shaders.load(Shaders.OUTLINE_FRAG)
+
+        surf = pg.display.get_surface()
+        assert surf is not None
+        self.screen = self.ctx.texture(surf.get_size(), "rgba8unorm")
+        self.lit_screen = self.ctx.texture(surf.get_size(), "rgba8unorm")
+
+        self.framebuffer = self.ctx.framebuffer([self.lit_screen])
+        self.framebuffer.clear_color = (1.0, 0.0, 1.0, 0.0)
+
+        self.unlit_framebuffer = self.ctx.framebuffer([self.screen])
+
+        self.albedo = self.ctx.texture(constants.SCREEN_SIZE, "rgba8unorm")
+        self.normal = self.ctx.texture(constants.SCREEN_SIZE, "rgba8unorm")
+        self.emission = self.ctx.texture(constants.SCREEN_SIZE, "rgba8unorm")
+
+        # self.ctx.clear(0.33, 0.33, 0.33, 1)
+        self.setup_viewport(renderer.scale_factor)
+
+        # the shader skips lights with a radius less than or equal to 0
+        self.light_position_radius_array = []
+        self.light_color_intensity_array = []
+        self.light_flicker_intensity_array = []
+        for _i in range(6):
+            self.light_position_radius_array.append(self.DEFAULT_POINT_LIGHT_DISABLED)
+            self.light_color_intensity_array.append(self.DEFAULT_POINT_LIGHT_COLOR)
+            self.light_flicker_intensity_array.append(0.25)
+        # shaders are instructions for the GPU to run.
+        # these are essentially glsl files that im writing as
+        # multiline strings.
+
+        # vertex shader. doesnt do anything because we're only gonna be
+        # drawing to the window's size.
+
         # program is a shader, basically. you tell opengl to draw vertecies(vertex shader),
         # then do something on the pixels within those verticies(fragment shader)
 
@@ -188,46 +180,84 @@ class GLRenderer:
 
         logger.warning("Initialised OpenGL renderer")
 
-    def _setup_viewport(self):
+    def setup_viewport(self, scale=1):
         """Set the viewport to match the current framebuffer size."""
-        display_surface = pg.display.get_surface()
+        display_surface = (constants.SCREEN_SIZE[0] * scale, constants.SCREEN_SIZE[1] * scale)
+        print("setting surface to " + str(display_surface) + " (scale=" + str(scale) + ")")
         if display_surface:
-            width, height = display_surface.get_size()
+            width, height = display_surface
             self.framebuffer.viewport = (0, 0, width, height)
+        if self.ctx is not None:
+            qb = self.get_quad_buffer(scale)
+            self.render_object = self.ctx.vertex_array(
+                [
+                    *qb.bind("2f 2f", 0, 1),
+                    # *instance_buffer.bind('2f /i', 3),
+                ]
+            )
+            self.screen = self.ctx.texture(display_surface, "rgba8unorm")
+            self.lit_screen = self.ctx.texture(display_surface, "rgba8unorm")
+
+            self.framebuffer = self.ctx.framebuffer([self.lit_screen])
+            self.framebuffer.clear_color = (1.0, 0.0, 1.0, 0.0)
+
+            self.unlit_framebuffer = self.ctx.framebuffer([self.screen])
+
+            self.albedo = self.ctx.texture(constants.SCREEN_SIZE, "rgba8unorm")
+            self.normal = self.ctx.texture(constants.SCREEN_SIZE, "rgba8unorm")
+            self.emission = self.ctx.texture(constants.SCREEN_SIZE, "rgba8unorm")
+            # self.lit_screen = self.ctx.texture(pg.display.get_surface().size, "rgba8unorm")
+            self.albedo_sampler = self.ctx.sampler(self.albedo, min_filter="nearest", mag_filter="nearest")
+            self.normal_sampler = self.ctx.sampler(self.normal, min_filter="nearest", mag_filter="nearest")
+            self.emission_sampler = self.ctx.sampler(self.emission, min_filter="nearest", mag_filter="nearest")
+            self.screen_sampler = self.ctx.sampler(self.lit_screen, min_filter="nearest", mag_filter="nearest")
+
+            self.albedo_sampler.use(0)
+            self.normal_sampler.use(1)
+            self.emission_sampler.use(2)
+            self.screen_sampler.use(3)
+
+            self.lit_pipeline = self.create_lit_pipeline()
+            self.lit_pipeline.use()
+            db = self.ctx.debug()
+            print("uniforms in use" + str(db["uniforms"]))
             # Clear the screen to ensure clean rendering at new resolution
             # self.ctx.clear(0.33, 0.33, 0.33, 1)
 
-    def create_render_objects(self):
-        # scene_clamp = [1.0/self.RENDER_SCALE[0], 1.0/self.RENDER_SCALE[1]]
-        # scene_clamp = [0, 0]
-        # the quad buffer is the verts that opengl needs to draw.
-        # it uses 2 vector2s for each point, being x,y and u,v coordinates
-        # uvs are adjusted for render scale. not sure how to explain it,
-        # but it is necessary otherwise strange visual artifacts occcur.
-        quad_buffer = self.ctx.buffer(
+    def get_quad_buffer(self, render_scale_adjust):
+        return self.ctx.buffer(
             data=array.array(
                 "f",
                 [
                     # position (x,y), uv coord
                     -1.0,
-                    1.0,
+                    render_scale_adjust,
                     0.0,
                     0.0,
-                    1.0,
-                    1.0,
+                    render_scale_adjust,
+                    render_scale_adjust,
                     1.0,
                     0.0,
                     -1.0,
                     -1.0,
                     0.0,
                     1.0,
-                    1.0,
+                    render_scale_adjust,
                     -1.0,
                     1.0,
                     1.0,
                 ],
             )
         )
+
+    def create_render_objects(self):
+        # scene_clamp = [1.0/self.RENDER_SCALE[0], 1.0/self.RENDER_SCALE[1]]
+        # set = to renderer render scale
+        # the quad buffer is the verts that opengl needs to draw.
+        # it uses 2 vector2s for each point, being x,y and u,v coordinates
+        # uvs are adjusted for render scale. not sure how to explain it,
+        # but it is necessary otherwise strange visual artifacts occcur.
+        quad_buffer = self.get_quad_buffer(1)
         # render_object = self.ctx.vertex_array(self.program, [(quad_buffer, "2f 2f", "vert", "texcoord")])
         render_object = self.ctx.vertex_array(
             [
@@ -298,16 +328,10 @@ class GLRenderer:
         # self.ctx.present(self.screen)
         # convert surface to texture
         # self.lit_surface.fill(pg.Color(255,255,255))
-        self.albedo.write(
-            pg.image.tobytes(pg.transform.scale_by(self.lit_surface, renderer.scale_factor), "RGBA", flipped=False)
-        )
+        self.albedo.write(pg.image.tobytes(self.lit_surface, "RGBA", flipped=False))
         # self.albedo = self.surf_to_texture(self.lit_surface, self.ctx)
-        self.emission.write(
-            pg.image.tobytes(pg.transform.scale_by(self.mask_surface, renderer.scale_factor), "RGBA", flipped=False)
-        )
-        self.normal.write(
-            pg.image.tobytes(pg.transform.scale_by(self.normal_surface, renderer.scale_factor), "RGBA", flipped=False)
-        )
+        self.emission.write(pg.image.tobytes(self.mask_surface, "RGBA", flipped=False))
+        self.normal.write(pg.image.tobytes(self.normal_surface, "RGBA", flipped=False))
         # use this texture
 
         self.lit_pipeline["screen_size"] = [
@@ -349,9 +373,7 @@ class GLRenderer:
     # run the unlit shader
     def draw_unlit(self, renderer):
         # use this texture
-        self.emission.write(
-            pg.image.tobytes(pg.transform.scale_by(self.unlit_surface, renderer.scale_factor), "RGBA", flipped=False)
-        )
+        self.emission.write(pg.image.tobytes(self.unlit_surface, "RGBA", flipped=False))
         self.emission_sampler.use(0)
         self.screen_sampler.use(1)
         self.unlit_pipeline.run()
@@ -614,6 +636,9 @@ class GLRenderer:
         self.set_pixel_per_sample(1)
         self.set_sample_count(128)
         self.set_ignore_distance(do_ignore=False)
+        self.lit_pipeline.use()
+        db = self.ctx.debug()
+        print("uniforms in use" + str(db["uniforms"]))
         pass
 
     # scales a surface to fit based on current render scale and window scale
