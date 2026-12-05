@@ -17,6 +17,7 @@ player: [Glancing at his cart once more, I catch sight of a jar filled with lant
 Peddler: Will that be all, lad?
 player: [The merchant tucks away the pouch of coins I handed him.]
 player: Not quite. How much for some lantern oil, good sir? [I point to the oil reservoir.]
-player: Sorry, 's not for sale I'm afraid. Not enough to travel back once the day sets, see.[he apologizes, before continuing to prepare for his departure.]
+Peddler: Sorry, 's not for sale I'm afraid. Not enough to travel back once the day sets, see.
+player: [he apologizes, before continuing to prepare for his departure.]
 player: Strange for a merchant to refuse a sale like that. The canister looked full enough. Not to mention he didn't even bother to check it. I don't need it desparately though...
 ===
