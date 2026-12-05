@@ -28,14 +28,14 @@ def use_settings_file(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
     return path
 
 
-def test_nudity_defaults_to_off_and_persists(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+def test_nudity_defaults_to_on_and_persists(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     use_settings_file(monkeypatch, tmp_path)
 
-    assert Settings().nudity is False
+    assert Settings().nudity is True
 
-    Settings(nudity=True).to_persistent_storage()
+    Settings(nudity=False).to_persistent_storage()
 
-    assert Settings.from_persistent_storage().nudity is True
+    assert Settings.from_persistent_storage().nudity is False
 
 
 def test_nudity_off_loads_sfw_image_variants(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
@@ -87,10 +87,10 @@ def test_options_menu_exposes_nudity_switch_and_persists_it(
     menu = OptionsMenu()
     button = next(button for button in menu.buttons if isinstance(button, SelectorButton) and button.name == "nudity")
 
-    assert button.value == "off"
+    assert button.value == "on"
 
     button.cycle_next(menu.need_restart)
 
-    assert button.value == "on"
-    assert menu.settings.nudity is True
-    assert Settings.from_persistent_storage().nudity is True
+    assert button.value == "off"
+    assert menu.settings.nudity is False
+    assert Settings.from_persistent_storage().nudity is False
