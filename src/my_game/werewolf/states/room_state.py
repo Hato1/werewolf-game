@@ -155,6 +155,11 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
         if self.room.music:
             SoundPlayer.play_music(self.room.music)
 
+        if self.flags.get("ch_3") and not self.flags.get("first_tf") and self.room.id != rooms.CHURCH_SHED.id:
+            self.flags.set("first_tf", value=True)
+            self.next_state = WerewolfState.CUTSCENE
+            self.done = True
+
     def _reset_proximity_state(self) -> None:
         """Forget transient proximity state, treating points at the player's feet as occupied."""
         # Reset active regions based on the player's current position.

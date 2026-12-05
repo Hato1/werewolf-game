@@ -13,6 +13,8 @@ from my_game.werewolf.controllers.sound import SoundPlayer
 from my_game.werewolf.inputs import Action
 from my_game.werewolf.interactions import registry
 from my_game.werewolf.interactions.flags import Flags
+from my_game.werewolf.room import rooms
+from my_game.werewolf.room.models import Room
 from my_game.werewolf.state_data import WerewolfState, WerewolfTransitionData
 
 logger = get_logger(__name__)
@@ -371,6 +373,11 @@ class DialogueView(State[WerewolfState, WerewolfTransitionData]):
             logger.error("No dialogue object")
             return
         line = self.dialogue_parser.get_next_line(selected=pos)
+        if self.dialogue_parser._node.title == "mayor_confrontation" and self.transition_data.flags:
+            self.transition_data.flags.set("ch_1", value=False)
+            self.transition_data.flags.set("ch_2", value=False)
+            self.transition_data.flags.set("ch_3", value=True)
+            self.transition_data.current_room = Room.from_room_data(rooms.CHURCH_SHED)
 
         if not line:
             logger.error("No line returned")
@@ -378,12 +385,7 @@ class DialogueView(State[WerewolfState, WerewolfTransitionData]):
         elif line.done:
             self.done = True
 
-            if self.transition_data.dialogue == DialogueFile.PROLOGUE:
-                # self.next_state = WerewolfState.DIALOGUE
-                # self.transition_data.dialogue = DialogueFile.PROLOGUE_MAYOR
-                self.next_state = WerewolfState.ROOM
-                # self.transition_data.current_room = Room.from_room_data(rooms.TOWN_HALL_INTERIOR)
-            elif self.transition_data.dialogue == DialogueFile.PROLOGUE_MAYOR:
+            if self.transition_data.dialogue in {DialogueFile.PROLOGUE, DialogueFile.PROLOGUE_MAYOR}:
                 self.next_state = WerewolfState.ROOM
             else:
                 self.next_state = WerewolfState(str(self.transition_data.previous_state))
