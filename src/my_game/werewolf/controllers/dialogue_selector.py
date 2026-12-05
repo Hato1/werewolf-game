@@ -12,8 +12,6 @@ class DialogueSelector:
             start = "default_act_1"
             if dialogue == DialogueFile.PEDDLER and flags.get("coins_offered"):
                 start = "coins_offered"
-            elif dialogue == DialogueFile.MAYOR and flags.get("talked_all_ch2"):
-                start = "mayor_accuse"
             elif flags.get("item_offered"):
                 start = "generic_item_offered"
             elif flags.get("ch_1"):

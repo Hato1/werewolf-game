@@ -692,10 +692,9 @@ WOODS = RoomData(
                             room_id="town_hall_interior",
                             entry_point="from_townhall_exterior_to_townhall_interior",
                         ),
-                        EnterDialogue(
-                            dialogue=DialogueFile.MAYOR,
-                            dialogue_entry_point="mayor_confrontation",
-                        ),
+                        SetFlag("ch_1", value=False),
+                        SetFlag("ch_2", value=True),
+                        EnterDialogue(DialogueFile.MAYOR, "found_body"),
                     ),
                     priority=20,
                     conditions=(

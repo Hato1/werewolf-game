@@ -345,7 +345,7 @@ class DialogueView(State[WerewolfState, WerewolfTransitionData]):
         self.talker = Converser(talker, flipx=True)
 
         if not self.transition_data.flags:
-            self.transition_data.flags = Flags({})
+            self.transition_data.flags = Flags()
 
         if self.transition_data.flags and "ch_1" not in self.transition_data.flags.values:
             self.transition_data.flags.set("ch_1", value=True)

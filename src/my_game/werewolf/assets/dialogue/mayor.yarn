@@ -17,6 +17,8 @@ title: default_act_2
 <<detour tax_harsh>>
 -> Know anything about this pie tin?
 <<detour pie_tin>>
+-> I think I know who the killer is.
+<<jump mayor_confrontation>>
 -> Exit
 <<jump done_ch2>>
 <<jump default_act_2>>
@@ -25,6 +27,13 @@ title: default_act_2
 title: generic_item_offered
 ---
 Mayor: I don't know what to do with this
+===
+
+title: found_body
+---
+Mayor: So you found some evidence of the killer?
+Mayor: Come talk to me when you're ready to make a judgement call, and I and the townsfolk should be happy to answer any questions you have in the meantime.
+<<jump default_act_2>>
 ===
 
 

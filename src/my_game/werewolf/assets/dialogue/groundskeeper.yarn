@@ -21,7 +21,7 @@ title: default_act_2
 <<detour pie_tin>>
 -> Did the Tax Collector treat anyone harshly?
 <<detour tax_harsh>>
--> Any injuries from the townsfolk recently?
+-> What are the chains for?
 <<detour chain_watdis>>
 -> Exit
 <<jump done_ch2>>
@@ -143,5 +143,5 @@ player: [There's too much chain there for just one wheel, but I doubt getting an
 title: done_ch2
 ---
 player: Ok, I'll be off then.
-groundskeeper: Grunts
+groundskeeper: *grunts*
 ===
