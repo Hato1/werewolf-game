@@ -17,6 +17,7 @@ from my_game.werewolf.interactions.definitions import (
     FailedCombine,
     FlagIs,
     HasItem,
+    HideObject,
     InteractionData,
     Not,
     ObjectKind,
@@ -57,6 +58,8 @@ class InteractionContext(Protocol):
     def change_room(self, room: RoomData, *, entry_point: str | None) -> None: ...
 
     def pick_up(self, target: InteractionTarget) -> None: ...
+
+    def hide_object(self, target: InteractionTarget) -> None: ...
 
     def enter_dialogue_state(self, dialogue: DialogueFile, dialogue_entry_point: str | None) -> None: ...
 
@@ -177,6 +180,8 @@ class InteractionSystem:
                 ctx.change_room(get_room(room_id), entry_point=entry_point)
             case PickUp():
                 ctx.pick_up(target)
+            case HideObject():
+                ctx.hide_object(target)
             case EnterDialogue(dialogue=dialogue, dialogue_entry_point=dialogue_entry_point):
                 ctx.enter_dialogue_state(dialogue, dialogue_entry_point=dialogue_entry_point)
             case SetFlag(flag=flag, value=value):

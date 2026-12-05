@@ -327,6 +327,12 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
         self.ui.inventory.add_item(target)
         target.hide()
 
+    def hide_object(self, target: InteractionTarget) -> None:
+        """Hide the targeted prop or character."""
+        if not isinstance(target, (Prop, Character)):
+            raise TypeError(f"Only props and characters can be hidden, got {type(target).__name__}.")
+        target.hide()
+
     def handle_mouse_select(self, pos: tuple[int, int]) -> None:
         if self.player.is_busy():
             return

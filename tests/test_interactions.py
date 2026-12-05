@@ -20,6 +20,7 @@ from my_game.werewolf.interactions.definitions import (
     EnterDialogue,
     FlagIs,
     HasItem,
+    HideObject,
     InteractionData,
     Not,
     PickUp,
@@ -131,6 +132,42 @@ def test_pick_up_moves_prop_into_inventory_and_hides_it() -> None:
     assert picked_up in room_state.ui.inventory.inventory
     assert not picked_up.visible
     assert not picked_up.clickable
+
+
+def test_hide_object_hides_the_target_prop() -> None:
+    prop = PropData(
+        id="hidden",
+        description="A hidden prop.",
+        image=props.STUDIO.image,
+        position=(100, 100),
+        interactions=(InteractionData(verb=Verb.INTERACT, effects=(HideObject(),)),),
+    )
+    room_state = make_room_state(RoomData(id="hide_room", description="A room.", props=(prop,)))
+    hidden = room_state.room.props[0]
+
+    click(room_state, hidden.rect.center)
+
+    assert not hidden.visible
+    assert not hidden.clickable
+
+
+def test_hide_object_hides_the_target_character() -> None:
+    character = CharacterData(
+        description="An NPC.",
+        image=Images.MC_IDLE,
+        position=(100, 100),
+        id="npc",
+        interactions=(InteractionData(verb=Verb.INTERACT, effects=(HideObject(),)),),
+    )
+    room_state = make_room_state(
+        RoomData(id="hide_character_room", description="A room with a character.", characters=(character,))
+    )
+    hidden = room_state.room.characters[0]
+
+    click(room_state, hidden.rect.center)
+
+    assert not hidden.visible
+    assert not hidden.clickable
 
 
 def test_character_click_dispatches_its_interaction(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -598,6 +635,22 @@ def test_pick_up_definition_survives_editor_source_generation() -> None:
     ast.parse(updated)
     assert "PickUp()" in updated
     assert "from my_game.werewolf.interactions.definitions import InteractionData, PickUp, Verb" in updated
+
+
+def test_hide_object_definition_survives_editor_source_generation() -> None:
+    prop = PropData(
+        id="hidden",
+        description="A hidden prop.",
+        image=Images.CHAINS_1,
+        interactions=(InteractionData(verb=Verb.INTERACT, effects=(HideObject(),)),),
+    )
+    room = replace(RoomData(id="test_room", description="Test room."), props=(prop,))
+
+    updated = update_room_source("ROOM = None\n", {"ROOM": room})
+
+    ast.parse(updated)
+    assert "HideObject()" in updated
+    assert "from my_game.werewolf.interactions.definitions import HideObject, InteractionData, Verb" in updated
 
 
 def test_selected_item_condition_routes_merchant_coin_offer() -> None:

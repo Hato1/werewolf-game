@@ -135,6 +135,13 @@ class PickUp(Effect):
 
 
 @dataclass(frozen=True)
+class HideObject(Effect):
+    """Hide the target prop or character from the room."""
+
+    # No fields: the target is the prop or character the interaction was dispatched on.
+
+
+@dataclass(frozen=True)
 class ChangeRoom(Effect):
     """Move the player to the room with the given ID."""
 
