@@ -16,6 +16,7 @@ from my_game.werewolf.interactions.definitions import (
     WalkDirection,
     WalkTo,
 )
+from my_game.werewolf.room import props
 from my_game.werewolf.room.loaders import CharacterData, NamedPointData, PropData, RegionData, RoomData
 
 TEST_ROOM = RoomData(
@@ -164,46 +165,8 @@ TOWN_ENTRANCE = RoomData(
             background=True,
             behind_area=None,
         ),
-        PropData(
-            id="ammo",
-            description="Flintlock Ammo",
-            image=Images.AMMO_2,
-            normal_image=None,
-            position=(348, 127),
-            visible=True,
-            clickable=True,
-            clickable_area=None,
-            scale=0.5,
-            size=None,
-            parallax=0.0,
-            draw_order=0,
-            baseline=0,
-            walk_to_interact=False,
-            interactions=(),
-            main_light_image=None,
-            background=False,
-            behind_area=None,
-        ),
-        PropData(
-            id="supplies",
-            description="traveler's supplies",
-            image=Images.SUPPLIES1,
-            normal_image=None,
-            position=(363, 123),
-            visible=True,
-            clickable=True,
-            clickable_area=None,
-            scale=1.0,
-            size=None,
-            parallax=0.0,
-            draw_order=0,
-            baseline=0,
-            walk_to_interact=True,
-            interactions=(),
-            main_light_image=None,
-            background=False,
-            behind_area=None,
-        ),
+        props.AMMO,
+        props.SUPPLIES,
         PropData(
             id="oil jug",
             description="A jug of lamp oil",
@@ -376,7 +339,11 @@ TOWN_ENTRANCE = RoomData(
                         ),
                     ),
                     priority=10,
-                    conditions=(SelectedItemIs(item_id="coins"),),
+                    conditions=(
+                        SelectedItemIs(
+                            item_id="coins",
+                        ),
+                    ),
                     once=False,
                 ),
                 InteractionData(
@@ -571,8 +538,13 @@ WOODS = RoomData(
                     verb=Verb.INTERACT,
                     effects=(
                         WalkTo(),
-                        SetFlag(flag="woods_body_found", value=True),
-                        Describe(),
+                        SetFlag(
+                            flag="woods_body_found",
+                            value=True,
+                        ),
+                        Describe(
+                            text=None,
+                        ),
                     ),
                     priority=0,
                     conditions=(),
@@ -692,18 +664,34 @@ WOODS = RoomData(
                             room_id="town_hall_interior",
                             entry_point="from_townhall_exterior_to_townhall_interior",
                         ),
-                        SetFlag("ch_1", value=False),
-                        SetFlag("ch_2", value=True),
-                        EnterDialogue(DialogueFile.MAYOR, "found_body"),
+                        SetFlag(
+                            flag="ch_1",
+                            value=False,
+                        ),
+                        SetFlag(
+                            flag="ch_2",
+                            value=True,
+                        ),
+                        EnterDialogue(
+                            dialogue=DialogueFile.MAYOR,
+                            dialogue_entry_point="found_body",
+                        ),
                     ),
                     priority=20,
                     conditions=(
                         AllOf(
-                            (
-                                FlagIs(flag="woods_body_found"),
-                                HasItem(item_id="pie tin"),
-                                HasItem(item_id="box of coins"),
-                            )
+                            conditions=(
+                                FlagIs(
+                                    flag="woods_body_found",
+                                    value=True,
+                                ),
+                                HasItem(
+                                    item_id="pie tin",
+                                ),
+                                HasItem(
+                                    item_id="box of coins",
+                                ),
+                            ),
                         ),
                     ),
                     once=True,
@@ -723,11 +711,18 @@ WOODS = RoomData(
                     priority=10,
                     conditions=(
                         AllOf(
-                            (
-                                FlagIs(flag="woods_body_found"),
-                                HasItem(item_id="pie tin"),
-                                HasItem(item_id="box of coins"),
-                            )
+                            conditions=(
+                                FlagIs(
+                                    flag="woods_body_found",
+                                    value=True,
+                                ),
+                                HasItem(
+                                    item_id="pie tin",
+                                ),
+                                HasItem(
+                                    item_id="box of coins",
+                                ),
+                            ),
                         ),
                     ),
                     once=False,
@@ -766,6 +761,18 @@ WOODS = RoomData(
             light_z_position=-1.0,
             light_color=(1.0, 0.7, 0.1),
             light_intensity=0.0125,
+            light_flicker_intensity=0.1,
+            light_radius=0.5,
+        ),
+        NamedPointData(
+            id="enter_woods_from_inn",
+            description="New point",
+            position=(475, 188),
+            interactions=(),
+            light_index=-1,
+            light_z_position=0.9,
+            light_color=(1.0, 0.7, 0.1),
+            light_intensity=1,
             light_flicker_intensity=0.1,
             light_radius=0.5,
         ),
@@ -1185,11 +1192,22 @@ INN_EXTERIOR = RoomData(
                         ),
                         ChangeRoom(
                             room_id="Woods Room",
-                            entry_point=None,
+                            entry_point="enter_woods_from_inn",
                         ),
                     ),
                     priority=10,
-                    conditions=(AllOf((HasItem(item_id="supplies"), HasItem(item_id="ammo"))),),
+                    conditions=(
+                        AllOf(
+                            conditions=(
+                                HasItem(
+                                    item_id="supplies",
+                                ),
+                                HasItem(
+                                    item_id="ammo",
+                                ),
+                            ),
+                        ),
+                    ),
                     once=False,
                 ),
                 InteractionData(
