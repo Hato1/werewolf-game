@@ -76,9 +76,7 @@ class Inventory:
             logger.warning("Tried to remove item not found in inventory", item=item.id)
 
     def clear(self) -> None:
-        print("clearing inventory")
         self.inventory.clear()
-        print(self.inventory)
         self.selected = None
 
     def get_selected_item(self) -> Prop | None:

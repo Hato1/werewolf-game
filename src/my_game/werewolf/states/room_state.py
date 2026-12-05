@@ -81,6 +81,7 @@ def apply_special_logic_after_dialogue(room_state: RoomState, code: DialogueRetu
                 room_state.transition_data.flags.set("ch_3", value=True)
             room_state.ui.inventory.clear()
             room_state.change_room(rooms.CHURCH_SHED, entry_point="from_cemetary_to_shed")
+            room_state.enter_dialogue_state(DialogueFile.PROLOGUE, "shed")
 
     # if room_state.flags.get("ch_3") and not room_state.flags.get("first_tf") and room_state.room.id != rooms.CHURCH_SHED.id:
     #     room_state.flags.set("first_tf", value=True)
