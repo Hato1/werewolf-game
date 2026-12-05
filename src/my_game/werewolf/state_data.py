@@ -5,8 +5,9 @@ from enum import StrEnum, auto
 
 from my_game.core.state_manager import TransitionData
 from my_game.werewolf.assets import DialogueFile
+from my_game.werewolf.controllers.dialogue_return_code import DialogueReturnCode
 from my_game.werewolf.interactions.flags import Flags
-from my_game.werewolf.room.models import Prop, Room
+from my_game.werewolf.room.models import Room
 
 
 class WerewolfState(StrEnum):
@@ -31,4 +32,4 @@ class WerewolfTransitionData(TransitionData):
     # Dialogue
     dialogue: DialogueFile | None = None
     dialogue_entry_point: str | None = None
-    prop_used: Prop | None = None
+    dialogue_return_code: DialogueReturnCode | None = None

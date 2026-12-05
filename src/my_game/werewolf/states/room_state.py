@@ -15,6 +15,7 @@ from my_game.core.logger import get_logger
 from my_game.core.renderer import Renderer
 from my_game.core.state_manager import State
 from my_game.werewolf.assets import DialogueFile, Fonts
+from my_game.werewolf.controllers.dialogue_return_code import DialogueReturnCode
 from my_game.werewolf.controllers.sound import SoundPlayer
 from my_game.werewolf.inputs import Action
 from my_game.werewolf.interactions.definitions import ChangeRoom, ObjectKind, Verb, WalkDirection
@@ -40,6 +41,47 @@ def get_object_kind(target: object) -> ObjectKind:
         return ObjectKind.REGION
     else:
         raise TypeError(f"Unsupported type {type(target)} from given target: {target}")
+
+
+def hide_object_in_room(room: Room, object_id: str) -> None:
+    for prop in room.props:
+        if prop.id == object_id:
+            prop.visible = False
+    # for character in room.characters:
+    #     if character.id == object_id:
+    #         character.visible = False
+
+
+def apply_special_logic_after_dialogue(room_state: RoomState, code: DialogueReturnCode | None) -> None:
+    """Apply any special logic needed after returning from a dialogue state."""
+    match code:
+        case DialogueReturnCode.PEDDLER_TRADE:
+            room_state.ui.inventory.remove_item(props.COINS)
+            room_state.ui.inventory.add_item(props.AMMO)
+            room_state.ui.inventory.add_item(props.SUPPLIES)
+            hide_object_in_room(room_state.room, "ammo")
+            hide_object_in_room(room_state.room, "supplies")
+        case DialogueReturnCode.MAYOR_CONFRONTATION:
+            room_state.flags.set("mayor_confronted", value=True)
+            town_entrance = Room.registry[rooms.TOWN_ENTRANCE]
+            for prop in town_entrance.props:
+                if prop.id == "peddler_cart":
+                    prop.visible = False
+            # for character in town_entrance.characters:
+            # if character.id == "peddler":
+            #     character.visible = False
+
+    # if room_state.flags.get("ch_3") and not room_state.flags.get("first_tf") and room_state.room.id != rooms.CHURCH_SHED.id:
+    #     room_state.flags.set("first_tf", value=True)
+    #     room_state.next_state = WerewolfState.CUTSCENE
+    #     room_state.done = True
+
+    # if start == "mayor_confrontation":
+    #     ...
+    #     # Hide peddler & his cart.
+    #     # Set Act 2.
+
+    room_state.transition_data.dialogue_return_code = None
 
 
 class RoomState(State[WerewolfState, WerewolfTransitionData]):
@@ -100,13 +142,9 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
             self.ui.inventory.add_item(props.COINS)
             self.ui.inventory.add_item(props.GUN)
             transition_data.reset_player = False
-        if self.flags.get("get_wares"):
-            for p in self.ui.inventory.inventory:
-                if p.id == props.COINS.id:
-                    self.ui.inventory.remove_item(p)
-            self.ui.inventory.add_item(props.AMMO)
-            self.ui.inventory.add_item(props.SUPPLIES)
-            self.flags.set("get_wares", value=False)
+        if transition_data.previous_state == WerewolfState.DIALOGUE:
+            # Handle any special logic when coming from a dialogue state, if needed.
+            apply_special_logic_after_dialogue(self, self.transition_data.dialogue_return_code)
         self._apply_player_variant()
         self.room.on_enter(renderer)
         self._reset_proximity_state()
@@ -154,11 +192,6 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
         self._reset_proximity_state()
         if self.room.music:
             SoundPlayer.play_music(self.room.music)
-
-        if self.flags.get("ch_3") and not self.flags.get("first_tf") and self.room.id != rooms.CHURCH_SHED.id:
-            self.flags.set("first_tf", value=True)
-            self.next_state = WerewolfState.CUTSCENE
-            self.done = True
 
     def _reset_proximity_state(self) -> None:
         """Forget transient proximity state, treating points at the player's feet as occupied."""

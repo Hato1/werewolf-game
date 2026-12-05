@@ -8,6 +8,7 @@ from my_game.core.renderer import DummyRenderer, Renderer
 from my_game.core.state_manager import State
 from my_game.werewolf.assets import DialogueFile, Fonts, Images, Sounds
 from my_game.werewolf.controllers.dialogue import DialogueParser, Line
+from my_game.werewolf.controllers.dialogue_return_code import DialogueReturnCode
 from my_game.werewolf.controllers.dialogue_selector import DialogueSelector
 from my_game.werewolf.controllers.sound import SoundPlayer
 from my_game.werewolf.inputs import Action
@@ -353,14 +354,19 @@ class DialogueView(State[WerewolfState, WerewolfTransitionData]):
             self.transition_data.flags.set("ch_1", value=True)
 
         self.first_node = DialogueSelector.get_start(
-            self.transition_data.dialogue, self.transition_data.flags, None, self.transition_data.dialogue_entry_point
+            self.transition_data.dialogue, self.transition_data.flags, self.transition_data.dialogue_entry_point
         )
 
         self.dialogue_parser.set_node(self.first_node)
         self.next_line()
 
     def exit(self) -> WerewolfTransitionData:
-        return self.transition_data
+        logger.info("Exiting dialogue state with entry point: %s", self.transition_data.dialogue_entry_point)
+        self.transition_data.dialogue_return_code = None
+        if self.transition_data.dialogue_entry_point == "coins_offered":
+            logger.info("Setting dialogue return code to PEDDLER_TRADE")
+            self.transition_data.dialogue_return_code = DialogueReturnCode.PEDDLER_TRADE
+        return super().exit()
 
     def get_flag(self, flag):
         if not self.transition_data.flags or flag not in self.transition_data.flags.values:

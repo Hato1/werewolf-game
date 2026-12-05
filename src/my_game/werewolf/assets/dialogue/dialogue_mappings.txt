@@ -28,5 +28,5 @@ Heug.yarn
 	generic_item_offered
 	default_act_1
 	default_act_2
-	transformation cutscene (change player portrait, idle & walk) (add cutscene state?)
 	escaped_town (Afterwards display 'to be continued' and return to main menu or credits)
+transformation cutscene (change player portrait, idle & walk) (add cutscene state?)

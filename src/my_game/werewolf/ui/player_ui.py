@@ -67,9 +67,13 @@ class Inventory:
             item = Prop.from_prop_data(item)
         self.inventory.append(item)
 
-    def remove_item(self, item: Prop) -> None:
-        if item in self.inventory:
-            self.inventory.remove(item)
+    def remove_item(self, item: Prop | PropData) -> None:
+        for i in self.inventory:
+            if item.id == i.id:
+                self.inventory.remove(i)
+                break
+        else:
+            logger.warning("Tried to remove item not found in inventory", item=item.id)
 
     def get_selected_item(self) -> Prop | None:
         return self.selected
