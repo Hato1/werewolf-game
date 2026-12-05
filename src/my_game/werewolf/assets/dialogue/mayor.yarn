@@ -176,6 +176,8 @@ Mayor: She didn't give a motive for what she did. Think she got a little... over
 player: With the wounds on the taxman matching more a beast, she is likely a werewolf. Why did you not tell me this, especially since you were aware of it?
 
 Mayor: To give you time to catch on and leave...
+
+<<jump reveal>>
 ===
 
 title: incorrect
@@ -191,6 +193,24 @@ Mayor: While you were struggling to find the guilty party, they came to me and c
 player: So the nun was the werewolf; And the reason you are telling me this?
 
 Mayor: Because it matters no more if you know.
+
+<<jump reveal>>
+===
+
+title: reveal
+---
+player: [Before I can ask for clarification on the mayor's words, I stare in shock as the form of the mayor begins to shift. Her grey hair melding into fur as she gains some of her lost height from the years, then more for good measure. Her kind eyes replaced with a predator's hungry stare.]
+player: [I run out the door of the hall into the town center where I hear a piercing howl. Then another, then several more. Doors are flung open as the places around me reveal more and more beasts, blocking my every escape and quickly closing in.]
+-> Fire gun
+<<jump fire_gun>>
+-> Don't fire gun
+player: [The pack soon surrounds me on all sides, a pack of growling wolf women, all towering above my height. I could see the resemblances to the many faces of the town and knew this would not end well. I go to say something but am hit hard from behind; I would try to guess what it is, but my head is rushing towards the...]
+===
+
+title: fire_gun
+---
+player: [I raise my family's flintlock and blast one of them, hoping to at least knock one down long enough to escape. But whichever of the beasts I fired it at had not even flinched. Couldn't tell if I had even missed until I saw them close the distance further and reveal the ball matted into their fur, the thing not even piercing the skin.]
+player: [The pack soon surrounds me on all sides, a pack of growling wolf women, all towering above my height. I could see the resemblances to the many faces of the town and knew this would not end well. I go to say something but am hit hard from behind; I would try to guess what it is, but my head is rushing towards the...]
 ===
 
 
