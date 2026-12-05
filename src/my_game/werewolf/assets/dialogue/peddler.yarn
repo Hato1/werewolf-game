@@ -1,25 +1,23 @@
-title: Start
----
-Peddler: Well, that all then? Best of luck on yer hunt, lad.
-===
-
-title: Item
----
-player: [I shouldn't show this to him... He'd just think I was trying to sell it.]
-===
-
 title: default_act_1
 ---
 Peddler: Evening. I was just gettin' ready to pack up. Need anything?
 player: [Now where did I put my coin purse...]
 ===
 
-title: Pre-Mayor
----
-player: [I see a few things on the man's cart I need, but It's best I talk to the Mayor first.]
-===
-
 title: generic_item_offered
 ---
 Peddler: I'm not looking to buy this at the moment
+===
+
+title: coins_offered
+---
+player: [I spend some time bartering with the man before eventually coming to an agreement.]
+player: [He hands me a bag of munitions, along with a horn of gunpowder, and two small bags containing tobacco leaves and salt.]
+player: [Glancing at his cart once more, I catch sight of a jar filled with lantern oil sitting off to the side, away from his wares.]
+Peddler: Will that be all, lad?
+player: [The merchant tucks away the pouch of coins I handed him.]
+player: Not quite. How much for some lantern oil, good sir? [I point to the oil reservoir.]
+Peddler: Sorry, 's not for sale I'm afraid. Not enough to travel back once the day sets, see.
+player: [he apologizes, before continuing to prepare for his departure.]
+player: Strange for a merchant to refuse a sale like that. The canister looked full enough. Not to mention he didn't even bother to check it. I don't need it desparately though...
 ===

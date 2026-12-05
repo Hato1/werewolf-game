@@ -802,4 +802,4 @@ def test_woods_exit_takes_prepared_player_to_mayor_confrontation(monkeypatch: py
     assert room_state.room.id == "town_hall_interior"
     assert room_state.next_state == WerewolfState.DIALOGUE
     assert room_state.transition_data.dialogue == DialogueFile.MAYOR
-    assert room_state.transition_data.dialogue_entry_point == "mayor_confrontation"
+    assert room_state.transition_data.dialogue_entry_point == "found_body"

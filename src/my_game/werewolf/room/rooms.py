@@ -16,6 +16,7 @@ from my_game.werewolf.interactions.definitions import (
     WalkDirection,
     WalkTo,
 )
+from my_game.werewolf.room import props
 from my_game.werewolf.room.loaders import CharacterData, NamedPointData, PropData, RegionData, RoomData
 
 TEST_ROOM = RoomData(
@@ -164,46 +165,8 @@ TOWN_ENTRANCE = RoomData(
             background=True,
             behind_area=None,
         ),
-        PropData(
-            id="ammo",
-            description="Flintlock Ammo",
-            image=Images.AMMO_2,
-            normal_image=None,
-            position=(348, 127),
-            visible=True,
-            clickable=True,
-            clickable_area=None,
-            scale=0.5,
-            size=None,
-            parallax=0.0,
-            draw_order=0,
-            baseline=0,
-            walk_to_interact=False,
-            interactions=(),
-            main_light_image=None,
-            background=False,
-            behind_area=None,
-        ),
-        PropData(
-            id="supplies",
-            description="traveler's supplies",
-            image=Images.SUPPLIES1,
-            normal_image=None,
-            position=(363, 123),
-            visible=True,
-            clickable=True,
-            clickable_area=None,
-            scale=1.0,
-            size=None,
-            parallax=0.0,
-            draw_order=0,
-            baseline=0,
-            walk_to_interact=True,
-            interactions=(),
-            main_light_image=None,
-            background=False,
-            behind_area=None,
-        ),
+        props.AMMO,
+        props.SUPPLIES,
         PropData(
             id="oil jug",
             description="A jug of lamp oil",
@@ -376,7 +339,11 @@ TOWN_ENTRANCE = RoomData(
                         ),
                     ),
                     priority=10,
-                    conditions=(SelectedItemIs(item_id="coins"),),
+                    conditions=(
+                        SelectedItemIs(
+                            item_id="coins",
+                        ),
+                    ),
                     once=False,
                 ),
                 InteractionData(
@@ -571,8 +538,13 @@ WOODS = RoomData(
                     verb=Verb.INTERACT,
                     effects=(
                         WalkTo(),
-                        SetFlag(flag="woods_body_found", value=True),
-                        Describe(),
+                        SetFlag(
+                            flag="woods_body_found",
+                            value=True,
+                        ),
+                        Describe(
+                            text=None,
+                        ),
                     ),
                     priority=0,
                     conditions=(),
@@ -626,7 +598,20 @@ WOODS = RoomData(
             draw_order=0,
             baseline=0,
             walk_to_interact=False,
-            interactions=(),
+            interactions=(
+                InteractionData(
+                    verb=Verb.INTERACT,
+                    effects=(
+                        WalkTo(
+                            can_cancel_walk=False,
+                        ),
+                        PickUp(),
+                    ),
+                    priority=0,
+                    conditions=(),
+                    once=False,
+                ),
+            ),
             main_light_image=None,
             background=False,
             behind_area=None,
@@ -652,7 +637,7 @@ WOODS = RoomData(
             behind_area=None,
         ),
         PropData(
-            id="prop_6",
+            id="clouds",
             description="clouds",
             image=Images.BACKGROUND_CLOUDS,
             normal_image=None,
@@ -694,17 +679,24 @@ WOODS = RoomData(
                         ),
                         EnterDialogue(
                             dialogue=DialogueFile.MAYOR,
-                            dialogue_entry_point="mayor_confrontation",
+                            dialogue_entry_point="found_body",
                         ),
                     ),
                     priority=20,
                     conditions=(
                         AllOf(
-                            (
-                                FlagIs(flag="woods_body_found"),
-                                HasItem(item_id="pie tin"),
-                                HasItem(item_id="box of coins"),
-                            )
+                            conditions=(
+                                FlagIs(
+                                    flag="woods_body_found",
+                                    value=True,
+                                ),
+                                HasItem(
+                                    item_id="pie tin",
+                                ),
+                                HasItem(
+                                    item_id="box of coins",
+                                ),
+                            ),
                         ),
                     ),
                     once=True,
@@ -724,11 +716,18 @@ WOODS = RoomData(
                     priority=10,
                     conditions=(
                         AllOf(
-                            (
-                                FlagIs(flag="woods_body_found"),
-                                HasItem(item_id="pie tin"),
-                                HasItem(item_id="box of coins"),
-                            )
+                            conditions=(
+                                FlagIs(
+                                    flag="woods_body_found",
+                                    value=True,
+                                ),
+                                HasItem(
+                                    item_id="pie tin",
+                                ),
+                                HasItem(
+                                    item_id="box of coins",
+                                ),
+                            ),
                         ),
                     ),
                     once=False,
@@ -767,6 +766,18 @@ WOODS = RoomData(
             light_z_position=-1.0,
             light_color=(1.0, 0.7, 0.1),
             light_intensity=0.0125,
+            light_flicker_intensity=0.1,
+            light_radius=0.5,
+        ),
+        NamedPointData(
+            id="enter_woods_from_inn",
+            description="New point",
+            position=(475, 188),
+            interactions=(),
+            light_index=-1,
+            light_z_position=0.9,
+            light_color=(1.0, 0.7, 0.1),
+            light_intensity=1,
             light_flicker_intensity=0.1,
             light_radius=0.5,
         ),
@@ -1186,11 +1197,22 @@ INN_EXTERIOR = RoomData(
                         ),
                         ChangeRoom(
                             room_id="Woods Room",
-                            entry_point=None,
+                            entry_point="enter_woods_from_inn",
                         ),
                     ),
                     priority=10,
-                    conditions=(AllOf((HasItem(item_id="supplies"), HasItem(item_id="ammo"))),),
+                    conditions=(
+                        AllOf(
+                            conditions=(
+                                HasItem(
+                                    item_id="supplies",
+                                ),
+                                HasItem(
+                                    item_id="ammo",
+                                ),
+                            ),
+                        ),
+                    ),
                     once=False,
                 ),
                 InteractionData(
@@ -2821,23 +2843,14 @@ CHURCH_SHED = RoomData(
             description="A door handle",
             image=Images.DOOR_HANDLE2,
             normal_image=None,
-            position=(220, 137),
+            position=(211, 138),
             visible=True,
             clickable=True,
-            clickable_area=(
-                (250, 176),
-                (252, 174),
-                (250, 165),
-                (245, 162),
-                (242, 162),
-                (237, 166),
-                (236, 171),
-                (242, 174),
-            ),
+            clickable_area=None,
             scale=1.0,
             size=None,
             parallax=0.0,
-            draw_order=0,
+            draw_order=1,
             baseline=0,
             walk_to_interact=False,
             interactions=(
@@ -2855,7 +2868,7 @@ CHURCH_SHED = RoomData(
         ),
         PropData(
             id="hook",
-            description="A hook.",
+            description="A hook of some sort. It's too high to reach.",
             image=Images.INTERACTABLE_SHED_HOOK,
             normal_image=Images.PROPS_NORMALS_INTERACTABLE_SHED_HOOK_NN,
             position=(262, 36),
@@ -2865,7 +2878,7 @@ CHURCH_SHED = RoomData(
             scale=1.0,
             size=None,
             parallax=0.0,
-            draw_order=0,
+            draw_order=1,
             baseline=0,
             walk_to_interact=False,
             interactions=(),
@@ -2875,7 +2888,7 @@ CHURCH_SHED = RoomData(
         ),
         PropData(
             id="chest",
-            description="A chest",
+            description="A chest... it's locked.",
             image=Images.CHEST_1,
             normal_image=None,
             position=(251, 140),
@@ -2885,7 +2898,7 @@ CHURCH_SHED = RoomData(
             scale=1.0,
             size=None,
             parallax=0.0,
-            draw_order=0,
+            draw_order=1,
             baseline=0,
             walk_to_interact=False,
             interactions=(),
@@ -2898,17 +2911,30 @@ CHURCH_SHED = RoomData(
             description="Some dirty rags.",
             image=Images.RAGS_1,
             normal_image=None,
-            position=(249, 110),
+            position=(202, 137),
             visible=True,
             clickable=True,
-            clickable_area=((252, 142), (268, 150), (292, 150), (300, 140), (283, 131), (262, 134)),
+            clickable_area=None,
             scale=1.0,
             size=None,
             parallax=0.0,
-            draw_order=0,
+            draw_order=3,
             baseline=0,
             walk_to_interact=False,
-            interactions=(),
+            interactions=(
+                InteractionData(
+                    verb=Verb.INTERACT,
+                    effects=(
+                        PickUp(),
+                        Describe(
+                            text="There's something under these rags.",
+                        ),
+                    ),
+                    priority=0,
+                    conditions=(),
+                    once=False,
+                ),
+            ),
             main_light_image=None,
             background=False,
             behind_area=None,
@@ -2921,7 +2947,7 @@ CHURCH_SHED = RoomData(
             description="from_shed_to_graveyard",
             polygon=((113, 206), (146, 185), (98, 183), (96, 206)),
             draw_order=0,
-            clickable=True,
+            clickable=False,
             interactions=(
                 InteractionData(
                     verb=Verb.ENTER,
@@ -2945,14 +2971,14 @@ CHURCH_SHED = RoomData(
             draw_order=0,
             clickable=False,
             interactions=(),
-            walkable_area=False,
+            walkable_area=True,
         ),
     ),
     points=(
         NamedPointData(
             id="from_cemetary_to_shed",
             description="New point",
-            position=(192, 195),
+            position=(208, 191),
             interactions=(),
             light_index=-1,
             light_z_position=0.9,

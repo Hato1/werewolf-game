@@ -1,92 +1,122 @@
 title: default_act_1
 ---
 -> Ask about the night the Taxman disappeared
-<<detour Taxman>>
+<<detour taxman>>
 -> Ask about the lack of men
-<<detour Men>>
+<<detour men>>
 -> Exit
-<<jump Done>>
-<<jump Start>>
+<<jump done_ch1>>
+<<jump default_act_1>>
 ===
 
-title: Ask_Lantern
+title: default_act_2
 ---
--> Ask about the night the Taxman disappeared
-<<detour Taxman>>
--> Ask about the lack of men
-<<detour Men>>
--> Ask about the merchant
-<<detour Merchant>>
+-> Alibi
+<<detour alibi>>
+-> Did the Tax Collector treat anyone harshly?
+<<detour tax_harsh>>
+-> Know anything about this pie tin?
+<<detour pie_tin>>
+-> I think I know who the killer is.
+<<jump mayor_confrontation>>
 -> Exit
-<<jump Done>>
-<<jump Start>>
+<<jump done_ch2>>
+<<jump default_act_2>>
 ===
 
-title: Taxman
+title: generic_item_offered
+---
+Mayor: I don't know what to do with this
+===
+
+title: found_body
+---
+Mayor: So you found some evidence of the killer?
+Mayor: Come talk to me when you're ready to make a judgement call, and I and the townsfolk should be happy to answer any questions you have in the meantime.
+<<jump default_act_2>>
+===
+
+
+
+title: taxman
 ---
 player: What do you recall about the night the taxman disappeared? Spare no detail.
-
 Mayor: Well, I'm afraid I don't know much. You see, I spent most of the night in my office. He'd collected earlier that morning, so I had a number of papers that needed filing. Routine documents and records, and the like that I have to file each time dues are collected.
-
 player: [I suppose I'll have to ask her about those documents later.]
-
 player: So, he disappeared on the same day he arrived... When did you first see the man?
-
 Mayor: Oh, I suppose it would have been when he visited the town hall to collect his dues.
-
 player: [You suppose?]
-
 Mayor: I knew the man was scheduled to arrive today, so I spent the morning in my office, waiting. I believe he arrived around [1:30 in the afternoon] We spoke for about an hour, then he left. Didn't see him after that, but I'm told he visited the church and the pub.
-
 Mayor: If you want the finer details, I'd have to refer you to Charlotte or Sister Artemisia. Charlotte's the tavern-keep in charge of the Broken Tooth. It's been closed since the disappearance, but she should still be there at this hour. Sister Artemisia rarely leaves the church, so she'll be easy to find as well. 
-
 player:I'll make sure to check in with them, then.
 ===
 
-title: Men
+title: men
 ---
 player: So far, I haven't noticed a single man here, save the merchant outside. Why is that?
-
 Mayor: You see, when the draft came, our village was particularly unlucky, and a large majority of our men were enlisted. And then, about a year ago, those who were left went on a hunting party to slay the Beast of Temerev. Hayman's the only one left now.
-
 player:I see... But why send all the village's men on a hunting party? That seems rather ill-advised.
-
 Mayor: Oh, well you see...
-
 Mayor: To be honest, I couldn't tell you. It was organized by the previous mayor. Always acted without thinking, that man. Not sure what went through his head, probably thought they could take the beast by surprise.
-
 player: [Yet still, a mayor should know not to risk the lives of the last men in his village... Well, there are more pressing matters at hand right now.]
-
 player: I see. Thank you.
-
 player: [Well, if that's true, that certainly explains some things.]
 ===
 
-title: Merchant
----
-player: What's the deal with that merchant I saw on the edge of town? He seems rather paranoid.
-
-Mayor: Oh, that'd be Sellsworth. His full name is Hayman Sellsworth, he's a traveling merchant. He has a hut right on the edge of town, though he only stays there when he's not out peddling his wares elsewhere. You probably saw his house on the way here. As for his nature the man's just a bit skeptical by nature is all. I suppose it takes a certain fastidiousness to make it as a merchant.
-
-player: He was packing up his cart when I arrived, he seemed in a rush to leave... Rather strange for a merchant to pack up and leave right as a potential customer arrives.
-
-Mayor: I suppose so... Perhaps he was a bit on edge after what happened to the taxman.
-
-player: [I'll have to ask the man myself later.]
-
-<<jump Done>>
-===
-
-title: Done
+title: done_ch1
 ---
 Mayor: Well then, is that all? I hate to rush off, especially given the situation, but I have much work to do. This whole debacle has put a lot on my plate.
-
 player: [That's probably enough to go off of for now. I may have more questions for her later, though. ]
-
 player: Yes, of course. I'd hate to keep you from your duties.
-
 Mayor: Thank you kindly.
 ===
+
+
+
+title: alibi
+---
+player: With the other things out of the way, I should ask you, where we you the night the tax collector was last seen?
+Mayor: Oh, just in my office. I still had a lot of paperwork to do after the man left. Routine documents and records.
+player:(Thinking) That lines up with what she said earlier.
+player: Would you mind showing me those documents?
+Mayor: Why would you need to see them?
+player: There may be a clue there somewhere.
+Mayor: Those documents are supposed to be confidential. Oh, but I suppose these are special circumstances.
+player: [She walks over to her desk and pulls open a drawer, procuring a small, but not insignificant, pile of papers.]
+Mayor: Here you are. Take whatever time you need. I can't let you take them outside, though. I'm sure you can understand.
+player: Yes, of course. Thank you. I'll go through them now.
+player: [I spend a time sifting through the documents, looking for something that could be helpful...]
+player: [Hmm... town occupants... business levies... interest... Everything seems in place.]
+player: [Ah, it says here that the total sum was paid without issue... Hmm... Surely there's something helpful here.]
+player: (Thinking) Date collected, as expected, time collected, 5:40 in the afternoon. And the latest  recorded I could find was 9:30 in the afternoon...
+player: [I skim through the stack one last time, finding nothing, and hand back the documents, thanking her.]
+player: Do you recall seeing anyone else that night?
+Mayor: Of course! Charlotte dropped off a bit of bread for me at around half past 6. M came by a few minutes later to drop off a desk she fixed up.
+Mayor: Sister Artemisia stopped by to accept some donations for the church that had been left at my office. I believe that's all.
+player: Alright, that was quite helpful. Thank you.
+===
+
+title: tax_harsh
+---
+player: Has the tax collector acted untoward anyone in the village, to your recollection?
+Mayor: Not that I can recall. He seemed a bit grumpy by the time he left, but filing and collecting finances all day will do that to you. He certainly wasn't unpleasant at the very least.
+player: That's helpful. Thank you.
+===
+
+title: pie_tin
+---
+player: Know anything about this pie tin?
+Mayor: Ahh, that looks a bit like one of Charlotte's. Couldn't say for sure, though, I'm afraid.
+player: Thank you.
+===
+
+title: done_ch2
+---
+Mayor: Good Luck on your search for the beast, Hunter.
+player: [She returns to her duties, leaving me to mine.]
+
+===
+
 
 
 title: mayor_intro
@@ -112,7 +142,70 @@ Mayor: There's the Inn; Charlotte should be wrapping up cleaning soon so if you 
 player: [She seems to be hurrying me along now.]
 ===
 
-title: generic_item_offered
+
+
+title: mayor_confrontation
 ---
-Mayor: I don't know what to do with this
+player: I have spoken enough with the town to make a call and it is this.
+
+-> It is the Groundskeeper.
+<<jump incorrect>>
+-> It is the Innkeeper.
+<<jump incorrect>>
+-> It is you, the Mayor.
+<<jump incorrect>>
+-> It is the Nun.
+<<jump correct>>
+===
+
+title: correct
+---
+player: [The mayor sighs a sad resignation.]
+Mayor: An unfortunate thing. She has pledged herself to peace for many years. Such a shame to hear that.
+
+player: [I pause as she says this, then point an accusing finger at her.]
+player: So you are aware?
+
+Mayor: I became aware when you told me and learned of their error while you were talking to another of the villagers.
+player: [Her eyes gaze out the window longingly.]
+
+player: May I ask why she did?
+
+Mayor: She didn't give a motive for what she did. Think she got a little... overprotective of the village.
+
+player: With the wounds on the taxman matching more a beast, she is likely a werewolf. Why did you not tell me this, especially since you were aware of it?
+
+Mayor: To give you time to catch on and leave...
+===
+
+title: incorrect
+---
+player: [The mayor frowns a little, Disappointed with my deductive reasoning.]
+Mayor: Come now, sir hunter. That's simply preposterous. I had already vouched for their innocence when you asked me prior. I can see a good amount from my window here. Except for the Sister.
+
+player: So you learned who it was? Or knew all along!?
+player: [I point a finger at her accusingly.]
+
+Mayor: While you were struggling to find the guilty party, they came to me and confessed their error, knowing it was only a matter of time before suspicions rose for the village.
+
+player: So the nun was the werewolf; And the reason you are telling me this?
+
+Mayor: Because it matters no more if you know.
+===
+
+
+
+title: merchant
+---
+player: What's the deal with that merchant I saw on the edge of town? He seems rather paranoid.
+
+Mayor: Oh, that'd be Sellsworth. His full name is Hayman Sellsworth, he's a traveling merchant. He has a hut right on the edge of town, though he only stays there when he's not out peddling his wares elsewhere. You probably saw his house on the way here. As for his nature the man's just a bit skeptical by nature is all. I suppose it takes a certain fastidiousness to make it as a merchant.
+
+player: He was packing up his cart when I arrived, he seemed in a rush to leave... Rather strange for a merchant to pack up and leave right as a potential customer arrives.
+
+Mayor: I suppose so... Perhaps he was a bit on edge after what happened to the taxman.
+
+player: [I'll have to ask the man myself later.]
+
+<<jump Done>>
 ===

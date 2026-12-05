@@ -8,6 +8,8 @@ from my_game.core.renderer import DummyRenderer, Renderer
 from my_game.core.state_manager import State
 from my_game.werewolf.assets import DialogueFile, Fonts, Images, Sounds
 from my_game.werewolf.controllers.dialogue import DialogueParser, Line
+from my_game.werewolf.controllers.dialogue_return_code import DialogueReturnCode
+from my_game.werewolf.controllers.dialogue_selector import DialogueSelector
 from my_game.werewolf.controllers.sound import SoundPlayer
 from my_game.werewolf.inputs import Action
 from my_game.werewolf.interactions import registry
@@ -207,7 +209,6 @@ class Converser:
         return pg.Color(color)
 
     def play_dialogue_audio(self, length: int):
-        logger.info(f"{self.id} is speaking...")
         speaker_sound: Sounds | None = None
 
         match self.id:
@@ -313,6 +314,7 @@ class DialogueView(State[WerewolfState, WerewolfTransitionData]):
         self.talker: Converser
 
         self.dialogue_parser: DialogueParser
+        self.first_node: str | None
 
     def enter(self, transition_data: WerewolfTransitionData, renderer: Renderer):
         super().enter(transition_data, renderer)
@@ -343,23 +345,27 @@ class DialogueView(State[WerewolfState, WerewolfTransitionData]):
         self.talker = Converser(talker, flipx=True)
 
         if not self.transition_data.flags:
-            self.transition_data.flags = Flags({})
+            self.transition_data.flags = Flags()
 
-        if self.transition_data.flags and "ch1" not in self.transition_data.flags.values:
-            self.transition_data.flags.set("ch1", value=True)
+        if self.transition_data.flags and "ch_1" not in self.transition_data.flags.values:
+            self.transition_data.flags.set("ch_1", value=True)
 
-        node = transition_data.dialogue_entry_point
-        if node is None:
-            node = "default_act_1"
-        self.dialogue_parser.set_node(node)
+        self.first_node = DialogueSelector.get_start(
+            self.transition_data.dialogue, self.transition_data.flags, self.transition_data.dialogue_entry_point
+        )
+
+        self.dialogue_parser.set_node(self.first_node)
         self.next_line()
 
     def exit(self) -> WerewolfTransitionData:
-        if self.transition_data.flags:
-            self.transition_data.flags.set("use_item", value=False)
-            self.transition_data.flags.set("coin_bag_used", value=False)
-
-        return self.transition_data
+        logger.info("Exiting dialogue state with entry point: %s", self.transition_data.dialogue_entry_point)
+        if self.transition_data.dialogue_entry_point == "coins_offered":
+            logger.info("Setting dialogue return code to PEDDLER_TRADE")
+            self.transition_data.dialogue_return_code = DialogueReturnCode.PEDDLER_TRADE
+        if self.transition_data.dialogue_entry_point == "found_body":
+            logger.info("Setting dialogue return code to FOUND_BODY")
+            self.transition_data.dialogue_return_code = DialogueReturnCode.FOUND_BODY
+        return super().exit()
 
     def get_flag(self, flag):
         if not self.transition_data.flags or flag not in self.transition_data.flags.values:
@@ -372,6 +378,8 @@ class DialogueView(State[WerewolfState, WerewolfTransitionData]):
             logger.error("No dialogue object")
             return
         line = self.dialogue_parser.get_next_line(selected=pos)
+        if self.dialogue_parser._node.title == "mayor_confrontation" and self.transition_data.flags:
+            self.transition_data.dialogue_return_code = DialogueReturnCode.SENT_TO_SHED
 
         if not line:
             logger.error("No line returned")
@@ -379,12 +387,7 @@ class DialogueView(State[WerewolfState, WerewolfTransitionData]):
         elif line.done:
             self.done = True
 
-            if self.transition_data.dialogue == DialogueFile.PROLOGUE:
-                # self.next_state = WerewolfState.DIALOGUE
-                # self.transition_data.dialogue = DialogueFile.PROLOGUE_MAYOR
-                self.next_state = WerewolfState.ROOM
-                # self.transition_data.current_room = Room.from_room_data(rooms.TOWN_HALL_INTERIOR)
-            elif self.transition_data.dialogue == DialogueFile.PROLOGUE_MAYOR:
+            if self.transition_data.dialogue in {DialogueFile.PROLOGUE, DialogueFile.PROLOGUE_MAYOR}:
                 self.next_state = WerewolfState.ROOM
             else:
                 self.next_state = WerewolfState(str(self.transition_data.previous_state))

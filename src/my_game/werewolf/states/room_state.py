@@ -15,6 +15,7 @@ from my_game.core.logger import get_logger
 from my_game.core.renderer import Renderer
 from my_game.core.state_manager import State
 from my_game.werewolf.assets import DialogueFile, Fonts
+from my_game.werewolf.controllers.dialogue_return_code import DialogueReturnCode
 from my_game.werewolf.controllers.sound import SoundPlayer
 from my_game.werewolf.inputs import Action
 from my_game.werewolf.interactions.definitions import ChangeRoom, ObjectKind, Verb, WalkDirection
@@ -40,6 +41,53 @@ def get_object_kind(target: object) -> ObjectKind:
         return ObjectKind.REGION
     else:
         raise TypeError(f"Unsupported type {type(target)} from given target: {target}")
+
+
+def hide_object_in_room(room: Room, object_id: str) -> None:
+    success = False
+    for prop in room.props:
+        if prop.id == object_id:
+            prop.hide()
+            success = True
+    for character in room.characters:
+        if character.id == object_id:
+            character.hide()
+            success = True
+    if not success:
+        logger.error("Failed to hide object", object_id=object_id, room_id=room.id)
+
+
+def apply_special_logic_after_dialogue(room_state: RoomState, code: DialogueReturnCode | None) -> None:
+    """Apply any special logic needed after returning from a dialogue state."""
+    match code:
+        case DialogueReturnCode.PEDDLER_TRADE:
+            room_state.ui.inventory.remove_item(props.COINS)
+            room_state.ui.inventory.add_item(props.AMMO)
+            room_state.ui.inventory.add_item(props.SUPPLIES)
+            hide_object_in_room(room_state.room, "ammo")
+            hide_object_in_room(room_state.room, "supplies")
+        case DialogueReturnCode.FOUND_BODY:
+            if room_state.transition_data.flags:
+                room_state.transition_data.flags.set("ch_1", value=False)
+                room_state.transition_data.flags.set("ch_2", value=True)
+            town_entrance = Room.from_room_data(rooms.TOWN_ENTRANCE)
+            hide_object_in_room(town_entrance, "peddler stall")
+            hide_object_in_room(town_entrance, "oil jug")
+            hide_object_in_room(town_entrance, "Peddler")
+        case DialogueReturnCode.SENT_TO_SHED:
+            if room_state.transition_data.flags:
+                room_state.transition_data.flags.set("ch_1", value=False)
+                room_state.transition_data.flags.set("ch_2", value=False)
+                room_state.transition_data.flags.set("ch_3", value=True)
+            room_state.ui.inventory.clear()
+            room_state.change_room(rooms.CHURCH_SHED, entry_point="from_cemetary_to_shed")
+
+    # if room_state.flags.get("ch_3") and not room_state.flags.get("first_tf") and room_state.room.id != rooms.CHURCH_SHED.id:
+    #     room_state.flags.set("first_tf", value=True)
+    #     room_state.next_state = WerewolfState.CUTSCENE
+    #     room_state.done = True
+
+    room_state.transition_data.dialogue_return_code = None
 
 
 class RoomState(State[WerewolfState, WerewolfTransitionData]):
@@ -100,6 +148,9 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
             self.ui.inventory.add_item(props.COINS)
             self.ui.inventory.add_item(props.GUN)
             transition_data.reset_player = False
+        if transition_data.previous_state == WerewolfState.DIALOGUE:
+            # Handle any special logic when coming from a dialogue state, if needed.
+            apply_special_logic_after_dialogue(self, self.transition_data.dialogue_return_code)
         self._apply_player_variant()
         self.room.on_enter(renderer)
         self._reset_proximity_state()

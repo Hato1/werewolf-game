@@ -1,32 +1,42 @@
+
+
 title: default_act_1
 ---
 -> Introduce yourself
-<<detour Intro>>
+<<detour intro>>
 -> Ask about the night the Taxman disappeared
-<<detour Taxman>>
+<<detour taxman>>
 -> Ask about the lack of men
-<<detour Men>>
+<<detour men>>
 -> Exit
-<<jump Done>>
+<<jump done_ch1>>
 <<jump default_act_1>>
 ===
 
-title: Ask_Lantern
+title: default_act_2
 ---
--> Introduce yourself
-<<detour Intro>>
--> Ask about the night the Taxman disappeared
-<<detour Taxman>>
--> Ask about the lack of men
-<<detour Men>>
--> Ask about the merchant
-<<detour Merchant>>
+-> Alibi
+<<detour alibi>>
+-> Know anything about this pie tin?
+<<detour pie_tin>>
+-> Did the Tax Collector treat anyone harshly?
+<<detour tax_harsh>>
+-> Any injuries from the townsfolk recently?
+<<detour town_injuries>>
 -> Exit
-<<jump Done>>
-<<jump Ask_Lantern>>
+<<jump done_ch2>>
+<<jump default_act_2>>
 ===
 
-title: Taxman
+title: generic_item_offered
+---
+innkeeper: Sorry sir, we only take coin here. If you want to barter, talk to Hayman.
+player: Oh, no, I was just going to ask you abou... Nevermind
+===
+
+
+
+title: taxman
 ---
 player: If you please, I must ask what you recall of the night the tax collector was last seen. Any details you recall, no matter how insignificant they may seem to you.
 innkeeper: Sure thing, Sir. The man had been here only a night, waiting until morning for the coach to arrive again, spouting they kind of nonsense any drunk man would. Kept raving about "a sight t'would drive any a lesser man loony" as he put it.
@@ -38,7 +48,7 @@ player: Oh, Mr. Sellsworth. Yes, I met him outside of town. Well, I wish you luc
 innkeeper: Much appreciated sir.
 ===
 
-title: Men
+title: men
 ---
 player: Perhaps this is a strange question, but I've noticed that there are very few men in town.
 innkeeper: Yep. A shame cause I used to have more regulars back then. Had plenty of men who'd been kicked out of their huts for the night, needing a place to rest their heads.
@@ -48,7 +58,7 @@ player: All of them?
 innkeeper: Well, some have gone on hunting excursions for the Beast, but so far, none have returned. I fear for their wives to learn of what likely happened to them.
 ===
 
-title: Intro
+title: intro
 ---
 player: Ah, forgive me, I forgot to introduce myself. My name is Heug Budock.
 innkeeper: Pleasure to meet you, Sir Budock. Name's Charlotte, but Miss Ivis is also allowed.
@@ -58,12 +68,70 @@ player: Perhaps later, Miss. I have other tasks to do.
 innkeeper:  Very Well, Sir Budock.
 ===
 
-title: Done
+title: done_ch1
 ---
 innkeeper: Best be careful now. Don't want this to be the last time I see you.
 ===
 
-title: Merchant
+
+
+title: alibi
+---
+player: Remind me, Where were you the night the tax collector went missing?
+innkeeper: Like I said, I was here. Went to deliver a bit of bread to Mrs. Fennel at half past 6, but after that, never left.
+player: And you stayed here the whole time?
+innkeeper: Course, Not gonna run after a madman into the woods.
+player: Can anyone vouch for you?
+innkeeper: M came round little bit after he ran off. They had a few.
+player: And they would be able to vouch for you?
+innkeeper: They can handle their drink, if that is what you mean.
+player: I see.
+===
+
+title: pie_tin
+---
+player: Know anything about this pie tin?
+innkeeper: Oh, I was wondering when someone would return it. I lent it out a few days ago.
+player: So it's yours?
+innkeeper: Yes, I lent it out to the church, the sister needed it for a pie.
+player: Glad I could help you find it.
+===
+
+title: tax_harsh
+---
+player: Has the tax collector acted untoward anyone in the village, to your recollection?
+innkeeper: None that I recall, the man was a decent gentleman, save for his final night's outburst.
+player:  So nobody had any particular motive, from what you've seen?
+innkeeper: I wouldn't say that, he is a tax collector. Plenty would have ire with him if that was the only thing. Especially with the king raising taxes again to pay for the bounty. People could see him as an equivalent target, even if he is the messenger.
+player: And this makes you harbor no ill will towards him?
+innkeeper: Not at all, M will keep me in the green for years.
+===
+
+title: town_injuries
+---
+player: You're the one who helps when the townsfolk get injured, yes?
+innkeeper: Of course. With so few regulars, my beds are occasionally used for those who need watching overnight.
+player: Any recent injuries you had to handle? Possibly defensive wounds or the like?
+innkeeper: None that I recall, why do you ask?
+player: If the killer of the tax collector is in fact, the Beast, then it stands to reason they have been hunted for a while, no?
+innkeeper: Your point being?
+player: Any injuries that may have been fights with the hunters could be a clear giveaway.
+innkeeper: I see your logic, but I still don't recall any injuries like that. Some light scrapes or the occasional hoarse cough.
+===
+
+title: done_ch2
+---
+innkeeper: Stay on guard, Sir Hunter.
+===
+
+
+
+
+
+
+
+
+title: merchant
 ---
 player: If I may ask, what is the Merchant's deal? He seems oddly...
 innkeeper: Circumspect?
@@ -74,9 +142,4 @@ innkeeper: Perhaps. I suppose it comes down to the nature of the man. That, and 
 player: [But what amount of alcohol would cause a man to run out into the forest like that?]
 player: You said the man was staying here. Why would he leave the tavern in the first place? Surely you noticed that much?
 innkeeper: Couldn't say. He was there when I entered the storeroom, and gone when I came out.
-===
-
-title: generic_item_offered
----
-innkeeper: I don't know what to do with this, Sir Budock
 ===
