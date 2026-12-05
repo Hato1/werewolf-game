@@ -100,6 +100,13 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
             self.ui.inventory.add_item(props.COINS)
             self.ui.inventory.add_item(props.GUN)
             transition_data.reset_player = False
+        if self.flags.get("get_wares"):
+            for p in self.ui.inventory.inventory:
+                if p.id == props.COINS.id:
+                    self.ui.inventory.remove_item(p)
+            self.ui.inventory.add_item(props.AMMO)
+            self.ui.inventory.add_item(props.SUPPLIES)
+            self.flags.set("get_wares", value=False)
         self._apply_player_variant()
         self.room.on_enter(renderer)
         self._reset_proximity_state()

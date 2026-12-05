@@ -314,6 +314,7 @@ class DialogueView(State[WerewolfState, WerewolfTransitionData]):
         self.talker: Converser
 
         self.dialogue_parser: DialogueParser
+        self.first_node: str | None
 
     def enter(self, transition_data: WerewolfTransitionData, renderer: Renderer):
         super().enter(transition_data, renderer)
@@ -349,16 +350,14 @@ class DialogueView(State[WerewolfState, WerewolfTransitionData]):
         if self.transition_data.flags and "ch_1" not in self.transition_data.flags.values:
             self.transition_data.flags.set("ch_1", value=True)
 
-        self.dialogue_parser.set_node(
-            DialogueSelector.get_start(self.transition_data.dialogue, self.transition_data.flags, None)
+        self.first_node = DialogueSelector.get_start(
+            self.transition_data.dialogue, self.transition_data.flags, None, self.transition_data.dialogue_entry_point
         )
+
+        self.dialogue_parser.set_node(self.first_node)
         self.next_line()
 
     def exit(self) -> WerewolfTransitionData:
-        if self.transition_data.flags:
-            self.transition_data.flags.set("use_item", value=False)
-            self.transition_data.flags.set("coin_bag_used", value=False)
-
         return self.transition_data
 
     def get_flag(self, flag):
