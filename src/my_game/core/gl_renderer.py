@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 import array
+import struct
 import sys
 from enum import Enum
+from itertools import chain
 from typing import TYPE_CHECKING
 
 from my_game import constants
@@ -44,12 +46,85 @@ class GLRenderer:
     DEFAULT_POINT_LIGHT_ENABLED = (0.5, 0.5, 0.5, 1.0)
     DEFAULT_POINT_LIGHT_COLOR = (1.0, 0.75, 0.45, 1.0)
 
-    def __init__(self):
-        self.ctx = moderngl.create_context()
-        self.ctx.enable(moderngl.BLEND)
+    def create_lit_pipeline(self):
+        resources = self.ctx.resources(
+            samplers={0: self.albedo_sampler, 1: self.emission_sampler, 2: self.normal_sampler},
+        )
+        pipeline = self.ctx.pipeline(
+            "vert_shader",
+            "point_lighting_shader",
+            samplers={"albedo": 0, "mask": 1, "normals": 2},
+            uniforms={
+                "main_light_position": "vec3",
+                "screen_size": "vec2",
+                "sample_count": "float",
+                "px_per_sample": "float",
+                "main_light_intensity": "float",
+                "light_size": "float",
+                "ignore_distance": "bool",
+                "Time": "float",
+                "light_position_radius": "vec4[6]",
+                "light_color_intensity": "vec4[6]",
+                "light_flicker_intensity": "float[6]",
+            },
+            vertex_array=self.render_object,
+            resources=resources,
+            framebuffer=self.framebuffer,
+        )
+        return pipeline
+
+    def create_unlit_pipeline(self):
+        resources = self.ctx.resources(
+            samplers={0: self.emission_sampler, 1: self.screen_sampler},
+            uniform_buffers={0: self.lit_uniform_buffer},
+        )
+        pipeline = self.ctx.pipeline(
+            "vert_shader",
+            "unlit_shader",
+            samplers={"tex": 0, "lit_layer": 1},
+            vertex_array=self.unlit_render_object,
+            resources=resources,
+            framebuffer=self.unlit_framebuffer,
+        )
+        return pipeline
+
+    def __init__(self, renderer):
+        self.ctx = moderngl.get_context()
+        self.ctx.blend("src_alpha", "one_minus_src_alpha")
         self.outline_render_list = []
-        self.ctx.clear(0.33, 0.33, 0.33, 1)
-        self._setup_viewport()
+
+        self.ctx.shaders["vert_shader"] = Shaders.load(Shaders.STANDARD_VERT)
+
+        # fragment shader for the lit pass.
+        # basically smears light colors in a direction
+        self.ctx.shaders["outline_vert_shader"] = Shaders.load(Shaders.OUTLINE_VERT)
+
+        # fragment shader for the lit pass.
+        # basically smears light colors in a direction
+        self.ctx.shaders["lighting_shader"] = Shaders.load(Shaders.LIT_FRAG)
+        self.ctx.shaders["point_lighting_shader"] = Shaders.load(Shaders.POINT_LIGHTS_FRAG)
+        # fragment shader for unlit pass.
+        # performs no changes.
+        self.ctx.shaders["unlit_shader"] = Shaders.load(Shaders.UNLIT_FRAG)
+        # with open("src/my_game/werewolf/assets/shaders/outline_fragment.shader", "r", encoding="utf-8") as f:
+        self.ctx.shaders["outline_shader"] = Shaders.load(Shaders.OUTLINE_FRAG)
+
+        surf = pg.display.get_surface()
+        assert surf is not None
+        self.screen = self.ctx.texture(surf.get_size(), "rgba8unorm")
+        self.lit_screen = self.ctx.texture(surf.get_size(), "rgba8unorm")
+
+        self.framebuffer = self.ctx.framebuffer([self.lit_screen])
+        self.framebuffer.clear_color = (1.0, 0.0, 1.0, 0.0)
+
+        self.unlit_framebuffer = self.ctx.framebuffer([self.screen])
+
+        self.albedo = self.ctx.texture(constants.SCREEN_SIZE, "rgba8unorm")
+        self.normal = self.ctx.texture(constants.SCREEN_SIZE, "rgba8unorm")
+        self.emission = self.ctx.texture(constants.SCREEN_SIZE, "rgba8unorm")
+
+        # self.ctx.clear(0.33, 0.33, 0.33, 1)
+        self.setup_viewport(renderer.scale_factor)
 
         # the shader skips lights with a radius less than or equal to 0
         self.light_position_radius_array = []
@@ -65,27 +140,16 @@ class GLRenderer:
 
         # vertex shader. doesnt do anything because we're only gonna be
         # drawing to the window's size.
-        self.vert_shader = Shaders.load(Shaders.STANDARD_VERT)
 
-        # fragment shader for the lit pass.
-        # basically smears light colors in a direction
-        self.outline_vert_shader = Shaders.load(Shaders.OUTLINE_VERT)
-
-        # fragment shader for the lit pass.
-        # basically smears light colors in a direction
-        self.lighting_shader = Shaders.load(Shaders.LIT_FRAG)
-        self.point_lighting_shader = Shaders.load(Shaders.POINT_LIGHTS_FRAG)
-        # fragment shader for unlit pass.
-        # performs no changes.
-        self.unlit_shader = Shaders.load(Shaders.UNLIT_FRAG)
-        # with open("src/my_game/werewolf/assets/shaders/outline_fragment.shader", "r", encoding="utf-8") as f:
-        self.outline_shader = Shaders.load(Shaders.OUTLINE_FRAG)
         # program is a shader, basically. you tell opengl to draw vertecies(vertex shader),
         # then do something on the pixels within those verticies(fragment shader)
-        self.program = self.ctx.program(vertex_shader=self.vert_shader, fragment_shader=self.point_lighting_shader)
-        self.unlit_program = self.ctx.program(vertex_shader=self.vert_shader, fragment_shader=self.unlit_shader)
+
+        self.unlit_program = self.ctx.program(
+            vertex_shader="vert_shader", fragment_shader="unlit_shader", samplers={"tex": 0, "lit_layer": 1}
+        )
+        self.unlit_program.use()
         self.outline_program = self.ctx.program(
-            vertex_shader=self.outline_vert_shader, fragment_shader=self.outline_shader
+            vertex_shader="outline_vert_shader", fragment_shader="outline_shader", samplers={"tex": 0}
         )
 
         self.render_object, self.unlit_render_object, self.outline_render_object = self.create_render_objects()
@@ -97,76 +161,139 @@ class GLRenderer:
         self.lit_surface.fill(pg.Color(0, 0, 0, 0))
         self.mask_surface = pg.Surface(constants.SCREEN_SIZE, pg.SRCALPHA, 32)
         self.mask_surface.fill(pg.Color(0, 0, 0, 0))
+
+        buffersize = [
+            (0.0, 0.1, 0.2, 0.3),
+            (0.0, 0.1, 0.2, 0.3),
+            (0.0, 0.1, 0.2, 0.3),
+            (0.0, 0.1, 0.2, 0.3),
+            (0.0, 0.1, 0.2, 0.3),
+            (0.0, 0.1, 0.2, 0.3),
+        ]
+        bytesize = sys.getsizeof(buffersize)
+        self.lit_uniform_buffer = self.ctx.buffer(size=bytesize)
+
+        self.lit_pipeline = self.create_lit_pipeline()
+        self.unlit_pipeline = self.create_unlit_pipeline()
+
+        self.reset_lit_to_defaults()
+
         logger.warning("Initialised OpenGL renderer")
 
-    def _setup_viewport(self):
+    def setup_viewport(self, scale=1):
         """Set the viewport to match the current framebuffer size."""
-        display_surface = pg.display.get_surface()
+        display_surface = (constants.SCREEN_SIZE[0] * scale, constants.SCREEN_SIZE[1] * scale)
+        print("setting surface to " + str(display_surface) + " (scale=" + str(scale) + ")")
         if display_surface:
-            width, height = display_surface.get_size()
-            self.ctx.viewport = (0, 0, width, height)
-            # Clear the screen to ensure clean rendering at new resolution
-            self.ctx.clear(0.33, 0.33, 0.33, 1)
+            width, height = display_surface
+            self.framebuffer.viewport = (0, 0, width, height)
+        if self.ctx is not None:
+            qb = self.get_quad_buffer(scale)
+            self.render_object = self.ctx.vertex_array(
+                [
+                    *qb.bind("2f 2f", 0, 1),
+                    # *instance_buffer.bind('2f /i', 3),
+                ]
+            )
+            self.screen = self.ctx.texture(display_surface, "rgba8unorm")
+            self.lit_screen = self.ctx.texture(display_surface, "rgba8unorm")
 
-    def create_render_objects(self):
-        # scene_clamp = [1.0/self.RENDER_SCALE[0], 1.0/self.RENDER_SCALE[1]]
-        scene_clamp = [1, 1]
-        # the quad buffer is the verts that opengl needs to draw.
-        # it uses 2 vector2s for each point, being x,y and u,v coordinates
-        # uvs are adjusted for render scale. not sure how to explain it,
-        # but it is necessary otherwise strange visual artifacts occcur.
-        quad_buffer = self.ctx.buffer(
+            self.framebuffer = self.ctx.framebuffer([self.lit_screen])
+            self.framebuffer.clear_color = (1.0, 0.0, 1.0, 0.0)
+
+            self.unlit_framebuffer = self.ctx.framebuffer([self.screen])
+
+            self.albedo = self.ctx.texture(constants.SCREEN_SIZE, "rgba8unorm")
+            self.normal = self.ctx.texture(constants.SCREEN_SIZE, "rgba8unorm")
+            self.emission = self.ctx.texture(constants.SCREEN_SIZE, "rgba8unorm")
+            # self.lit_screen = self.ctx.texture(pg.display.get_surface().size, "rgba8unorm")
+            self.albedo_sampler = self.ctx.sampler(self.albedo, min_filter="nearest", mag_filter="nearest")
+            self.normal_sampler = self.ctx.sampler(self.normal, min_filter="nearest", mag_filter="nearest")
+            self.emission_sampler = self.ctx.sampler(self.emission, min_filter="nearest", mag_filter="nearest")
+            self.screen_sampler = self.ctx.sampler(self.lit_screen, min_filter="nearest", mag_filter="nearest")
+
+            self.albedo_sampler.use(0)
+            self.normal_sampler.use(1)
+            self.emission_sampler.use(2)
+            self.screen_sampler.use(3)
+
+            self.lit_pipeline = self.create_lit_pipeline()
+            self.lit_pipeline.use()
+            db = self.ctx.debug()
+            print("uniforms in use" + str(db["uniforms"]))
+            # Clear the screen to ensure clean rendering at new resolution
+            # self.ctx.clear(0.33, 0.33, 0.33, 1)
+
+    def get_quad_buffer(self, render_scale_adjust):
+        return self.ctx.buffer(
             data=array.array(
                 "f",
                 [
                     # position (x,y), uv coord
                     -1.0,
-                    1.0,
+                    render_scale_adjust,
                     0.0,
                     0.0,
+                    render_scale_adjust,
+                    render_scale_adjust,
                     1.0,
-                    1.0,
-                    scene_clamp[0],
                     0.0,
                     -1.0,
                     -1.0,
                     0.0,
-                    scene_clamp[1],
                     1.0,
+                    render_scale_adjust,
                     -1.0,
-                    scene_clamp[0],
-                    scene_clamp[1],
+                    1.0,
+                    1.0,
                 ],
             )
         )
-        render_object = self.ctx.vertex_array(self.program, [(quad_buffer, "2f 2f", "vert", "texcoord")])
-        unlit_render_object = self.ctx.vertex_array(self.unlit_program, [(quad_buffer, "2f 2f", "vert", "texcoord")])
+
+    def create_render_objects(self):
+        # scene_clamp = [1.0/self.RENDER_SCALE[0], 1.0/self.RENDER_SCALE[1]]
+        # set = to renderer render scale
+        # the quad buffer is the verts that opengl needs to draw.
+        # it uses 2 vector2s for each point, being x,y and u,v coordinates
+        # uvs are adjusted for render scale. not sure how to explain it,
+        # but it is necessary otherwise strange visual artifacts occcur.
+        quad_buffer = self.get_quad_buffer(1)
+        # render_object = self.ctx.vertex_array(self.program, [(quad_buffer, "2f 2f", "vert", "texcoord")])
+        render_object = self.ctx.vertex_array(
+            [
+                *quad_buffer.bind("2f 2f", 0, 1),
+                # *instance_buffer.bind('2f /i', 3),
+            ]
+        )
+        render_object.mode = "triangle_strip"
+        unlit_render_object = self.ctx.vertex_array([*quad_buffer.bind("2f 2f", 0, 1)])
         # colors = [[1, 0, 0], [0, 1, 0], [0, 0, 1], [1, 1, 1], [0, 1, 1], [1, 1, 0], [1, 0, 1]]
-        offset_buffer = self.ctx.buffer(data=array.array("f", [-0.1, 0, -0.2, 0, -0.3, 0, 0, 0.4]))
-        scale_buffer = self.ctx.buffer(data=array.array("f", [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]))
+        # offset_buffer = self.ctx.buffer(data=array.array("f", [-0.1, 0, -0.2, 0, -0.3, 0, 0, 0.4]))
+        # scale_buffer = self.ctx.buffer(data=array.array("f", [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]))
 
         # texture_buffer = self.ctx.buffer(data=[])
-        outline_render_object = self.ctx.vertex_array(
-            self.outline_program,
-            [
-                (quad_buffer, "2f 2f", "vert", "texcoord"),
-                (offset_buffer, "2f /i", "offset"),
-                (scale_buffer, "2f /i", "scale"),
-            ],
-        )
+        outline_render_object = self.ctx.vertex_array([*quad_buffer.bind("2f 2f", 0, 1)])
+        # self.ctx.vertex_array(
+        #    self.outline_program,
+        #    [
+        #        *quad_buffer.bind("2f 2f", 0, 1),
+        #
+        #        #(offset_buffer, "2f /i", "offset"),
+        #        #(scale_buffer, "2f /i", "scale"),
+        #    ],
+        # )
 
-        self.reset_lit_to_defaults()
         return render_object, unlit_render_object, outline_render_object
 
     # creates a texture usable by opengl from a pygame surface
     # this really doesnt need to be used anywhere but here.
     def surf_to_texture(self, surface: pg.Surface, context: moderngl.Context):
-        tex: moderngl.Texture = context.texture(surface.get_size(), 4)
-        tex.filter = (moderngl.NEAREST, moderngl.NEAREST)
-        tex.repeat_x = False
-        tex.repeat_y = False
-        tex.swizzle = "BGRA"
-        tex.write(surface.get_view("0"))
+        tex: moderngl.Texture = context.texture(
+            surface.get_size(), "rgba8unorm", pg.image.tobytes(surface, "RGBA", flipped=False)
+        )
+        # tex.swizzle = "BGRA"
+        # rgba = pg.image.frombytes(pg.image.tobytes(surface, "RGBA", True), surface.get_size(), "RGBA")
+        # tex.write(rgba.get_view("0"))
         return tex
 
     # add an object to the draw queue. the queue is cleared after each frame.
@@ -196,113 +323,129 @@ class GLRenderer:
         )
 
     # run the lit shader.
-    def draw_lit(self):
+    def draw_lit(self, renderer):
         # these need to be done every frame
-
+        # self.ctx.present(self.screen)
         # convert surface to texture
-        frame_tex = self.surf_to_texture(self.lit_surface, self.ctx)
-        mask_tex = self.surf_to_texture(self.mask_surface, self.ctx)
-        normal_tex = self.surf_to_texture(self.normal_surface, self.ctx)
+        # self.lit_surface.fill(pg.Color(255,255,255))
+        self.albedo.write(pg.image.tobytes(self.lit_surface, "RGBA", flipped=False))
+        # self.albedo = self.surf_to_texture(self.lit_surface, self.ctx)
+        self.emission.write(pg.image.tobytes(self.mask_surface, "RGBA", flipped=False))
+        self.normal.write(pg.image.tobytes(self.normal_surface, "RGBA", flipped=False))
         # use this texture
-        frame_tex.use(0)
-        mask_tex.use(1)
-        normal_tex.use(2)
-        # set uniform tex to using 0
-        self.program["tex"] = 0
-        self.program["mask"] = 1
-        self.program["normals"] = 2
-        # self.program["ignore_mask"] = True
-        # mouse_position_on_screen = (
-        #    (pg.mouse.get_pos()[0] / self.lit_surface.size[0]),
-        #    (pg.mouse.get_pos()[1] / self.lit_surface.size[1]),
-        # )
-        # self.program["light_position"] = (mouse_position_on_screen[0], mouse_position_on_screen[1], self.light_z)
-        self.program["screen_size"] = [
+
+        self.lit_pipeline["screen_size"] = [
             1 / (self.lit_surface.size[0] * self.RENDER_SCALE[0]),
             1 / (self.lit_surface.size[1] * self.RENDER_SCALE[1]),
         ]
         # these arrays need to be populated otherwise the shader breaks!
-        self.program["light_position_radius"] = self.light_position_radius_array
-        self.program["light_color_intensity"] = self.light_color_intensity_array
-        self.program["light_flicker_intensity"] = self.light_flicker_intensity_array
-        self.program["Time"] = self.TIME
+
+        # there are 6 vector 4s
+        self.lit_uniform_buffer.write(struct.pack("<24f", *chain.from_iterable(self.light_position_radius_array)))
+
+        # self.lit_uniform_buffer.write(array.array("f", chain.from_iterable(self.light_position_radius_array)))
+        # self.lit_uniform_buffer.write(array.array("f", chain.from_iterable(self.light_color_intensity_array)))
+        # self.lit_uniform_buffer.write(array.array("f", (self.light_flicker_intensity_array)))
+        self.lit_pipeline["light_position_radius"] = self.light_position_radius_array
+        self.lit_pipeline["light_color_intensity"] = self.light_color_intensity_array
+        self.lit_pipeline["light_flicker_intensity"] = self.light_flicker_intensity_array
+        self.lit_pipeline["Time"] = self.TIME
         # render it
-        self.render_object.render(mode=moderngl.TRIANGLE_STRIP)
-        frame_tex.release()
-        mask_tex.release()
-        normal_tex.release()
+        self.lit_pipeline.run()
+        # self.emission_sampler = self.ctx.sampler(self.emission)
+        # self.emission_sampler.use(1)
+        # self.normal_sampler = self.ctx.sampler(self.normal)
+        # self.normal_sampler.use(2)
+
+        # self.lit_program.use()
+        # self.unlit_program.use()
+
+        self.render_object.render(mode="triangle_strip")
+        # frame_tex.release()
+        # mask_tex.release()
+        # normal_tex.release()
+        self.ctx.present(self.screen)
+        # self.framebuffer.clear()
+
         self.normal_surface.fill(pg.Color(0, 0, 0, 0))
         self.mask_surface.fill(pg.Color(0, 0, 0, 0))
 
     # run the unlit shader
-    def draw_unlit(self):
-        frame_tex = self.surf_to_texture(self.unlit_surface, self.ctx)
+    def draw_unlit(self, renderer):
         # use this texture
-        frame_tex.use(1)
+        self.emission.write(pg.image.tobytes(self.unlit_surface, "RGBA", flipped=False))
+        self.emission_sampler.use(0)
+        self.screen_sampler.use(1)
+        self.unlit_pipeline.run()
         # set uniform tex to using 1
-        self.unlit_program["tex"] = 1
+        # self.unlit_program[]
         # self.program['time'] = self.time
         # render it
-        self.unlit_render_object.render(mode=moderngl.TRIANGLE_STRIP)
-        frame_tex.release()
+        self.unlit_render_object.render(mode="triangle_strip")
+
         self.unlit_surface.fill(pg.Color(0, 0, 0, 0))
 
     # called every frame to actually make things visible.
     # later draw calls are done on top of the previous ones!
     # make sure your surface is transparent!
-    def update(self):
-        self.draw_lit()
+    def update(self, renderer):
+        self.ctx.start_frame()
+        self.framebuffer.clear()
+        self.draw_lit(renderer)
         self.draw_outlined_objects()
-        self.draw_unlit()
+        self.draw_unlit(renderer)
         self.TIME += 0.02
+        self.ctx.present(self.screen)
+        # self.ctx.present(self.albedo)
+        # self.ctx.present(self.screen)
 
     # called during draw outlined objects. draws X images with different
     def update_outline_render_pass(self, iterations, instace_count, surface: pg.Surface, transforms):
-
-        o_frame_tex = self.surf_to_texture(surface.convert_alpha(), self.ctx)
-        single_pass_outline_program = self.ctx.program(
-            vertex_shader=self.outline_vert_shader, fragment_shader=self.outline_shader
-        )
-        o_frame_tex.use(2)
-        single_pass_outline_program["tex"] = 2
+        pass
+        # o_frame_tex = self.surf_to_texture(surface.convert_alpha(), self.ctx)
+        # single_pass_outline_program = self.ctx.program(
+        #    vertex_shader=self.outline_vert_shader, fragment_shader=self.outline_shader
+        # )
+        # o_frame_tex.use(2)
+        # single_pass_outline_program["tex"] = 2
         # single_pass_outline_program["time"] = self.TIME
 
-        quad_buffer = self.ctx.buffer(
-            data=array.array(
-                "f",
-                [
-                    # position (x,y), uv coord
-                    -1.0,
-                    1.0,
-                    0.0,
-                    0.0,
-                    1.0,
-                    1.0,
-                    1,
-                    0.0,
-                    -1.0,
-                    -1.0,
-                    0.0,
-                    1,
-                    1.0,
-                    -1.0,
-                    1,
-                    1,
-                ],
-            )
-        )
-        transform_buffer = self.ctx.buffer(data=transforms)
+        # quad_buffer = self.ctx.buffer(
+        #    data=array.array(
+        #        "f",
+        #        [
+        #           # position (x,y), uv coord
+        #            -1.0,
+        #            1.0,
+        #            0.0,
+        #            0.0,
+        #            1.0,
+        #            1.0,
+        #            1,
+        #            0.0,
+        #            -1.0,
+        #            -1.0,
+        #            0.0,
+        #            1,
+        #            1.0,
+        #            -1.0,
+        #            1,
+        #            1,
+        #        ],
+        #    )
+        # )
+        # transform_buffer = self.ctx.buffer(data=transforms)
 
-        single_pass_render_object = self.ctx.vertex_array(
-            single_pass_outline_program,
-            [
-                (quad_buffer, "2f 2f", "vert", "texcoord"),
-                (transform_buffer, "2f 2f 1f /i", "offset", "scale", "outline_amount"),
-            ],
-        )
-        single_pass_render_object.render(mode=moderngl.TRIANGLE_STRIP, instances=instace_count)
+        # single_pass_render_object = self.ctx.vertex_array(
+        #    single_pass_outline_program,
+        #    [
+        #        (quad_buffer, "2f 2f", "vert", "texcoord"),
+        #        (transform_buffer, "2f 2f 1f /i", "offset", "scale", "outline_amount"),
+        #    ],
+        # )
+        # single_pass_render_object.render(mode=moderngl.TRIANGLE_STRIP, instances=instace_count)
 
-        o_frame_tex.release()
+        # o_frame_tex.release()
 
     # most complicated pass because each instance of an object needs to run the outline shader.
     def draw_outlined_objects(self):
@@ -419,7 +562,7 @@ class GLRenderer:
         Args:
             intensity (float): intensity of a light, multiplies the color by this before it's added to the lit surface.
         """
-        self.program["main_light_intensity"] = intensity
+        self.lit_pipeline["main_light_intensity"] = intensity
 
     def set_main_light_position(self, x: float, y: float, z: float = 0):
         """Set the position of the main light. the main light is NOT an actual light and uses a bloom filter over a mask to make an effect that looks like a
@@ -435,7 +578,7 @@ class GLRenderer:
             total = x + y
             x /= total
             y /= total
-        self.program["main_light_position"] = (x, y, z)
+        self.lit_pipeline["main_light_position"] = (x, y, z)
 
     # draw a surface to the the unlit surface
     def blit_to_unlit(self, surf: pg.Surface, rect: pg.Rect):
@@ -453,34 +596,34 @@ class GLRenderer:
 
     # changes the intensity of the lit shader
     def set_intensity(self, intensity: float):
-        self.program["intensity"] = intensity
+        self.lit_pipeline["intensity"] = intensity
 
     # uses normalized value! 1 = screen size, 0.25 is 25% of the screen size, etc.
     # can be larger than 1
     def set_main_light_size(self, radius: float):
-        self.program["light_size"] = radius
+        self.lit_pipeline["light_size"] = radius
 
     # does the distance to a light influence the intensity of the lit effect?
     # setting light mode to DIRECTION effectively sets this to true
     def set_ignore_distance(self, *, do_ignore: bool):
-        self.program["ignore_distance"] = do_ignore
+        self.lit_pipeline["ignore_distance"] = do_ignore
 
     # changes behavior of the light.
     # POINT makes the light emit from the light_position
     # DIRECTION makes the light emit from every pixel
     def set_light_mode(self, light_mode: int):
         if light_mode == self.LIGHT_MODE_DIRECTION:
-            self.program["static_direction"] = True
+            self.lit_pipeline["static_direction"] = True
         elif light_mode == self.LIGHT_MODE_POINT:
-            self.program["static_direction"] = False
+            self.lit_pipeline["static_direction"] = False
 
     # px per sample is the distance in pixels the shader will check for each sample
     def set_pixel_per_sample(self, pixels: float):
-        self.program["px_per_sample"] = pixels
+        self.lit_pipeline["px_per_sample"] = pixels
 
     # sample count is the number of steps towards a light a pixel will check.
     def set_sample_count(self, samples: int):
-        self.program["sample_count"] = samples
+        self.lit_pipeline["sample_count"] = samples
 
     # reset the lit material to default values
     def reset_lit_to_defaults(self):
@@ -493,6 +636,9 @@ class GLRenderer:
         self.set_pixel_per_sample(1)
         self.set_sample_count(128)
         self.set_ignore_distance(do_ignore=False)
+        self.lit_pipeline.use()
+        db = self.ctx.debug()
+        print("uniforms in use" + str(db["uniforms"]))
         pass
 
     # scales a surface to fit based on current render scale and window scale

@@ -103,7 +103,7 @@ class Renderer:
         self.input_manager.set_screen_scale_factor(self.scale_factor)
 
         self.surface = make_opaque_surface(SCREEN_SIZE)
-        self.gl_renderer = GLRenderer() if open_gl else None
+        self.gl_renderer = GLRenderer(self) if open_gl else None
 
     @property
     def rect(self) -> pg.Rect:
@@ -139,15 +139,15 @@ class Renderer:
                 return
 
         self.scale_factor = scale_factor
-        new_width = SCREEN_SIZE[0] * scale_factor
-        new_height = SCREEN_SIZE[1] * scale_factor
+        # new_width = SCREEN_SIZE[0] * scale_factor
+        # new_height = SCREEN_SIZE[1] * scale_factor
         self.screen = self.make_screen()
         self.input_manager.set_screen_scale_factor(scale_factor)
         if self.gl_renderer is not None:
             # Recreate GLRenderer and set viewport to known size
-            self.gl_renderer = GLRenderer()
+            self.gl_renderer = GLRenderer(self)
             # Explicitly set viewport with calculated dimensions
-            self.gl_renderer.ctx.viewport = (0, 0, new_width, new_height)
+            # self.gl_renderer.setup_viewport(scale_factor)
 
     def fill(self, color: pg.Color | str) -> None:
         self.surface.fill(color)
@@ -164,7 +164,7 @@ class Renderer:
         surf = pg.transform.scale_by(surf, self.scale_factor)
         self.screen.blit(surf, (0, 0))
         if self.gl_renderer:
-            self.gl_renderer.update()
+            self.gl_renderer.update(self)
         else:
             pg.display.update()
         pg.display.flip()
