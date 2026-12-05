@@ -677,14 +677,6 @@ WOODS = RoomData(
                             room_id="town_hall_interior",
                             entry_point="from_townhall_exterior_to_townhall_interior",
                         ),
-                        SetFlag(
-                            flag="ch_1",
-                            value=False,
-                        ),
-                        SetFlag(
-                            flag="ch_2",
-                            value=True,
-                        ),
                         EnterDialogue(
                             dialogue=DialogueFile.MAYOR,
                             dialogue_entry_point="found_body",

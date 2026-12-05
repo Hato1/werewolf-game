@@ -235,6 +235,7 @@ class Character:
     frame_time: float = 0.0
     interactions: tuple[InteractionData, ...] = ()
     clickable: bool = True
+    visible: bool = True
 
     @staticmethod
     def _load_animation_frames(
@@ -364,6 +365,10 @@ class Character:
     def feet_position(self, value: tuple[float, float]) -> None:
         self.position = pg.Vector2(value[0] - self.rect.width * 0.5, value[1] - self.rect.height * 0.95)
 
+    def hide(self) -> None:
+        self.visible = False
+        self.clickable = False
+
     def get_direction(self, dt: float, input_state: InputState) -> pg.Vector2:
         """Return this frame's movement as a vector of length at most 1 (a fraction of full speed).
 
@@ -429,6 +434,8 @@ class Character:
 
     def draw(self, renderer: Renderer) -> None:
         """Draw the character in the room."""
+        if not self.visible:
+            return
         renderer(self.sprite, self.rect)
 
         if self.normal_sprite:

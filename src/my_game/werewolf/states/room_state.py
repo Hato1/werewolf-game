@@ -44,12 +44,17 @@ def get_object_kind(target: object) -> ObjectKind:
 
 
 def hide_object_in_room(room: Room, object_id: str) -> None:
+    success = False
     for prop in room.props:
         if prop.id == object_id:
-            prop.visible = False
-    # for character in room.characters:
-    #     if character.id == object_id:
-    #         character.visible = False
+            prop.hide()
+            success = True
+    for character in room.characters:
+        if character.id == object_id:
+            character.hide()
+            success = True
+    if not success:
+        logger.error("Failed to hide object", object_id=object_id, room_id=room.id)
 
 
 def apply_special_logic_after_dialogue(room_state: RoomState, code: DialogueReturnCode | None) -> None:
@@ -61,12 +66,14 @@ def apply_special_logic_after_dialogue(room_state: RoomState, code: DialogueRetu
             room_state.ui.inventory.add_item(props.SUPPLIES)
             hide_object_in_room(room_state.room, "ammo")
             hide_object_in_room(room_state.room, "supplies")
-        case DialogueReturnCode.MAYOR_CONFRONTATION:
-            room_state.flags.set("mayor_confronted", value=True)
-            town_entrance = Room.registry[rooms.TOWN_ENTRANCE]
-            for prop in town_entrance.props:
-                if prop.id == "peddler_cart":
-                    prop.visible = False
+        case DialogueReturnCode.FOUND_BODY:
+            if room_state.transition_data.flags:
+                room_state.transition_data.flags.set("ch_1", value=False)
+                room_state.transition_data.flags.set("ch_2", value=True)
+            town_entrance = Room.from_room_data(rooms.TOWN_ENTRANCE)
+            hide_object_in_room(town_entrance, "peddler stall")
+            hide_object_in_room(town_entrance, "oil jug")
+            hide_object_in_room(town_entrance, "Peddler")
         case DialogueReturnCode.SENT_TO_SHED:
             if room_state.transition_data.flags:
                 room_state.transition_data.flags.set("ch_1", value=False)
@@ -74,19 +81,11 @@ def apply_special_logic_after_dialogue(room_state: RoomState, code: DialogueRetu
                 room_state.transition_data.flags.set("ch_3", value=True)
             room_state.ui.inventory.clear()
             room_state.change_room(rooms.CHURCH_SHED, entry_point="from_cemetary_to_shed")
-            # for character in town_entrance.characters:
-            # if character.id == "peddler":
-            #     character.visible = False
 
     # if room_state.flags.get("ch_3") and not room_state.flags.get("first_tf") and room_state.room.id != rooms.CHURCH_SHED.id:
     #     room_state.flags.set("first_tf", value=True)
     #     room_state.next_state = WerewolfState.CUTSCENE
     #     room_state.done = True
-
-    # if start == "mayor_confrontation":
-    #     ...
-    #     # Hide peddler & his cart.
-    #     # Set Act 2.
 
     room_state.transition_data.dialogue_return_code = None
 

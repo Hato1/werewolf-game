@@ -362,6 +362,9 @@ class DialogueView(State[WerewolfState, WerewolfTransitionData]):
         if self.transition_data.dialogue_entry_point == "coins_offered":
             logger.info("Setting dialogue return code to PEDDLER_TRADE")
             self.transition_data.dialogue_return_code = DialogueReturnCode.PEDDLER_TRADE
+        if self.transition_data.dialogue_entry_point == "found_body":
+            logger.info("Setting dialogue return code to FOUND_BODY")
+            self.transition_data.dialogue_return_code = DialogueReturnCode.FOUND_BODY
         return super().exit()
 
     def get_flag(self, flag):
