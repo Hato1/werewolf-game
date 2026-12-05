@@ -67,6 +67,13 @@ def apply_special_logic_after_dialogue(room_state: RoomState, code: DialogueRetu
             for prop in town_entrance.props:
                 if prop.id == "peddler_cart":
                     prop.visible = False
+        case DialogueReturnCode.SENT_TO_SHED:
+            if room_state.transition_data.flags:
+                room_state.transition_data.flags.set("ch_1", value=False)
+                room_state.transition_data.flags.set("ch_2", value=False)
+                room_state.transition_data.flags.set("ch_3", value=True)
+            room_state.ui.inventory.clear()
+            room_state.change_room(rooms.CHURCH_SHED, entry_point="from_cemetary_to_shed")
             # for character in town_entrance.characters:
             # if character.id == "peddler":
             #     character.visible = False

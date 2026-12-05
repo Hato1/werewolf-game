@@ -710,10 +710,7 @@ class Room:
         clickable_things: list[Prop | Character | Region] = [*self.props, *self.characters, *self.regions]
         clickable_things = [thing for thing in clickable_things if thing.clickable and getattr(thing, "visible", True)]
 
-        def click_depth(obj: Prop | Character | Region) -> int:
-            return obj.draw_order
-
-        clickable_things.sort(key=click_depth)
+        clickable_things.sort(key=lambda obj: obj.draw_order, reverse=True)
         for thing in clickable_things:
             if thing.contains_point(point):
                 return thing

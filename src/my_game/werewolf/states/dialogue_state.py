@@ -14,8 +14,6 @@ from my_game.werewolf.controllers.sound import SoundPlayer
 from my_game.werewolf.inputs import Action
 from my_game.werewolf.interactions import registry
 from my_game.werewolf.interactions.flags import Flags
-from my_game.werewolf.room import rooms
-from my_game.werewolf.room.models import Room
 from my_game.werewolf.state_data import WerewolfState, WerewolfTransitionData
 
 logger = get_logger(__name__)
@@ -211,7 +209,6 @@ class Converser:
         return pg.Color(color)
 
     def play_dialogue_audio(self, length: int):
-        logger.info(f"{self.id} is speaking...")
         speaker_sound: Sounds | None = None
 
         match self.id:
@@ -362,7 +359,6 @@ class DialogueView(State[WerewolfState, WerewolfTransitionData]):
 
     def exit(self) -> WerewolfTransitionData:
         logger.info("Exiting dialogue state with entry point: %s", self.transition_data.dialogue_entry_point)
-        self.transition_data.dialogue_return_code = None
         if self.transition_data.dialogue_entry_point == "coins_offered":
             logger.info("Setting dialogue return code to PEDDLER_TRADE")
             self.transition_data.dialogue_return_code = DialogueReturnCode.PEDDLER_TRADE
@@ -380,10 +376,7 @@ class DialogueView(State[WerewolfState, WerewolfTransitionData]):
             return
         line = self.dialogue_parser.get_next_line(selected=pos)
         if self.dialogue_parser._node.title == "mayor_confrontation" and self.transition_data.flags:
-            self.transition_data.flags.set("ch_1", value=False)
-            self.transition_data.flags.set("ch_2", value=False)
-            self.transition_data.flags.set("ch_3", value=True)
-            self.transition_data.current_room = Room.from_room_data(rooms.CHURCH_SHED)
+            self.transition_data.dialogue_return_code = DialogueReturnCode.SENT_TO_SHED
 
         if not line:
             logger.error("No line returned")
