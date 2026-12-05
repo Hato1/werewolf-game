@@ -8,6 +8,7 @@ from my_game.werewolf.interactions.definitions import (
     EnterDialogue,
     FlagIs,
     HasItem,
+    HideObject,
     InteractionData,
     PickUp,
     SelectedItemIs,
@@ -605,7 +606,7 @@ WOODS = RoomData(
                         WalkTo(
                             can_cancel_walk=False,
                         ),
-                        PickUp(),
+                        HideObject(),
                     ),
                     priority=0,
                     conditions=(),
@@ -2925,7 +2926,7 @@ CHURCH_SHED = RoomData(
                 InteractionData(
                     verb=Verb.INTERACT,
                     effects=(
-                        PickUp(),
+                        HideObject(),
                         Describe(
                             text="There's something under these rags.",
                         ),
