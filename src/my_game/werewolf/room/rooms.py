@@ -1181,6 +1181,22 @@ INN_EXTERIOR = RoomData(
                     conditions=(),
                     once=False,
                 ),
+                InteractionData(
+                    verb=Verb.ENTER,
+                    effects=(
+                        Describe(
+                            text="I can't risk getting caught in there!",
+                        ),
+                    ),
+                    priority=1,
+                    conditions=(
+                        FlagIs(
+                            flag="ch_3",
+                            value=True,
+                        ),
+                    ),
+                    once=False,
+                ),
             ),
             walkable_area=False,
         ),
@@ -1809,6 +1825,22 @@ TOWN_HALL_EXTERIOR = RoomData(
                     conditions=(),
                     once=False,
                 ),
+                InteractionData(
+                    verb=Verb.ENTER,
+                    effects=(
+                        Describe(
+                            text="I can't risk getting caught in there!",
+                        ),
+                    ),
+                    priority=2,
+                    conditions=(
+                        FlagIs(
+                            flag="ch_3",
+                            value=True,
+                        ),
+                    ),
+                    once=False,
+                ),
             ),
             walkable_area=False,
         ),
@@ -2350,6 +2382,22 @@ CHURCH_EXTERIOR = RoomData(
                     ),
                     priority=0,
                     conditions=(),
+                    once=False,
+                ),
+                InteractionData(
+                    verb=Verb.ENTER,
+                    effects=(
+                        Describe(
+                            text="I can't risk getting caught in there!",
+                        ),
+                    ),
+                    priority=1,
+                    conditions=(
+                        FlagIs(
+                            flag="ch_3",
+                            value=True,
+                        ),
+                    ),
                     once=False,
                 ),
             ),

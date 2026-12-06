@@ -100,6 +100,9 @@ def apply_special_logic_after_dialogue(room_state: RoomState, code: DialogueRetu
         case DialogueReturnCode.TRANSFORMATION:
             if room_state.transition_data.flags:
                 room_state.transition_data.flags.set("transformed", value=True)
+                # Technically redundant since "ch_3" is already set, but included for clarity.
+                # And it's helpful for debugging purposes.
+                room_state.transition_data.flags.set("ch_3", value=True)
             room_state.change_room(rooms.CHURCH_CEMETARY, entry_point="from_shed_to_cemetary")
             hide_object_in_room(room_state.room, "groundskeeper")
             room_state.player.facing_left = True
