@@ -10,13 +10,14 @@ from my_game.core.input_manager import InputState
 from my_game.core.logger import get_logger
 from my_game.core.renderer import Renderer, get_available_scales
 from my_game.core.state_manager import State
-from my_game.werewolf.assets import Fonts, Images, Sounds
+from my_game.werewolf.assets import Fonts, Images
 from my_game.werewolf.controllers.sound import SoundPlayer
 from my_game.werewolf.inputs import Action
 from my_game.werewolf.settings import Settings
 from my_game.werewolf.state_data import WerewolfState, WerewolfTransitionData
 
 logger = get_logger(__name__)
+VOLUME_OPTIONS = tuple(range(0, 101, 10))
 
 
 class ExitButton:
@@ -52,7 +53,15 @@ class SelectorButton:
     FONT_COLOR = pg.Color("white")
     FONT_HIGHLIGHT_COLOR = pg.Color("yellow")
 
-    def __init__(self, name: str, *, options: Sequence[str | int], restart=False, callback: Callable | None = None):
+    def __init__(
+        self,
+        name: str,
+        *,
+        options: Sequence[str | int],
+        restart=False,
+        callback: Callable | None = None,
+        value_suffix: str = "",
+    ):
         self.pos_key = (0, 0)
         self.pos_value = (self.MENU_BUTTON_OPTION_X, 0)
 
@@ -61,6 +70,7 @@ class SelectorButton:
         self.selected_index: int = 0
         self.restart = restart
         self.callback = callback
+        self.value_suffix = value_suffix
 
         # Mouseclick hitboxes. Keep these updated as text changes.
         self.key_rect: pg.Rect = pg.Rect()
@@ -68,7 +78,7 @@ class SelectorButton:
 
     @property
     def text(self) -> str:
-        return str(self.options[self.selected_index])
+        return f"{self.options[self.selected_index]}{self.value_suffix}"
 
     @property
     def value(self):
@@ -214,8 +224,18 @@ class OptionsMenu(State[WerewolfState, WerewolfTransitionData]):
 
         # buttons
         self.buttons: list[SelectorButton | ExitButton] = []
-        self.add_button("music", callback=self._on_toggle_music)
-        self.add_button("sound effects")
+        self.add_button(
+            "music volume",
+            options=VOLUME_OPTIONS,
+            callback=self._on_music_volume_change,
+            value_suffix="%",
+        )
+        self.add_button(
+            "sound effects volume",
+            options=VOLUME_OPTIONS,
+            callback=self._on_sound_effects_volume_change,
+            value_suffix="%",
+        )
         self.add_button("nudity", callback=self._on_nudity_change)
         if sys.platform != "emscripten":
             self.add_button("fullscreen", callback=self._on_fullscreen_change)
@@ -249,12 +269,14 @@ class OptionsMenu(State[WerewolfState, WerewolfTransitionData]):
         if self.renderer is not None:
             self.renderer.set_scale_factor(value)
 
-    def _on_toggle_music(self, value: Literal["on", "off"]) -> None:
-        """Toggle music on or off immediately."""
-        if value == "on":
-            SoundPlayer.play_music(Sounds.MAIN_MENU, override_mute=True)
-        elif value == "off":
-            SoundPlayer.stop_music()
+    def _on_music_volume_change(self, value: int) -> None:
+        """Persist and apply the music volume immediately."""
+        self.save()
+        SoundPlayer.update_music_volume()
+
+    def _on_sound_effects_volume_change(self, _value: int) -> None:
+        """Persist the sound-effects volume immediately."""
+        self.save()
 
     def _on_nudity_change(self, _value: Literal["on", "off"]) -> None:
         """Persist the setting and reload images using the selected variants."""
@@ -268,8 +290,15 @@ class OptionsMenu(State[WerewolfState, WerewolfTransitionData]):
         *,
         restart_needed: bool = False,
         callback: Callable | None = None,
+        value_suffix: str = "",
     ) -> None:
-        button = SelectorButton(text, options=options, restart=restart_needed, callback=callback)
+        button = SelectorButton(
+            text,
+            options=options,
+            restart=restart_needed,
+            callback=callback,
+            value_suffix=value_suffix,
+        )
         self.buttons.append(button)
 
     @property

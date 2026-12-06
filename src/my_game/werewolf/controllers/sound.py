@@ -9,55 +9,59 @@ from my_game.werewolf.settings import Settings
 class _SoundPlayer:
     """Track that is currently playing"""
 
-    now_playing: Sounds | None = None
-
     def __init__(self):
         pg.mixer.init()
         self.current_track: pg.Sound | None = None
 
-    def play_sound(self, sound: Sounds, *, override_mute=False) -> None:
-        if self.sound_enabled or override_mute:
-            sound.load().play()
+    def play_sound(self, sound: Sounds, *, volume: float = 1, loops: int = 0) -> None:
+        volume = self.sound_effects_volume * volume
+        if volume <= 0:
+            return
+
+        sound_surface = sound.load()
+        sound_surface.set_volume(volume)
+        sound_surface.play(loops=loops)
 
     def play_dialogue_sound(self, sound: Sounds, length: int) -> None:
         dialogue_cadence = 15
         repetitions: int = 1
         if length >= dialogue_cadence:
             repetitions = math.ceil(length / dialogue_cadence)
+        self.play_sound(sound, volume=0.4, loops=repetitions)
 
-        if self.sound_enabled:
-            sound.load().play(loops=repetitions)
+    def play_music(self, sound: Sounds) -> None:
+        new_music = sound.load()
+        if self.current_track == new_music:
+            return
+        elif self.current_track:
+            self.stop_music(fade_ms=2000)
+            fade_ms = 20000
+        else:
+            fade_ms = 0
 
-    def play_music(self, sound: Sounds, *, override_mute=False) -> None:
-        if self.music_enabled or override_mute:
-            """We shouldn't restart the same track that is already playing"""
-            if self.now_playing != sound:
-                self.stop_music()
-                self.current_track = sound.load()
-                self.now_playing = sound
-                self.current_track.play(loops=-1, fade_ms=20000)
+        self.current_track = new_music
+        self.current_track.set_volume(self.music_volume)
+        self.current_track.play(loops=-1, fade_ms=fade_ms)
 
-    def stop_music(self) -> None:
+    def stop_music(self, *, fade_ms: int = 0) -> None:
         if self.current_track:
-            self.current_track.fadeout(3000)
+            if fade_ms > 0:
+                self.current_track.fadeout(fade_ms)
+            else:
+                self.current_track.stop()
             self.current_track = None
-            """So if we ever intentionally stop playback, we can restart the same track later"""
-            self.now_playing = None
 
-    def change_music_volume(self, new_volume: float):
+    def update_music_volume(self) -> None:
         if self.current_track is not None:
-            self.current_track.set_volume(new_volume)
-
-    def check_init(self):
-        pg.mixer.init()
+            self.current_track.set_volume(self.music_volume)
 
     @property
-    def sound_enabled(self) -> bool:
-        return self.check_settings("sound_effects")
+    def sound_effects_volume(self) -> float:
+        return max(0.0, min(1.0, self.check_settings("sound_effects_volume") / 100))
 
     @property
-    def music_enabled(self) -> bool:
-        return self.check_settings("music")
+    def music_volume(self) -> float:
+        return max(0.0, min(1.0, self.check_settings("music_volume") / 100))
 
     def check_settings(self, check):
         settings = Settings.from_persistent_storage()

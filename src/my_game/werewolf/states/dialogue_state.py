@@ -228,9 +228,7 @@ class Converser:
                 speaker_sound = Sounds.BEAST_DIALOGUE
 
         if speaker_sound is not None:
-            SoundPlayer.change_music_volume(0.5)
             SoundPlayer.play_dialogue_sound(speaker_sound, length)
-            SoundPlayer.change_music_volume(1)
 
     def change_option(self, *, down=True):
 

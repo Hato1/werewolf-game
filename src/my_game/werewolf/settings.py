@@ -2,7 +2,7 @@ import json
 import sys
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Self
+from typing import Any, Self
 
 if __import__("sys").platform == "emscripten":
     from platform import window  # type: ignore[attr-defined]
@@ -12,6 +12,15 @@ from my_game.core.renderer import suggest_resolution_scale
 OPTIONS_FILE = Path("settings.json")
 
 
+def _normalise_volume(value: Any) -> int:
+    """Convert saved mute toggles or numeric volumes into a 10% step value."""
+    if isinstance(value, bool):
+        return 100 if value else 0
+    if isinstance(value, int | float):
+        return max(0, min(100, round(float(value) / 10) * 10))
+    return 100
+
+
 @dataclass
 class Settings:
     """Represents the overall settings for the options menu."""
@@ -19,9 +28,24 @@ class Settings:
     lighting: bool = field(default_factory=lambda: sys.platform != "emscripten")
     fullscreen: bool = False
     resolution_scale: int = field(default_factory=suggest_resolution_scale)
-    sound_effects: bool = True
-    music: bool = True
+    sound_effects_volume: int = 100
+    music_volume: int = 100
     nudity: bool = True
+
+    @classmethod
+    def _from_saved_settings(cls, saved_settings: dict[str, Any]) -> Self:
+        """Build settings from saved values, migrating the old mute toggles."""
+        values = dict(saved_settings)
+        if "sound_effects" in values:
+            values["sound_effects_volume"] = _normalise_volume(values.pop("sound_effects"))
+        if "music" in values:
+            values["music_volume"] = _normalise_volume(values.pop("music"))
+        for volume_key in ("sound_effects_volume", "music_volume"):
+            if volume_key in values:
+                values[volume_key] = _normalise_volume(values[volume_key])
+        if "sfw" in values:
+            values["nudity"] = not bool(values.pop("sfw"))
+        return cls(**values)
 
     @classmethod
     def from_persistent_storage_desktop(cls) -> Self:
@@ -34,7 +58,7 @@ class Settings:
             return cls()
         else:
             s = saved_settings[0]
-            return cls(**s)
+            return cls._from_saved_settings(s)
 
     @classmethod
     def from_persistent_storage_emscripten(cls) -> Self:
@@ -45,7 +69,7 @@ class Settings:
             except json.JSONDecodeError:
                 return cls()
             else:
-                return cls(**saved_settings)
+                return cls._from_saved_settings(saved_settings)
         return cls()
 
     @classmethod
