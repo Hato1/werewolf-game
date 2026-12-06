@@ -1262,9 +1262,9 @@ class ObjectForm(CTkFrame):
         for index, interaction in enumerate(obj.interactions):
             row = CTkFrame(section)
             row.pack(fill="x", pady=2)
-            CTkLabel(row, text=interaction_editor_data.interaction_label(interaction), anchor="w").pack(
-                side="left", fill="x", expand=True
-            )
+
+            # Pack the action buttons first so the expandable label cannot push
+            # them past the edge of the form.
             CTkButton(
                 row,
                 text="Edit",
@@ -1277,6 +1277,9 @@ class ObjectForm(CTkFrame):
                 width=50,
                 command=lambda item_index=index: self._delete_interaction(item_index),  # type: ignore[misc]
             ).pack(side="right")
+            CTkLabel(row, text=interaction_editor_data.interaction_label(interaction), anchor="w").pack(
+                side="left", fill="x", expand=True
+            )
 
         CTkButton(section, text="Add Interaction", command=self._add_interaction).pack(fill="x", pady=(5, 0))
 
