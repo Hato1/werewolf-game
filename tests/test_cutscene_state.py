@@ -10,7 +10,7 @@ from my_game.core.renderer import Renderer
 from my_game.werewolf.assets import Images
 from my_game.werewolf.inputs import Action
 from my_game.werewolf.state_data import WerewolfState, WerewolfTransitionData
-from my_game.werewolf.states.cutscene_state import CutsceneState
+from my_game.werewolf.states.cutscene_state import TRANSFORMATION_TEXT, CutsceneState
 
 
 @pytest.fixture
@@ -30,6 +30,20 @@ def make_cutscene(*, previous_state: WerewolfState | None = WerewolfState.ROOM) 
     return cutscene
 
 
+def make_default_cutscene() -> CutsceneState:
+    pg.init()
+    pg.display.set_mode((1, 1))
+    renderer = Renderer(input_manager=InputManager(Enum), open_gl=False, scale_factor=1, fullscreen=False)
+    cutscene = CutsceneState(fade_duration=1.0)
+    cutscene.enter(WerewolfTransitionData(previous_state=WerewolfState.ROOM), renderer)
+    return cutscene
+
+
+def press(cutscene: CutsceneState) -> None:
+    event = pg.event.Event(pg.KEYDOWN, key=pg.K_RETURN)
+    cutscene.handle_event({Action.UI_SELECT}, event)
+
+
 def test_cutscene_state_is_registered() -> None:
     pg.init()
     from my_game.werewolf.registry import STATE_FACTORIES
@@ -41,6 +55,42 @@ def test_cutscene_uses_the_transformation_sequence() -> None:
     expected = tuple(getattr(Images, f"SEQUENCE_HEUG_TO_WEREWOLF_{index}") for index in range(8))
 
     assert CutsceneState.FRAMES == expected
+
+
+def test_default_cutscene_inserts_text_after_the_first_image() -> None:
+    cutscene = make_default_cutscene()
+
+    assert cutscene.frame_index == 0
+    assert cutscene.current_text is None
+
+    cutscene.frame_elapsed = cutscene.fade_duration
+    press(cutscene)
+
+    assert cutscene.frame_index == 0
+    assert cutscene.current_text == TRANSFORMATION_TEXT[0]
+
+    press(cutscene)
+
+    assert cutscene.frame_index == 0
+    assert cutscene.current_text == TRANSFORMATION_TEXT[1]
+
+    press(cutscene)
+
+    assert cutscene.frame_index == 1
+    assert cutscene.current_text is None
+
+
+def test_cutscene_draws_translucent_text_over_the_image() -> None:
+    cutscene = make_default_cutscene()
+    cutscene.frame_elapsed = cutscene.fade_duration
+    press(cutscene)
+    renderer = RecordingRenderer()
+
+    cutscene.draw(renderer, 0.0)  # type: ignore[arg-type]
+
+    assert len(renderer.calls) == 2
+    text_surface = renderer.calls[-1][0]
+    assert text_surface.get_at((0, 0)).a == CutsceneState.TEXT_PANEL_ALPHA
 
 
 def test_cutscene_waits_for_input_and_returns_to_previous_state(idle: InputState) -> None:
