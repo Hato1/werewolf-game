@@ -67,8 +67,19 @@ SCALED_WINDOW_RESOLUTION = (NATIVE_WINDOW_RESOLUTION[0] * MULTIPLIER, NATIVE_WIN
 VERTEX_RADIUS = 1
 VERTEX_HIT_RADIUS = 2
 MIN_POLYGON_POINTS_FOR_LINE = 2
+MIN_POLYGON_VERTICES = 3
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 ROOMS_FILE = PROJECT_ROOT / "src/my_game/werewolf/room/rooms.py"
+
+
+def remove_polygon_vertex(
+    polygon: Sequence[tuple[int, int]],
+    index: int,
+) -> tuple[tuple[int, int], ...] | None:
+    """Return the polygon without ``index``, or None when it would be invalid."""
+    if len(polygon) <= MIN_POLYGON_VERTICES or not 0 <= index < len(polygon):
+        return None
+    return tuple(vertex for vertex_index, vertex in enumerate(polygon) if vertex_index != index)
 
 
 def run() -> None:
@@ -229,6 +240,7 @@ class RoomViewport(CTkFrame):
         self.room_canvas.bind("<Button-1>", self._on_canvas_press)
         self.room_canvas.bind("<B1-Motion>", self._on_canvas_drag)
         self.room_canvas.bind("<ButtonRelease-1>", self._on_canvas_release)
+        self.room_canvas.bind("<Button-3>", self._on_canvas_right_click)
         self.room_canvas.bind("<Up>", self._on_arrow_key)
         self.room_canvas.bind("<Down>", self._on_arrow_key)
         self.room_canvas.bind("<Left>", self._on_arrow_key)
@@ -307,6 +319,50 @@ class RoomViewport(CTkFrame):
             if (event.x - canvas_x) ** 2 + (event.y - canvas_y) ** 2 <= hit_radius_squared:
                 return index
         return None
+
+    def _get_clicked_creation_vertex_index(self, event: Event) -> int | None:
+        """Return the index of a region-creation vertex under the cursor, if any."""
+        hit_radius_squared = (VERTEX_HIT_RADIUS * MULTIPLIER) ** 2
+        for index, (x, y) in enumerate(self.region_vertices):
+            canvas_x = x * MULTIPLIER
+            canvas_y = y * MULTIPLIER
+            if (event.x - canvas_x) ** 2 + (event.y - canvas_y) ** 2 <= hit_radius_squared:
+                return index
+        return None
+
+    def _on_canvas_right_click(self, event: Event) -> None:
+        """Delete a clicked region vertex, or one from the region being created."""
+        if self.creating_region:
+            index = self._get_clicked_creation_vertex_index(event)
+            if index is not None:
+                del self.region_vertices[index]
+                self.draw_room(self.app_state.current_room)
+                self._draw_region_creation()
+            return
+
+        selected = self.app_state.selected
+        index = self._get_clicked_vertex_index(event)
+        if not isinstance(selected, RegionData) or index is None:
+            return
+
+        polygon = remove_polygon_vertex(selected.polygon, index)
+        if polygon is None:
+            logger.warning("Region must keep at least %d vertices.", MIN_POLYGON_VERTICES)
+            return
+
+        updated_region = replace(selected, polygon=polygon)
+        self.app_state.selected = updated_region
+        current_room = self.app_state.current_room
+        new_regions = tuple(region if region != selected else updated_region for region in current_room.regions)
+        updated_room = replace(current_room, regions=new_regions)
+        self.app_state.room_data[self.app_state.current_room_name] = updated_room
+
+        self.drag_start = None
+        self.drag_start_image_position = None
+        self.dragging_vertex_index = None
+        self.dragging_vertex = None
+        self.draw_room(updated_room)
+        self.on_selection_change()
 
     def _update_cursor_position(self, event: Event) -> None:
         """Show the cursor position in room coordinates."""
@@ -528,7 +584,7 @@ class RoomViewport(CTkFrame):
 
     def finish_region_creation(self) -> None:
         """Finish creating the region and add it to the room."""
-        min_vertices = 3
+        min_vertices = MIN_POLYGON_VERTICES
         if len(self.region_vertices) < min_vertices:
             logger.warning("Region must have at least 3 vertices")
             return

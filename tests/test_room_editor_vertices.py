@@ -1,0 +1,23 @@
+"""Tests for room-editor polygon vertex editing helpers."""
+
+import importlib
+import sys
+from typing import Any
+
+import pytest
+
+
+@pytest.fixture
+def room_editor(monkeypatch: pytest.MonkeyPatch) -> Any:
+    """Import the module with a clean CLI argument list."""
+    monkeypatch.setattr(sys, "argv", ["room-editor"])
+    return importlib.import_module("my_game.werewolf.room_editor")
+
+
+def test_remove_polygon_vertex_rejects_invalid_deletions(room_editor: Any) -> None:
+    triangle = ((0, 0), (10, 0), (5, 10))
+    square = ((0, 0), (10, 0), (10, 10), (0, 10))
+
+    assert room_editor.remove_polygon_vertex(triangle, 0) is None
+    assert room_editor.remove_polygon_vertex(square, 9) is None
+    assert room_editor.remove_polygon_vertex(square, 1) == ((0, 0), (10, 10), (0, 10))
