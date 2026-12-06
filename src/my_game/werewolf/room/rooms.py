@@ -13,6 +13,7 @@ from my_game.werewolf.interactions.definitions import (
     PickUp,
     SelectedItemIs,
     SetFlag,
+    ShowProp,
     Verb,
     WalkDirection,
     WalkTo,
@@ -2816,7 +2817,7 @@ CHURCH_CEMETARY = RoomData(
 )
 
 CHURCH_SHED = RoomData(
-    id="door_area",
+    id="church_shed",
     description="church_shed",
     props=(
         PropData(
@@ -2944,10 +2945,10 @@ CHURCH_SHED = RoomData(
             id="closed_door",
             description="New prop",
             image=Images.DOORSTUCK,
-            normal_image=Images.CEMETARY_SHED_NORMAL,
+            normal_image=None,
             position=(0, 0),
             visible=True,
-            clickable=True,
+            clickable=False,
             clickable_area=None,
             scale=1.0,
             size=None,
@@ -2962,7 +2963,7 @@ CHURCH_SHED = RoomData(
         ),
         PropData(
             id="placed_handle",
-            description="New prop",
+            description="The handle on the door ",
             image=Images.DOOR_HANDLE2,
             normal_image=None,
             position=(84, 87),
@@ -2972,10 +2973,30 @@ CHURCH_SHED = RoomData(
             scale=1.0,
             size=None,
             parallax=0.0,
-            draw_order=3,
+            draw_order=6,
             baseline=0,
             walk_to_interact=False,
-            interactions=(),
+            interactions=(
+                InteractionData(
+                    verb=Verb.INTERACT,
+                    effects=(
+                        Describe(
+                            text="It's that simple.",
+                        ),
+                        HideObject(
+                            object_id="closed_door",
+                        ),
+                        HideObject(),
+                        SetFlag(
+                            flag="shed_door_open",
+                            value=True,
+                        ),
+                    ),
+                    priority=0,
+                    conditions=(),
+                    once=True,
+                ),
+            ),
             main_light_image=None,
             background=False,
             behind_area=None,
@@ -2999,7 +3020,12 @@ CHURCH_SHED = RoomData(
                         ),
                     ),
                     priority=0,
-                    conditions=(),
+                    conditions=(
+                        FlagIs(
+                            flag="shed_door_open",
+                            value=True,
+                        ),
+                    ),
                     once=False,
                 ),
             ),
@@ -3008,7 +3034,7 @@ CHURCH_SHED = RoomData(
         RegionData(
             id="walkable",
             description="shed_ground",
-            polygon=((100, 180), (95, 208), (365, 208), (340, 190), (255, 190), (250, 170), (165, 170), (145, 185)),
+            polygon=((128, 195), (107, 208), (365, 208), (340, 190), (255, 190), (250, 170), (165, 170), (145, 185)),
             draw_order=0,
             clickable=False,
             interactions=(),
@@ -3016,9 +3042,9 @@ CHURCH_SHED = RoomData(
         ),
         RegionData(
             id="door_area",
-            description="There's no handle.",
+            description="Pushing the door has no effect...",
             polygon=((50, 4), (139, 47), (139, 186), (106, 207), (50, 207)),
-            draw_order=0,
+            draw_order=5,
             clickable=True,
             interactions=(
                 InteractionData(
@@ -3027,14 +3053,17 @@ CHURCH_SHED = RoomData(
                         Describe(
                             text="It can't be that simple.",
                         ),
-                    ),
-                    priority=0,
-                    conditions=(
-                        SelectedItemIs(
-                            item_id="door_handle",
+                        ShowProp(
+                            object_id="placed_handle",
                         ),
                     ),
-                    once=False,
+                    priority=5,
+                    conditions=(
+                        SelectedItemIs(
+                            item_id="door handle",
+                        ),
+                    ),
+                    once=True,
                 ),
             ),
             walkable_area=False,
