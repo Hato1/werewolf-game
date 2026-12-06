@@ -3,7 +3,7 @@ from enum import Enum
 
 import pygame as pg
 
-from my_game.constants import SCREEN_SIZE
+from my_game.constants import ROOM_SIZE
 from my_game.core.input_manager import InputManager, InputState
 from my_game.core.renderer import Renderer
 from my_game.werewolf.assets import Images
@@ -12,7 +12,7 @@ from my_game.werewolf.inputs import Action
 from my_game.werewolf.room import props, rooms
 from my_game.werewolf.room.characters import PLAYER, PLAYER_SMALL
 from my_game.werewolf.room.editor_data import update_room_source
-from my_game.werewolf.room.loaders import CharacterData, PropData, RoomData
+from my_game.werewolf.room.loaders import CharacterData, PropData, RegionData, RoomData
 from my_game.werewolf.room.models import Character, Player, Prop, Room
 from my_game.werewolf.state_data import WerewolfState, WerewolfTransitionData
 from my_game.werewolf.states.main_menu import MainMenu
@@ -129,11 +129,48 @@ def test_player_stays_within_bounds() -> None:
     pg.init()
     pg.display.set_mode((1, 1))
     room_state = RoomState(RoomData(id="bounds_room", description="A room without walkable regions."))
-    bounds = pg.Rect(0, 0, *SCREEN_SIZE)
 
     room_state.update(100.0, InputState(frozenset({Action.RIGHT, Action.DOWN}), {}))
 
-    assert room_state.player.feet_position == (bounds.right, bounds.bottom)
+    assert room_state.player.feet_position == (ROOM_SIZE[0] - 2, ROOM_SIZE[1] - 2)
+
+
+def make_obstacle_room_state() -> RoomState:
+    pg.init()
+    pg.display.set_mode((1, 1))
+    region = RegionData(
+        id="obstacle",
+        description="An unwalkable area.",
+        polygon=((300, 0), (480, 0), (480, 270), (300, 270)),
+        clickable=False,
+        unwalkable_area=True,
+    )
+    room_state = RoomState(RoomData(id="obstacle room", description="A room.", regions=(region,)))
+    room_state.player.collision_margin_horizontal = 0
+    room_state.player.collision_margin_vertical = 0
+    return room_state
+
+
+def test_player_stops_at_unwalkable_boundary() -> None:
+    room_state = make_obstacle_room_state()
+    room_state.player.feet_position = (295, 150)
+
+    room_state.update(0.1, InputState(frozenset({Action.RIGHT}), {}))
+
+    feet_x, feet_y = room_state.player.feet_position
+    assert 295 < feet_x <= 300
+    assert feet_y == 150
+
+
+def test_diagonal_movement_slides_along_unwalkable_geometry() -> None:
+    room_state = make_obstacle_room_state()
+    room_state.player.feet_position = (295, 150)
+
+    room_state.update(0.1, InputState(frozenset({Action.RIGHT, Action.DOWN}), {}))
+
+    feet_x, feet_y = room_state.player.feet_position
+    assert 295 < feet_x <= 300
+    assert 150 < feet_y < 270
 
 
 def test_player_is_a_character() -> None:
@@ -148,22 +185,18 @@ def make_npc(
 ) -> Character:
     pg.init()
     pg.display.set_mode((1, 1))
-    sprite = Images.MC_IDLE.load()
-    position = (
-        round(feet_position[0] - sprite.get_width() * 0.5),
-        round(feet_position[1] - sprite.get_height() * 0.95),
-    )
     data = CharacterData(
         id="npc",
         description="An NPC.",
         image=Images.MC_IDLE,
-        position=position,
         walk_image=Images.MC_WALK,
         speed=speed,
         path=path,
         loop=loop,
     )
-    return Character.from_character_data(data)
+    npc = Character.from_character_data(data)
+    npc.feet_position = feet_position
+    return npc
 
 
 def test_character_follows_path_and_stops_on_waypoints() -> None:
@@ -188,23 +221,23 @@ def test_character_follows_path_and_stops_on_waypoints() -> None:
 
 def test_character_path_can_loop() -> None:
     idle: InputState = InputState(frozenset(), {})
-    npc = make_npc((0, 0), ((100, 0), (0, 0)), speed=100, loop=True)
+    npc = make_npc((1, 1), ((100, 1), (1, 1)), speed=100, loop=True)
     room = Room("test", "A test room.")
 
     for _ in range(4):
         npc.update(1.0, idle, room)
 
-    assert npc.feet_position == (0, 0)
+    assert npc.feet_position == (1, 1)
     assert npc.path_index == 2
 
 
 def test_room_updates_its_characters() -> None:
-    npc = make_npc((0, 0), ((10, 0),), speed=10)
+    npc = make_npc((0, 1), ((10, 1),), speed=10)
     room = Room("test", "A test room.", characters=[npc])
 
     room.update(1.0, InputState(frozenset(), {}))
 
-    assert npc.feet_position == (10, 0)
+    assert npc.feet_position == (10, 1)
 
 
 def test_room_builds_characters_from_room_data() -> None:

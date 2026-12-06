@@ -20,6 +20,7 @@ from my_game.werewolf.interactions.definitions import (
     HasItem,
     HideObject,
     InteractionData,
+    MakeWalkable,
     Not,
     ObjectKind,
     ObjectRef,
@@ -64,6 +65,8 @@ class InteractionContext(Protocol):
     def hide_object(self, target: InteractionTarget, object_id: str | None) -> None: ...
 
     def show_object(self, target: InteractionTarget, object_id: str | None) -> None: ...
+
+    def make_walkable(self, target: InteractionTarget, region_id: str | None) -> None: ...
 
     def enter_dialogue_state(self, dialogue: DialogueFile, dialogue_entry_point: str | None) -> None: ...
 
@@ -175,7 +178,7 @@ class InteractionSystem:
             cls._apply_effect(effect, target, ctx)
 
     @staticmethod
-    def _apply_effect(effect: Effect, target: InteractionTarget, ctx: InteractionContext) -> None:
+    def _apply_effect(effect: Effect, target: InteractionTarget, ctx: InteractionContext) -> None:  # noqa: C901
         """Apply a single effect to the game state."""
         match effect:
             case Describe(text=text):
@@ -190,6 +193,8 @@ class InteractionSystem:
                 ctx.hide_object(target, object_id)
             case ShowProp(object_id=object_id):
                 ctx.show_object(target, object_id)
+            case MakeWalkable(region_id=region_id):
+                ctx.make_walkable(target, region_id)
             case EnterDialogue(dialogue=dialogue, dialogue_entry_point=dialogue_entry_point):
                 ctx.enter_dialogue_state(dialogue, dialogue_entry_point=dialogue_entry_point)
             case EnterCutscene():

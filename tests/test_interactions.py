@@ -23,7 +23,9 @@ from my_game.werewolf.interactions.definitions import (
     HasItem,
     HideObject,
     InteractionData,
+    MakeWalkable,
     Not,
+    ObjectKind,
     PickUp,
     SelectedItemIs,
     SetFlag,
@@ -253,6 +255,45 @@ def test_enter_cutscene_switches_to_cutscene_state() -> None:
 
     assert room_state.done
     assert room_state.next_state is WerewolfState.CUTSCENE
+
+
+def test_make_walkable_with_id_makes_the_named_region_walkable() -> None:
+    trigger = PropData(
+        id="trigger",
+        description="A trigger.",
+        image=Images.CHAINS_1,
+        position=(100, 100),
+        interactions=(InteractionData(verb=Verb.INTERACT, effects=(MakeWalkable(region_id="gate"),)),),
+    )
+    region = RegionData(
+        id="gate",
+        description="A gate.",
+        polygon=((200, 100), (300, 100), (300, 200), (200, 200)),
+        unwalkable_area=True,
+    )
+    room_state = make_room_state(
+        RoomData(id="walkable_id_room", description="A room.", props=(trigger,), regions=(region,))
+    )
+
+    click(room_state, room_state.room.props[0].rect.center)
+
+    assert not room_state.room.regions[0].unwalkable_area
+
+
+def test_make_walkable_without_id_makes_the_interacted_region_walkable() -> None:
+    region = RegionData(
+        id="gate",
+        description="A gate.",
+        polygon=((200, 100), (300, 100), (300, 200), (200, 200)),
+        unwalkable_area=True,
+        interactions=(InteractionData(verb=Verb.INTERACT, effects=(MakeWalkable(),)),),
+    )
+    room_state = make_room_state(RoomData(id="walkable_target_room", description="A room.", regions=(region,)))
+    target = room_state.room.regions[0]
+
+    room_state.interactions.dispatch(target, ObjectKind.REGION, Verb.INTERACT, room_state)
+
+    assert not target.unwalkable_area
 
 
 def test_character_click_dispatches_its_interaction(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -778,6 +819,29 @@ def test_enter_cutscene_definition_survives_editor_source_generation() -> None:
     ast.parse(updated)
     assert "EnterCutscene()" in updated
     assert "from my_game.werewolf.interactions.definitions import EnterCutscene, InteractionData, Verb" in updated
+
+
+def test_make_walkable_definition_survives_editor_source_generation() -> None:
+    prop = PropData(
+        id="trigger",
+        description="A trigger.",
+        image=Images.CHAINS_1,
+        interactions=(
+            InteractionData(
+                verb=Verb.INTERACT,
+                effects=(MakeWalkable(), MakeWalkable(region_id="gate")),
+            ),
+        ),
+    )
+    room = replace(RoomData(id="test_room", description="Test room."), props=(prop,))
+
+    updated = update_room_source("ROOM = None\n", {"ROOM": room})
+
+    ast.parse(updated)
+    assert "MakeWalkable()" in updated
+    assert 'region_id="gate"' in updated
+    assert "MakeWalkable" in updated
+    assert "from my_game.werewolf.interactions.definitions import" in updated
 
 
 def test_selected_item_condition_routes_merchant_coin_offer() -> None:

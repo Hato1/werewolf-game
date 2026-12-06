@@ -155,6 +155,16 @@ class ShowProp(Effect):
 
 
 @dataclass(frozen=True)
+class MakeWalkable(Effect):
+    """Make a region walkable.
+
+    When ``region_id`` is omitted, make the targeted region walkable.
+    """
+
+    region_id: str | None = None
+
+
+@dataclass(frozen=True)
 class ChangeRoom(Effect):
     """Move the player to the room with the given ID."""
 
