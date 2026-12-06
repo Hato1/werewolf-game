@@ -2816,7 +2816,7 @@ CHURCH_CEMETARY = RoomData(
 )
 
 CHURCH_SHED = RoomData(
-    id="church_shed",
+    id="door_area",
     description="church_shed",
     props=(
         PropData(
@@ -2851,7 +2851,7 @@ CHURCH_SHED = RoomData(
             scale=1.0,
             size=None,
             parallax=0.0,
-            draw_order=1,
+            draw_order=2,
             baseline=0,
             walk_to_interact=False,
             interactions=(
@@ -2879,7 +2879,7 @@ CHURCH_SHED = RoomData(
             scale=1.0,
             size=None,
             parallax=0.0,
-            draw_order=1,
+            draw_order=2,
             baseline=0,
             walk_to_interact=False,
             interactions=(),
@@ -2899,7 +2899,7 @@ CHURCH_SHED = RoomData(
             scale=1.0,
             size=None,
             parallax=0.0,
-            draw_order=1,
+            draw_order=2,
             baseline=0,
             walk_to_interact=False,
             interactions=(),
@@ -2940,6 +2940,46 @@ CHURCH_SHED = RoomData(
             background=False,
             behind_area=None,
         ),
+        PropData(
+            id="closed_door",
+            description="New prop",
+            image=Images.DOORSTUCK,
+            normal_image=Images.CEMETARY_SHED_NORMAL,
+            position=(0, 0),
+            visible=True,
+            clickable=True,
+            clickable_area=None,
+            scale=1.0,
+            size=None,
+            parallax=0.0,
+            draw_order=1,
+            baseline=0,
+            walk_to_interact=False,
+            interactions=(),
+            main_light_image=None,
+            background=False,
+            behind_area=None,
+        ),
+        PropData(
+            id="placed_handle",
+            description="New prop",
+            image=Images.DOOR_HANDLE2,
+            normal_image=None,
+            position=(84, 87),
+            visible=False,
+            clickable=True,
+            clickable_area=None,
+            scale=1.0,
+            size=None,
+            parallax=0.0,
+            draw_order=3,
+            baseline=0,
+            walk_to_interact=False,
+            interactions=(),
+            main_light_image=None,
+            background=False,
+            behind_area=None,
+        ),
     ),
     characters=(),
     regions=(
@@ -2973,6 +3013,31 @@ CHURCH_SHED = RoomData(
             clickable=False,
             interactions=(),
             walkable_area=True,
+        ),
+        RegionData(
+            id="door_area",
+            description="There's no handle.",
+            polygon=((50, 4), (139, 47), (139, 186), (106, 207), (50, 207)),
+            draw_order=0,
+            clickable=True,
+            interactions=(
+                InteractionData(
+                    verb=Verb.COMBINE,
+                    effects=(
+                        Describe(
+                            text="It can't be that simple.",
+                        ),
+                    ),
+                    priority=0,
+                    conditions=(
+                        SelectedItemIs(
+                            item_id="door_handle",
+                        ),
+                    ),
+                    once=False,
+                ),
+            ),
+            walkable_area=False,
         ),
     ),
     points=(
