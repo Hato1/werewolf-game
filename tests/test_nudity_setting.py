@@ -46,7 +46,7 @@ def test_nudity_off_loads_sfw_image_variants(monkeypatch: pytest.MonkeyPatch, tm
 
     assert safe is Images.SEQUENCE_HEUG_TO_WEREWOLF_5_SFW.load()
     assert Images.SEQUENCE_HEUG_TO_WEREWOLF_7.load() is Images.SEQUENCE_HEUG_TO_WEREWOLF_7_SFW.load()
-    assert Images.IMAGE_0.load() is Images.IMAGE_0_SFW.load()
+    assert Images.ENDING_IMAGE_0.load() is Images.ENDING_IMAGE_0_SFW.load()
 
     Settings(nudity=True).to_persistent_storage()
     Images.load.cache_clear()

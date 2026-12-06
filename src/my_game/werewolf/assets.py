@@ -258,8 +258,8 @@ class Images(StrEnum, metaclass=_ImagesMeta):
     TANKARD_2_NORMAL = "props/props_normals/tankard_2-Normal.png"
 
     # Sequences - Ending
-    IMAGE_0 = "sequences/ending/image_0.png"
-    IMAGE_0_SFW = "sequences/ending/image_0_sfw.png"
+    ENDING_IMAGE_0 = "sequences/ending/image_0.png"
+    ENDING_IMAGE_0_SFW = "sequences/ending/image_0_sfw.png"
 
     # Sequences - Transformation
     SEQUENCE_HEUG_TO_WEREWOLF_0 = "sequences/heug_to_werewolf/image_0.png"
@@ -299,7 +299,7 @@ class Images(StrEnum, metaclass=_ImagesMeta):
 
 
 SFW_IMAGE_VARIANTS: dict[Images, Images] = {
-    Images.IMAGE_0: Images.IMAGE_0_SFW,
+    Images.ENDING_IMAGE_0: Images.ENDING_IMAGE_0_SFW,
     Images.SEQUENCE_HEUG_TO_WEREWOLF_5: Images.SEQUENCE_HEUG_TO_WEREWOLF_5_SFW,
     Images.SEQUENCE_HEUG_TO_WEREWOLF_7: Images.SEQUENCE_HEUG_TO_WEREWOLF_7_SFW,
 }

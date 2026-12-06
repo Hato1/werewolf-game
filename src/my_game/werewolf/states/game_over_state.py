@@ -8,7 +8,7 @@ from my_game.constants import MENU_ANTI_ALIAS, SCREEN_SIZE
 from my_game.core.input_manager import InputState
 from my_game.core.renderer import Renderer
 from my_game.core.state_manager import State
-from my_game.werewolf.assets import Fonts
+from my_game.werewolf.assets import Fonts, Images
 from my_game.werewolf.inputs import Action
 from my_game.werewolf.state_data import WerewolfState, WerewolfTransitionData
 
@@ -49,6 +49,7 @@ class GameOverState(State[WerewolfState, WerewolfTransitionData]):
         """Draw black background with centered text."""
         black_surface = pg.Surface((renderer.rect.width, renderer.rect.height))
         black_surface.fill(pg.Color("black"))
+        renderer(Images.ENDING_IMAGE_0.load())
         renderer(black_surface, renderer.rect)
         renderer(self.text_surface, self.text_rect)
 
