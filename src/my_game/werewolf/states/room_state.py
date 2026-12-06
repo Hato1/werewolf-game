@@ -14,7 +14,7 @@ from my_game.core.input_manager import InputState
 from my_game.core.logger import get_logger
 from my_game.core.renderer import Renderer
 from my_game.core.state_manager import State
-from my_game.werewolf.assets import DialogueFile, Fonts
+from my_game.werewolf.assets import DialogueFile, Fonts, Sounds
 from my_game.werewolf.controllers.dialogue_return_code import DialogueReturnCode
 from my_game.werewolf.controllers.sound import SoundPlayer
 from my_game.werewolf.inputs import Action
@@ -99,6 +99,7 @@ def apply_special_logic_after_dialogue(room_state: RoomState, code: DialogueRetu
                 room_state.transition_data.flags.set("ch_3", value=True)
             room_state.ui.inventory.clear()
             room_state.change_room(rooms.CHURCH_SHED, entry_point="from_cemetary_to_shed")
+            SoundPlayer.play_sound(Sounds.THWACK)
             room_state.enter_dialogue_state(DialogueFile.PROLOGUE, "shed", fade_in=2)
         case DialogueReturnCode.TRANSFORMATION:
             if room_state.transition_data.flags:

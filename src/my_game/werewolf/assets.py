@@ -409,6 +409,7 @@ class Sounds(Enum):
     WALK_CONCRETE = "sfx/walking concrete.ogg"
     WALK_GRASS = "sfx/walking grass.ogg"
     WALK_INDOORS = "sfx/walking indoors.ogg"
+    THWACK = "sfx/thwack and tumble.ogg"
 
     @cache
     def load(self) -> pg.Sound:
