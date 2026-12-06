@@ -1,3 +1,4 @@
+import random
 import sys
 from enum import Enum
 
@@ -13,6 +14,17 @@ from my_game.werewolf.inputs import Action
 from my_game.werewolf.room import rooms
 from my_game.werewolf.room.models import Room
 from my_game.werewolf.state_data import WerewolfState, WerewolfTransitionData
+
+
+def play_menu_sound() -> None:
+    sound = random.choice(
+        (
+            Sounds.SFX_SELECT_ITEM_1,
+            Sounds.SFX_SELECT_ITEM_2,
+            Sounds.SFX_SELECT_ITEM_3,
+        )
+    )
+    SoundPlayer.play_sound(sound)
 
 
 class MainMenuButton:
@@ -203,6 +215,8 @@ class MainMenu(State[WerewolfState, WerewolfTransitionData]):
             self.next_state = WerewolfState.FADE_TRANSITION
         else:
             self.next_state = button_next_state
+            if self.next_state:
+                play_menu_sound()
 
         if not self.next_state:
             self.quit = True

@@ -1,3 +1,4 @@
+import random
 import sys
 from collections.abc import Callable, Sequence
 from enum import Enum
@@ -10,7 +11,7 @@ from my_game.core.input_manager import InputState
 from my_game.core.logger import get_logger
 from my_game.core.renderer import Renderer, get_available_scales
 from my_game.core.state_manager import State
-from my_game.werewolf.assets import Fonts, Images
+from my_game.werewolf.assets import Fonts, Images, Sounds
 from my_game.werewolf.controllers.sound import SoundPlayer
 from my_game.werewolf.inputs import Action
 from my_game.werewolf.settings import Settings
@@ -18,6 +19,17 @@ from my_game.werewolf.state_data import WerewolfState, WerewolfTransitionData
 
 logger = get_logger(__name__)
 VOLUME_OPTIONS = tuple(range(0, 101, 10))
+
+
+def play_menu_sound() -> None:
+    sound = random.choice(
+        (
+            Sounds.SFX_SELECT_ITEM_1,
+            Sounds.SFX_SELECT_ITEM_2,
+            Sounds.SFX_SELECT_ITEM_3,
+        )
+    )
+    SoundPlayer.play_sound(sound)
 
 
 class ExitButton:
@@ -86,6 +98,7 @@ class SelectorButton:
         return self.options[self.selected_index]
 
     def cycle(self, n: int, restart_func: Callable | None = None) -> None:
+        play_menu_sound()
         self.selected_index = (self.selected_index + n) % len(self.options)
         if self.callback:
             self.callback(self.value)
@@ -379,6 +392,7 @@ class OptionsMenu(State[WerewolfState, WerewolfTransitionData]):
             if isinstance(button, ExitButton):
                 self.done = True
                 self.next_state = WerewolfState.MAIN_MENU
+                play_menu_sound()
                 self.save()
             if isinstance(button, SelectorButton):
                 button.cycle_next(self.need_restart)
