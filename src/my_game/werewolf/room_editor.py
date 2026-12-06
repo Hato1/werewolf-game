@@ -92,6 +92,11 @@ def enum_type_from_annotation(annotation: object) -> type[Enum] | None:
     return None
 
 
+def enum_member_names(enum_type: type[Enum], *, prefix: str | None = None) -> list[str]:
+    """Return enum member names, optionally filtered by a name prefix."""
+    return [member.name for member in enum_type if prefix is None or member.name.startswith(prefix)]
+
+
 def run() -> None:
     set_appearance_mode("Dark")
     set_default_color_theme(DEFAULT_THEME)
@@ -1410,7 +1415,7 @@ class ObjectForm(CTkFrame):
             elif enum_type is not None and enum_type is not Images:
                 # Enum field: provide a selector for the enum members.
                 allow_none = NoneType in get_args(field_info.type)
-                values = [member.name for member in enum_type]
+                values = enum_member_names(enum_type, prefix="MUSIC" if field_name == "music" else None)
                 if allow_none:
                     values.insert(0, "None")
                 widget = CTkOptionMenu(field_frame, values=values)

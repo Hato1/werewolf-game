@@ -29,3 +29,11 @@ def test_enum_type_from_annotation_finds_optional_sounds(room_editor: Any) -> No
     assert room_editor.enum_type_from_annotation(Sounds) is Sounds
     assert room_editor.enum_type_from_annotation(Sounds | None) is Sounds
     assert room_editor.enum_type_from_annotation(str) is None
+
+
+def test_enum_member_names_can_filter_to_music(room_editor: Any) -> None:
+    names = room_editor.enum_member_names(Sounds, prefix="MUSIC")
+
+    assert names
+    assert all(name.startswith("MUSIC") for name in names)
+    assert "BEAST_DIALOGUE" not in names
