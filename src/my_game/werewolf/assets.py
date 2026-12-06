@@ -380,11 +380,23 @@ def populate_images_enum(
 @unique
 class Sounds(Enum):
     BEAST_DIALOGUE = "dialogue/beast dialogue.ogg"
+    GROUNDSKEEPER_DIALOGUE = "dialogue/groundskeeper dialogue.ogg"
     HEUG_DIALOGUE = "dialogue/heug dialogue.ogg"
     INNKEEPER_DIALOGUE = "dialogue/innkeeper dialogue.ogg"
     MAYOR_DIALOGUE = "dialogue/mayor dialogue.ogg"
     MERCHANT_DIALOGUE = "dialogue/merchant dialogue.ogg"
     NUN_DIALOGUE = "dialogue/nun dialogue.ogg"
+
+    AMBIENT_CHURCH_BELL = "ambient/ambient church bell.ogg"
+    AMBIENT_HOW = "ambient/ambient how.ogg"
+    AMBIENT_OWL = "ambient/ambient owl.ogg"
+    AMBIENT_RAVEN = "ambient/ambient raven.ogg"
+    AMBIENT_STICK_SNAP = "ambient/ambient stick snap.ogg"
+    AMBIENT_WIND = "ambient/ambient wind.ogg"
+    AMBIENT_WIND_FOREST = "ambient/ambient wind forest.ogg"
+    AMBIENT_WIND_TAVERN = "ambient/ambient wind tavern.ogg"
+    AMBIENT_WIND_TOWN_CENTER = "ambient/ambient wind town center.ogg"
+    AMBIENT_WOODPECKER = "ambient/ambient woodpecker.ogg"
 
     CHURCH = "music/church.ogg"
     INTRO = "music/intro.ogg"

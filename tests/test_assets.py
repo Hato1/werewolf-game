@@ -3,7 +3,7 @@
 from enum import StrEnum
 from pathlib import Path
 
-from my_game.werewolf.assets import Images, populate_images_enum
+from my_game.werewolf.assets import SOUNDS_PATH, Images, Sounds, populate_images_enum
 
 
 def _fixture_enum() -> type[StrEnum]:
@@ -27,6 +27,19 @@ def test_real_images_enum_is_populated_on_import() -> None:
 def test_populating_real_images_enum_again_keeps_dynamic_attributes() -> None:
     assert populate_images_enum() == ()
     assert Images.SIGN1.value == "props/sign1.png"
+
+
+def test_sounds_enum_contains_every_audio_file() -> None:
+    audio_root = Path(str(SOUNDS_PATH))
+    audio_suffixes = {".ogg", ".wav", ".mp3"}
+    files_on_disk = {
+        path.relative_to(audio_root).as_posix()
+        for path in audio_root.rglob("*")
+        if path.is_file() and path.suffix.lower() in audio_suffixes
+    }
+    enum_values = {sound.value for sound in Sounds}
+
+    assert files_on_disk <= enum_values
 
 
 def test_populate_images_enum_adds_missing_images(tmp_path: Path) -> None:
