@@ -987,7 +987,7 @@ INN_INTERIOR = RoomData(
         ),
         RegionData(
             id="staircase",
-            description="I haven't paid for a room...",
+            description="I still have work to do!",
             polygon=((274, 179), (260, 179), (116, 13), (141, 16), (143, 0), (150, 0), (277, 128), (281, 156)),
             draw_order=0,
             clickable=True,
@@ -1039,7 +1039,7 @@ INN_INTERIOR = RoomData(
             description="",
             polygon=((281, 156), (295, 155), (295, 179), (273, 178)),
             draw_order=0,
-            clickable=True,
+            clickable=False,
             interactions=(
                 InteractionData(
                     verb=Verb.ENTER,
@@ -2205,7 +2205,7 @@ CHURCH_INTERIOR = RoomData(
             normal_image=Images.CHURCH_INSIDE_1_NORMAL,
             position=(0, 0),
             visible=True,
-            clickable=True,
+            clickable=False,
             clickable_area=None,
             scale=1.0,
             size=None,
@@ -2348,7 +2348,7 @@ CHURCH_INTERIOR = RoomData(
             description="to_the_altar",
             polygon=((470, 134), (480, 134), (480, 209), (470, 209)),
             draw_order=0,
-            clickable=True,
+            clickable=False,
             interactions=(
                 InteractionData(
                     verb=Verb.ENTER,
@@ -2847,7 +2847,7 @@ CHURCH_CEMETARY = RoomData(
         ),
         PropData(
             id="chains",
-            description="Rusty chains.",
+            description="Rusty chains",
             image=Images.CHAINS_1,
             normal_image=None,
             position=(261, 140),
@@ -3363,7 +3363,7 @@ CHURCH_SHED = RoomData(
                             item_id="door handle",
                         ),
                         SetFlag(
-                            "shed_open",
+                            flag="shed_open",
                             value=True,
                         ),
                     ),
@@ -3386,7 +3386,7 @@ CHURCH_SHED = RoomData(
                     priority=0,
                     conditions=(
                         FlagIs(
-                            "shed_open",
+                            flag="shed_open",
                             value=False,
                         ),
                     ),
@@ -3577,7 +3577,7 @@ CHURCH_INTERIOR_2 = RoomData(
             description="to_the_church_entrance",
             polygon=((23, 134), (1, 135), (3, 205), (33, 206)),
             draw_order=0,
-            clickable=True,
+            clickable=False,
             interactions=(
                 InteractionData(
                     verb=Verb.ENTER,
