@@ -40,8 +40,8 @@ Nun.yarn
 	F generic_item_offered
 	F default_act_1
 	F default_act_2
-	I default_act_2_clothes		(Accessible after the player has interacted with the bloody clothes)
-	I default_act_2_rebuttal	(Same as above, but the inkeeper has been talked to)
+	F default_act_2_clothes		(Accessible after the player has interacted with the bloody clothes)
+	F default_act_2_rebuttal	(Same as above, but the inkeeper has been talked to)
 
 Prologue.yarn
 	F default_act_1 + Chapter1
@@ -49,9 +49,9 @@ Prologue.yarn
 	I investigation
 	F shed 						(Played after waking up in the shed)
 	I hook_chains 				(Played after using the chains)
-	I chest 					(Played after inreracting with the chest)
-	I door_handle 				(Played after interacting with the door without handle)
-	I rag_pile 					(Played after intreacting with the rag pile) (Maybe description not dialogue?)
+	I chest 					(Played after inreracting with the chest) (Not doing for now pending discussion on items)
+	F door_handle 				(Played after interacting with the door without handle)
+	F rag_pile 					(Played after intreacting with the rag pile) (Maybe description not dialogue?)
 	F escaped_to_woods 			(Afterwards display 'to be continued' and return to main menu or credits)
 
 transformation cutscene (change player portrait, idle & walk) (add cutscene state?)

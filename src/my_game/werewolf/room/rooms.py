@@ -3237,11 +3237,12 @@ CHURCH_SHED = RoomData(
                     verb=Verb.INTERACT,
                     effects=(
                         HideObject(),
-                        Describe(
-                            text="There's something under these rags.",
+                        EnterDialogue(
+                            dialogue=DialogueFile.PROLOGUE,
+                            dialogue_entry_point="rag_pile",
                         ),
                     ),
-                    priority=0,
+                    priority=1,
                     conditions=(),
                     once=False,
                 ),
@@ -3361,6 +3362,10 @@ CHURCH_SHED = RoomData(
                         RemoveItem(
                             item_id="door handle",
                         ),
+                        SetFlag(
+                            "shed_open",
+                            value=True,
+                        ),
                     ),
                     priority=5,
                     conditions=(
@@ -3369,6 +3374,23 @@ CHURCH_SHED = RoomData(
                         ),
                     ),
                     once=True,
+                ),
+                InteractionData(
+                    verb=Verb.INTERACT,
+                    effects=(
+                        EnterDialogue(
+                            dialogue=DialogueFile.PROLOGUE,
+                            dialogue_entry_point="door_handle",
+                        ),
+                    ),
+                    priority=0,
+                    conditions=(
+                        FlagIs(
+                            "shed_open",
+                            value=False,
+                        ),
+                    ),
+                    once=False,
                 ),
             ),
             unwalkable_area=False,
