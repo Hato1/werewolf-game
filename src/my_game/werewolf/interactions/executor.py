@@ -13,6 +13,7 @@ from my_game.werewolf.interactions.definitions import (
     Condition,
     Describe,
     Effect,
+    EnterCutscene,
     EnterDialogue,
     FailedCombine,
     FlagIs,
@@ -65,6 +66,8 @@ class InteractionContext(Protocol):
     def show_object(self, target: InteractionTarget, object_id: str | None) -> None: ...
 
     def enter_dialogue_state(self, dialogue: DialogueFile, dialogue_entry_point: str | None) -> None: ...
+
+    def enter_cutscene_state(self) -> None: ...
 
     def walk_to(
         self,
@@ -189,6 +192,8 @@ class InteractionSystem:
                 ctx.show_object(target, object_id)
             case EnterDialogue(dialogue=dialogue, dialogue_entry_point=dialogue_entry_point):
                 ctx.enter_dialogue_state(dialogue, dialogue_entry_point=dialogue_entry_point)
+            case EnterCutscene():
+                ctx.enter_cutscene_state()
             case SetFlag(flag=flag, value=value):
                 ctx.set_flag(flag, value=value)
             case unknown:

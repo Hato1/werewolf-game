@@ -17,6 +17,7 @@ from my_game.werewolf.interactions.definitions import (
     AnyOf,
     ChangeRoom,
     Describe,
+    EnterCutscene,
     EnterDialogue,
     FlagIs,
     HasItem,
@@ -236,6 +237,22 @@ def test_show_prop_without_id_shows_the_interacted_object() -> None:
 
     assert shown.visible
     assert shown.clickable
+
+
+def test_enter_cutscene_switches_to_cutscene_state() -> None:
+    prop = PropData(
+        id="cutscene",
+        description="A cutscene trigger.",
+        image=props.STUDIO.image,
+        position=(100, 100),
+        interactions=(InteractionData(verb=Verb.INTERACT, effects=(EnterCutscene(),)),),
+    )
+    room_state = make_room_state(RoomData(id="cutscene_room", description="A room.", props=(prop,)))
+
+    click(room_state, room_state.room.props[0].rect.center)
+
+    assert room_state.done
+    assert room_state.next_state is WerewolfState.CUTSCENE
 
 
 def test_character_click_dispatches_its_interaction(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -745,6 +762,22 @@ def test_show_prop_definition_survives_editor_source_generation() -> None:
     assert "HideObject" in updated
     assert "ShowProp" in updated
     assert "from my_game.werewolf.interactions.definitions import" in updated
+
+
+def test_enter_cutscene_definition_survives_editor_source_generation() -> None:
+    prop = PropData(
+        id="cutscene",
+        description="A cutscene trigger.",
+        image=Images.CHAINS_1,
+        interactions=(InteractionData(verb=Verb.INTERACT, effects=(EnterCutscene(),)),),
+    )
+    room = replace(RoomData(id="test_room", description="Test room."), props=(prop,))
+
+    updated = update_room_source("ROOM = None\n", {"ROOM": room})
+
+    ast.parse(updated)
+    assert "EnterCutscene()" in updated
+    assert "from my_game.werewolf.interactions.definitions import EnterCutscene, InteractionData, Verb" in updated
 
 
 def test_selected_item_condition_routes_merchant_coin_offer() -> None:

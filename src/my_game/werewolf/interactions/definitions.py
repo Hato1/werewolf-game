@@ -172,6 +172,13 @@ class EnterDialogue(Effect):
 
 
 @dataclass(frozen=True)
+class EnterCutscene(Effect):
+    """Enter the cutscene state."""
+
+    # No fields: the cutscene state owns its sequence.
+
+
+@dataclass(frozen=True)
 class SetFlag(Effect):
     """Set a named runtime flag to the given value."""
 

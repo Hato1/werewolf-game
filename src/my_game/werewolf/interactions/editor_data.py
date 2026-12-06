@@ -18,6 +18,7 @@ from my_game.werewolf.interactions.definitions import (
     Condition,
     Describe,
     Effect,
+    EnterCutscene,
     EnterDialogue,
     FlagIs,
     HasItem,
@@ -40,6 +41,7 @@ EFFECT_TYPES: tuple[type[Effect], ...] = (
     HideObject,
     ShowProp,
     ChangeRoom,
+    EnterCutscene,
     EnterDialogue,
     SetFlag,
 )

@@ -262,6 +262,11 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
         self.next_state = WerewolfState.DIALOGUE
         self.done = True
 
+    def enter_cutscene_state(self) -> None:
+        """Enter the cutscene state."""
+        self.next_state = WerewolfState.CUTSCENE
+        self.done = True
+
     def show_message(self, text: str) -> None:
         self.message_surface = self.message_font.render(text, antialias=True, color=self.MESSAGE_COLOR)
         self.message_expires_at = pg.time.get_ticks() + self.MESSAGE_DURATION_MS
