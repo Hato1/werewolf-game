@@ -24,7 +24,7 @@ def make_cutscene(*, previous_state: WerewolfState | None = WerewolfState.ROOM) 
     renderer = Renderer(input_manager=InputManager(Enum), open_gl=False, scale_factor=1, fullscreen=False)
     cutscene = CutsceneState(
         frames=(Images.SEQUENCE_HEUG_TO_WEREWOLF_0, Images.SEQUENCE_HEUG_TO_WEREWOLF_1),
-        frame_duration=1.0,
+        fade_duration=1.0,
     )
     cutscene.enter(WerewolfTransitionData(previous_state=previous_state), renderer)
     return cutscene
@@ -43,61 +43,80 @@ def test_cutscene_uses_the_transformation_sequence() -> None:
     assert CutsceneState.FRAMES == expected
 
 
-def test_cutscene_advances_automatically_and_returns_to_previous_state(idle: InputState) -> None:
+def test_cutscene_waits_for_input_and_returns_to_previous_state(idle: InputState) -> None:
     cutscene = make_cutscene()
+    event = pg.event.Event(pg.KEYDOWN, key=pg.K_RETURN)
 
-    cutscene.update(0.99, idle)
+    cutscene.update(5.0, idle)
     assert cutscene.frame_index == 0
     assert not cutscene.done
 
-    cutscene.update(0.01, idle)
+    cutscene.handle_event({Action.UI_SELECT}, event)
     assert cutscene.frame_index == 1
     assert not cutscene.done
 
-    cutscene.update(1.0, idle)
-    assert cutscene.frame_index == 1
+    cutscene.update(cutscene.fade_duration, idle)
+    cutscene.handle_event({Action.UI_SELECT}, event)
     assert cutscene.done
     assert cutscene.next_state is WerewolfState.ROOM
 
 
-def test_cutscene_can_be_advanced_with_confirm() -> None:
+def test_cutscene_ignores_confirm_until_fade_completes() -> None:
     cutscene = make_cutscene()
     event = pg.event.Event(pg.KEYDOWN, key=pg.K_RETURN)
+    cutscene.frame_elapsed = cutscene.fade_duration / 2
+
+    cutscene.handle_event({Action.UI_SELECT}, event)
+
+    assert cutscene.frame_index == 0
+    assert not cutscene.done
+
+
+def test_cutscene_can_be_advanced_with_confirm_after_fade() -> None:
+    cutscene = make_cutscene()
+    event = pg.event.Event(pg.KEYDOWN, key=pg.K_RETURN)
+    cutscene.frame_elapsed = cutscene.fade_duration
 
     cutscene.handle_event({Action.UI_SELECT}, event)
     assert cutscene.frame_index == 1
     assert not cutscene.done
 
 
-def test_cutscene_without_previous_state_returns_to_main_menu(idle: InputState) -> None:
+def test_cutscene_without_previous_state_returns_to_main_menu() -> None:
     cutscene = make_cutscene(previous_state=None)
+    event = pg.event.Event(pg.KEYDOWN, key=pg.K_RETURN)
 
-    cutscene.update(2.0, idle)
+    cutscene.frame_elapsed = cutscene.fade_duration
+    cutscene.handle_event({Action.UI_SELECT}, event)
+    cutscene.frame_elapsed = cutscene.fade_duration
+    cutscene.handle_event({Action.UI_SELECT}, event)
 
     assert cutscene.done
     assert cutscene.next_state is WerewolfState.MAIN_MENU
 
 
+class RecordingRenderer:
+    rect = pg.Rect(0, 0, 480, 270)
+
+    def __init__(self) -> None:
+        self.calls: list[tuple[pg.Surface, pg.Rect, bool, bool]] = []
+
+    def __call__(  # noqa: PLR0913
+        self,
+        surface: pg.Surface,
+        rect: pg.Rect | None = None,
+        *,
+        fit: bool = False,
+        unlit: bool = False,
+        to_normal: bool = False,
+        to_mask: bool = False,
+    ) -> None:
+        self.calls.append((surface, rect or surface.get_rect(), fit, unlit))
+
+
 def test_cutscene_draws_the_current_frame_full_screen() -> None:
-    class RecordingRenderer:
-        rect = pg.Rect(0, 0, 480, 270)
-
-        def __init__(self) -> None:
-            self.calls: list[tuple[pg.Surface, pg.Rect, bool, bool]] = []
-
-        def __call__(  # noqa: PLR0913
-            self,
-            surface: pg.Surface,
-            rect: pg.Rect | None = None,
-            *,
-            fit: bool = False,
-            unlit: bool = False,
-            to_normal: bool = False,
-            to_mask: bool = False,
-        ) -> None:
-            self.calls.append((surface, rect or surface.get_rect(), fit, unlit))
-
     cutscene = make_cutscene()
+    cutscene.frame_elapsed = cutscene.fade_duration
     renderer = RecordingRenderer()
 
     cutscene.draw(renderer, 0.0)  # type: ignore[arg-type]
@@ -107,3 +126,15 @@ def test_cutscene_draws_the_current_frame_full_screen() -> None:
     assert rect == renderer.rect
     assert fit
     assert unlit
+
+
+def test_cutscene_fades_in_the_current_frame() -> None:
+    cutscene = make_cutscene()
+    cutscene.frame_elapsed = cutscene.fade_duration / 2
+    renderer = RecordingRenderer()
+
+    cutscene.draw(renderer, 0.0)  # type: ignore[arg-type]
+
+    surface, _, _, _ = renderer.calls[0]
+    assert surface is not cutscene.frames[0]
+    assert surface.get_at((0, 0)).a == pytest.approx(128, abs=1)
