@@ -23,6 +23,7 @@ from my_game.werewolf.room.loaders import (
     RegionData,
     RoomData,
 )
+from my_game.werewolf.room.movement import MovementController
 
 logger = get_logger(__name__)
 
@@ -247,6 +248,11 @@ class Character:
     collision_margin_vertical: int = 4
     feet_horizontal_offset: float = 0.5
     feet_vertical_offset: float = 0.925
+    movement_controller: MovementController = field(init=False, repr=False)
+
+    def __post_init__(self) -> None:
+        """Initialize movement controller after dataclass initialization."""
+        self.movement_controller = MovementController(self)
 
     @staticmethod
     def _load_animation_frames(
@@ -415,115 +421,43 @@ class Character:
             return delta / step if step else pg.Vector2()
         return delta.normalize()
 
-    MIN_MOVEMENT_STEP = 0.1
+    def _get_margin_offsets(self, movement: pg.Vector2 | None) -> list[tuple[int, int]]:
+        """Delegate to movement controller."""
+        return self.movement_controller.get_margin_offsets(movement)
+
+    def _check_margin_collision(self, rounded_pos: pg.Vector2, offset: tuple[int, int], walkable_regions: list) -> bool:
+        """Delegate to movement controller."""
+        return self.movement_controller.check_margin_collision(rounded_pos, offset, walkable_regions)
 
     def _can_move_to(
-        self, feet_position: pg.Vector2, room: Room, *, keep_in_bounds: bool, apply_margin: bool = True
+        self,
+        feet_position: pg.Vector2,
+        room: Room,
+        *,
+        keep_in_bounds: bool,
+        apply_margin: bool = True,
+        movement: pg.Vector2 | None = None,
     ) -> bool:
-        """Check if a position is valid for movement using rounded coordinates.
-
-        Uses rounded feet position to match what's actually rendered on screen.
-        Optionally applies inward collision margins to keep the character sprite away from boundaries.
-        """
-        if not keep_in_bounds:
-            return True
-        walkable_regions = [r for r in room.regions if r.walkable_area]
-        if not walkable_regions:
-            return True
-        # Round to match the rendered position
-        rounded_x = round(feet_position.x)
-        rounded_y = round(feet_position.y)
-
-        # First check the center point
-        center_point = pg.Vector2(rounded_x, rounded_y)
-        if not any(region.contains_point(center_point) for region in walkable_regions):
-            return False
-
-        # If collision margins are set and apply_margin is True, also check offset points
-        # Use horizontal margin for left/right, vertical margin for up/down
-        if apply_margin and (self.collision_margin_horizontal > 0 or self.collision_margin_vertical > 0):
-            # Check left and right with horizontal margin
-            left_point = pg.Vector2(rounded_x - self.collision_margin_horizontal, rounded_y)
-            right_point = pg.Vector2(rounded_x + self.collision_margin_horizontal, rounded_y)
-            # Check up and down with vertical margin
-            up_point = pg.Vector2(rounded_x, rounded_y - self.collision_margin_vertical)
-            down_point = pg.Vector2(rounded_x, rounded_y + self.collision_margin_vertical)
-
-            test_points = [left_point, right_point, up_point, down_point]
-            for test_point in test_points:
-                if not any(region.contains_point(test_point) for region in walkable_regions):
-                    return False
-
-        return True
+        """Delegate to movement controller."""
+        return self.movement_controller.can_move_to(
+            feet_position, room, keep_in_bounds=keep_in_bounds, apply_margin=apply_margin, movement=movement
+        )
 
     def _find_max_axis_movement(
         self, start_feet: pg.Vector2, axis_movement: float, *, is_horizontal: bool, room: Room
     ) -> float:
-        """Binary search for maximum valid movement along one axis.
+        """Delegate to movement controller."""
+        return self.movement_controller.find_max_axis_movement(
+            start_feet, axis_movement, is_horizontal=is_horizontal, room=room
+        )
 
-        Returns the maximum distance that can be moved without leaving walkable regions.
-        """
-        if axis_movement == 0:
-            return 0.0
-
-        direction = 1.0 if axis_movement > 0 else -1.0
-        min_dist = 0.0
-        max_dist = abs(axis_movement)
-
-        for _ in range(10):
-            mid_dist = (min_dist + max_dist) / 2
-            if is_horizontal:
-                test_point = start_feet + pg.Vector2(mid_dist * direction, 0)
-            else:
-                test_point = start_feet + pg.Vector2(0, mid_dist * direction)
-
-            if self._can_move_to(test_point, room, keep_in_bounds=True):
-                min_dist = mid_dist
-            else:
-                max_dist = mid_dist
-
-            if max_dist - min_dist < self.MIN_MOVEMENT_STEP:
-                break
-
-        return min_dist * direction
+    def _apply_axis_movement(self, movement: float, *, is_horizontal: bool, room: Room) -> pg.Vector2:
+        """Delegate to movement controller."""
+        return self.movement_controller.apply_axis_movement(movement, is_horizontal=is_horizontal, room=room)
 
     def _apply_movement_with_collision(self, movement: pg.Vector2, room: Room, *, keep_in_bounds: bool) -> pg.Vector2:
-        """Apply movement with collision detection, sliding along obstacles if blocked.
-
-        Returns the actual movement applied.
-        """
-        if not keep_in_bounds or movement.length_squared() == 0:
-            self.position += movement
-            return movement
-
-        current_feet = self._feet_vector
-
-        # Try the full desired movement first
-        test_feet = current_feet + movement
-        if self._can_move_to(test_feet, room, keep_in_bounds=keep_in_bounds):
-            self.position += movement
-            return movement
-
-        # Full movement is blocked; try component-wise with binary search
-        applied = pg.Vector2()
-
-        # Try X component
-        if movement.x != 0:
-            x_dist = self._find_max_axis_movement(current_feet, movement.x, is_horizontal=True, room=room)
-            if x_dist != 0:
-                x_applied = pg.Vector2(x_dist, 0)
-                self.position += x_applied
-                applied += x_applied
-
-        # Try Y component from the new position after X movement
-        if movement.y != 0:
-            y_dist = self._find_max_axis_movement(self._feet_vector, movement.y, is_horizontal=False, room=room)
-            if y_dist != 0:
-                y_applied = pg.Vector2(0, y_dist)
-                self.position += y_applied
-                applied += y_applied
-
-        return applied
+        """Delegate to movement controller."""
+        return self.movement_controller.apply_movement_with_collision(movement, room, keep_in_bounds=keep_in_bounds)
 
     def update(self, dt: float, input_state: InputState, room: Room, *, keep_in_bounds: bool = True) -> None:
         direction = self.get_direction(dt, input_state)
@@ -542,11 +476,7 @@ class Character:
                 self.facing_left = direction.x < 0
             # Clamp the unrounded feet point so slow diagonal movement is not lost to rounding.
             if keep_in_bounds:
-                feet = self._feet_vector
-                feet.x = min(max(feet.x, 0), SCREEN_SIZE[0])
-                feet.y = min(max(feet.y, 0), SCREEN_SIZE[1])
-                self.position.x = feet.x - self.rect.width * self.feet_horizontal_offset
-                self.position.y = feet.y - self.rect.height * self.feet_vertical_offset
+                self.movement_controller.clamp_to_screen_bounds()
 
         self.frame_time += dt
         while self.frame_time >= self.FRAME_DURATION:
@@ -580,15 +510,28 @@ class Character:
         shadow = mask.to_surface(setcolor=(0, 0, 0, 255), unsetcolor=(0, 0, 0, 0))
         renderer(shadow, self.rect, to_mask=True)
 
-        # Draw a rect at the character's feet for debugging purposes.
+        # Draw debug points showing where collision checks happen.
         if self.DRAW_DEBUG_COLLISION_BOX:
-            mid_top = (self.collision_margin_horizontal * 0.5, 0)
-            bottom_center = (self.collision_margin_horizontal * 0.5, self.collision_margin_vertical)
-            left_center = (0, self.collision_margin_vertical * 0.5)
-            right_center = (self.collision_margin_horizontal, self.collision_margin_vertical * 0.5)
-            surface = pg.Surface((self.collision_margin_horizontal, self.collision_margin_vertical), pg.SRCALPHA)
-            pg.draw.line(surface, pg.Color("red"), mid_top, bottom_center)
-            pg.draw.line(surface, pg.Color("red"), left_center, right_center)
+            # Create a surface large enough to show all check points
+            size = (self.collision_margin_horizontal * 2 + 2, self.collision_margin_vertical * 2 + 2)
+            surface = pg.Surface(size, pg.SRCALPHA)
+            center = (self.collision_margin_horizontal + 1, self.collision_margin_vertical + 1)
+
+            # Draw center point (always checked)
+            pg.draw.circle(surface, pg.Color("white"), (int(center[0]), int(center[1])), 2)
+
+            # Draw margin check points (red)
+            # Note: At natural region boundaries, some red dots may be outside the walkable area.
+            # This is correct - the collision system doesn't check these when at boundaries.
+            margin_points = [
+                (center[0] - self.collision_margin_horizontal, center[1]),  # Left
+                (center[0] + self.collision_margin_horizontal, center[1]),  # Right
+                (center[0], center[1] - self.collision_margin_vertical),  # Up
+                (center[0], center[1] + self.collision_margin_vertical),  # Down
+            ]
+            for x, y in margin_points:
+                pg.draw.circle(surface, pg.Color("red"), (int(x), int(y)), 2)
+
             rect = surface.get_rect(center=self.feet_position)
             renderer(surface, rect)
 
@@ -681,14 +624,22 @@ class Player(Character):
         return to_target.normalize()
 
     def _can_move_to(
-        self, feet_position: pg.Vector2, room: Room, *, keep_in_bounds: bool, apply_margin: bool = True
+        self,
+        feet_position: pg.Vector2,
+        room: Room,
+        *,
+        keep_in_bounds: bool,
+        apply_margin: bool = True,
+        movement: pg.Vector2 | None = None,
     ) -> bool:
         """Override to disable margin when walking to a target."""
         # Disable collision margin when player is walking to a specific target
         # This allows reaching targets that are at region edges
         if self.target is not None:
             apply_margin = False
-        return super()._can_move_to(feet_position, room, keep_in_bounds=keep_in_bounds, apply_margin=apply_margin)
+        return super()._can_move_to(
+            feet_position, room, keep_in_bounds=keep_in_bounds, apply_margin=apply_margin, movement=movement
+        )
 
     def update(self, dt: float, input_state: InputState, room: Room, *, keep_in_bounds: bool = True) -> None:
         super().update(dt, input_state, room, keep_in_bounds=keep_in_bounds and not self.ignore_bounds)
