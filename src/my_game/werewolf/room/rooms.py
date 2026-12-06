@@ -942,6 +942,10 @@ INN_INTERIOR = RoomData(
                             room_id="INN_EXTERIOR",
                             entry_point="from_inn",
                         ),
+                        PlaySound(
+                            sound=Sounds.SFX_DOOR_CLOSE,
+                            volume=0.2,
+                        ),
                     ),
                     priority=0,
                     conditions=(),
@@ -1669,6 +1673,10 @@ TOWN_HALL_INTERIOR = RoomData(
                             room_id="town_hall_exterior",
                             entry_point="from_townhall_interior_to_townhall_exterior",
                         ),
+                        PlaySound(
+                            sound=Sounds.SFX_DOOR_CLOSE,
+                            volume=0.2,
+                        ),
                     ),
                     priority=0,
                     conditions=(),
@@ -1930,6 +1938,10 @@ TOWN_HALL_EXTERIOR = RoomData(
                             dialogue=DialogueFile.MAYOR,
                             dialogue_entry_point="mayor_intro",
                         ),
+                        PlaySound(
+                            sound=Sounds.SFX_DOOR_OPEN,
+                            volume=0.2,
+                        ),
                     ),
                     priority=1,
                     conditions=(),
@@ -1941,6 +1953,10 @@ TOWN_HALL_EXTERIOR = RoomData(
                         ChangeRoom(
                             room_id="town_hall_interior",
                             entry_point="from_townhall_exterior_to_townhall_interior",
+                        ),
+                        PlaySound(
+                            sound=Sounds.SFX_DOOR_OPEN,
+                            volume=0.2,
                         ),
                     ),
                     priority=0,
@@ -2258,6 +2274,10 @@ CHURCH_INTERIOR = RoomData(
                             room_id="CHURCH_EXTERIOR",
                             entry_point="from_church_to_outside",
                         ),
+                        PlaySound(
+                            sound=Sounds.SFX_DOOR_CLOSE,
+                            volume=0.2,
+                        ),
                     ),
                     priority=0,
                     conditions=(),
@@ -2517,6 +2537,10 @@ CHURCH_EXTERIOR = RoomData(
                         ChangeRoom(
                             room_id="church_interior",
                             entry_point="from_outside_to_church1",
+                        ),
+                        PlaySound(
+                            sound=Sounds.SFX_DOOR_OPEN,
+                            volume=0.2,
                         ),
                     ),
                     priority=0,
@@ -3221,6 +3245,10 @@ CHURCH_SHED = RoomData(
                         ),
                         MakeWalkable(
                             region_id="from_shed_to_graveyard",
+                        ),
+                        PlaySound(
+                            sound=Sounds.SFX_DOOR_OPEN,
+                            volume=0.2,
                         ),
                     ),
                     priority=0,
