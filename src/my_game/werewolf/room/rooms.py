@@ -3014,13 +3014,7 @@ CHURCH_SHED = RoomData(
             interactions=(
                 InteractionData(
                     verb=Verb.ENTER,
-                    effects=(
-                        ChangeRoom(
-                            room_id="church_cemetary",
-                            entry_point="from_shed_to_cemetary",
-                        ),
-                        EnterCutscene(),
-                    ),
+                    effects=(EnterCutscene(),),
                     priority=0,
                     conditions=(
                         FlagIs(

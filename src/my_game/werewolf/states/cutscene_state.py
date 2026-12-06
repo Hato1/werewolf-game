@@ -9,6 +9,7 @@ from my_game.core.input_manager import InputState
 from my_game.core.renderer import Renderer
 from my_game.core.state_manager import State
 from my_game.werewolf.assets import Images
+from my_game.werewolf.controllers.dialogue_return_code import DialogueReturnCode
 from my_game.werewolf.inputs import Action
 from my_game.werewolf.state_data import WerewolfState, WerewolfTransitionData
 
@@ -90,3 +91,4 @@ class CutsceneState(State[WerewolfState, WerewolfTransitionData]):
         self.done = True
         previous_state = self.transition_data.previous_state
         self.next_state = WerewolfState(str(previous_state)) if previous_state is not None else WerewolfState.MAIN_MENU
+        self.transition_data.dialogue_return_code = DialogueReturnCode.TRANSFORMATION

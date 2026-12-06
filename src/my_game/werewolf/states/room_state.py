@@ -97,11 +97,11 @@ def apply_special_logic_after_dialogue(room_state: RoomState, code: DialogueRetu
             room_state.ui.inventory.clear()
             room_state.change_room(rooms.CHURCH_SHED, entry_point="from_cemetary_to_shed")
             room_state.enter_dialogue_state(DialogueFile.PROLOGUE, "shed")
-
-    # if room_state.flags.get("ch_3") and not room_state.flags.get("first_tf") and room_state.room.id != rooms.CHURCH_SHED.id:
-    #     room_state.flags.set("first_tf", value=True)
-    #     room_state.next_state = WerewolfState.CUTSCENE
-    #     room_state.done = True
+        case DialogueReturnCode.TRANSFORMATION:
+            if room_state.transition_data.flags:
+                room_state.transition_data.flags.set("transformed", value=True)
+            room_state.change_room(rooms.CHURCH_CEMETARY, entry_point="from_shed_to_cemetary")
+            room_state.player.facing_left = True
 
     room_state.transition_data.dialogue_return_code = None
 
@@ -164,7 +164,7 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
             self.ui.inventory.add_item(props.COINS)
             self.ui.inventory.add_item(props.GUN)
             transition_data.reset_player = False
-        if transition_data.previous_state == WerewolfState.DIALOGUE:
+        if transition_data.previous_state in (WerewolfState.DIALOGUE, WerewolfState.CUTSCENE):
             # Handle any special logic when coming from a dialogue state, if needed.
             apply_special_logic_after_dialogue(self, self.transition_data.dialogue_return_code)
         self._apply_player_variant()
