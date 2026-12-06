@@ -1274,7 +1274,7 @@ INN_EXTERIOR = RoomData(
                             text="I can't risk getting caught in there!",
                         ),
                     ),
-                    priority=1,
+                    priority=10,
                     conditions=(
                         FlagIs(
                             flag="ch_3",
@@ -1298,7 +1298,7 @@ INN_EXTERIOR = RoomData(
                             text=None,
                         ),
                     ),
-                    priority=10,
+                    priority=5,
                     conditions=(),
                     once=True,
                 ),
@@ -2033,7 +2033,7 @@ TOWN_HALL_EXTERIOR = RoomData(
                             text="I can't risk getting caught in there!",
                         ),
                     ),
-                    priority=2,
+                    priority=10,
                     conditions=(
                         FlagIs(
                             flag="ch_3",
@@ -2118,6 +2118,26 @@ TOWN_HALL_EXTERIOR = RoomData(
                     ),
                     priority=0,
                     conditions=(),
+                    once=False,
+                ),
+                InteractionData(
+                    verb=Verb.ENTER,
+                    effects=(
+                        Describe(
+                            text="I don't want to run into the merchant now!",
+                        ),
+                    ),
+                    priority=1,
+                    conditions=(
+                        FlagIs(
+                            flag="ch_3",
+                            value=True,
+                        ),
+                        FlagIs(
+                            flag="",
+                            value=False,
+                        ),
+                    ),
                     once=False,
                 ),
             ),
@@ -2633,7 +2653,7 @@ CHURCH_EXTERIOR = RoomData(
                             text="I can't risk getting caught in there!",
                         ),
                     ),
-                    priority=1,
+                    priority=10,
                     conditions=(
                         FlagIs(
                             flag="ch_3",
