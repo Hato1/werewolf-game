@@ -5,6 +5,7 @@ from my_game.werewolf.interactions.definitions import (
     AllOf,
     ChangeRoom,
     Describe,
+    EnterCutscene,
     EnterDialogue,
     FlagIs,
     HasItem,
@@ -3018,6 +3019,7 @@ CHURCH_SHED = RoomData(
                             room_id="church_cemetary",
                             entry_point="from_shed_to_cemetary",
                         ),
+                        EnterCutscene(),
                     ),
                     priority=0,
                     conditions=(
