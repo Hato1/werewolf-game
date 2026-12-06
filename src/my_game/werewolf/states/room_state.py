@@ -103,6 +103,7 @@ def apply_special_logic_after_dialogue(room_state: RoomState, code: DialogueRetu
             room_state.change_room(rooms.CHURCH_CEMETARY, entry_point="from_shed_to_cemetary")
             hide_object_in_room(room_state.room, "groundskeeper")
             room_state.player.facing_left = True
+            room_state.player.set_appearance(PLAYER_VARIANTS["werewolf"])
 
     room_state.transition_data.dialogue_return_code = None
 

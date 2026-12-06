@@ -166,9 +166,13 @@ class Images(StrEnum, metaclass=_ImagesMeta):
     MC_IDLE = "characters/mc_idle.png"
     MC_IDLE_NORMAL = "characters/mc_idle-Normal.png"
     MC_IDLE_SMALL = "characters/mc_idle_small.png"
+    MC_IDLE_SMALL_NORMAL = "characters/mc_idle_small-Normal.png"
+    MC_IDLE_WEREWOLF_SMALL = "characters/mc_idle_werewolf_small.png"
     MC_WALK_NORMAL = "characters/mc_walk-Normal.png"
     MC_WALK = "characters/mc_walk.png"
     MC_WALK_SMALL = "characters/mc_walk_small.png"
+    MC_WALK_SMALL_NORMAL = "characters/mc_walk_small-Normal.png"
+    MC_WALK_SMALL_WEREWOLF = "characters/mc_walk_small_werewolf.png"
 
     # Miscellaneous
     JAM_SPLASH = "misc/jam_splash.png"
