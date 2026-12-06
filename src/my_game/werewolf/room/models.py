@@ -395,6 +395,92 @@ class Character:
             return delta / step if step else pg.Vector2()
         return delta.normalize()
 
+    MIN_MOVEMENT_STEP = 0.1
+
+    def _can_move_to(self, feet_position: pg.Vector2, room: Room, *, keep_in_bounds: bool) -> bool:
+        """Check if a position is valid for movement using rounded coordinates.
+
+        Uses rounded feet position to match what's actually rendered on screen.
+        """
+        if not keep_in_bounds:
+            return True
+        walkable_regions = [r for r in room.regions if r.walkable_area]
+        if not walkable_regions:
+            return True
+        # Round to match the rendered position
+        rounded_x = round(feet_position.x)
+        rounded_y = round(feet_position.y)
+        return any(region.contains_point(pg.Vector2(rounded_x, rounded_y)) for region in walkable_regions)
+
+    def _find_max_axis_movement(
+        self, start_feet: pg.Vector2, axis_movement: float, *, is_horizontal: bool, room: Room
+    ) -> float:
+        """Binary search for maximum valid movement along one axis.
+
+        Returns the maximum distance that can be moved without leaving walkable regions.
+        """
+        if axis_movement == 0:
+            return 0.0
+
+        direction = 1.0 if axis_movement > 0 else -1.0
+        min_dist = 0.0
+        max_dist = abs(axis_movement)
+
+        for _ in range(10):
+            mid_dist = (min_dist + max_dist) / 2
+            if is_horizontal:
+                test_point = start_feet + pg.Vector2(mid_dist * direction, 0)
+            else:
+                test_point = start_feet + pg.Vector2(0, mid_dist * direction)
+
+            if self._can_move_to(test_point, room, keep_in_bounds=True):
+                min_dist = mid_dist
+            else:
+                max_dist = mid_dist
+
+            if max_dist - min_dist < self.MIN_MOVEMENT_STEP:
+                break
+
+        return min_dist * direction
+
+    def _apply_movement_with_collision(self, movement: pg.Vector2, room: Room, *, keep_in_bounds: bool) -> pg.Vector2:
+        """Apply movement with collision detection, sliding along obstacles if blocked.
+
+        Returns the actual movement applied.
+        """
+        if not keep_in_bounds or movement.length_squared() == 0:
+            self.position += movement
+            return movement
+
+        current_feet = self._feet_vector
+
+        # Try the full desired movement first
+        test_feet = current_feet + movement
+        if self._can_move_to(test_feet, room, keep_in_bounds=keep_in_bounds):
+            self.position += movement
+            return movement
+
+        # Full movement is blocked; try component-wise with binary search
+        applied = pg.Vector2()
+
+        # Try X component
+        if movement.x != 0:
+            x_dist = self._find_max_axis_movement(current_feet, movement.x, is_horizontal=True, room=room)
+            if x_dist != 0:
+                x_applied = pg.Vector2(x_dist, 0)
+                self.position += x_applied
+                applied += x_applied
+
+        # Try Y component from the new position after X movement
+        if movement.y != 0:
+            y_dist = self._find_max_axis_movement(self._feet_vector, movement.y, is_horizontal=False, room=room)
+            if y_dist != 0:
+                y_applied = pg.Vector2(0, y_dist)
+                self.position += y_applied
+                applied += y_applied
+
+        return applied
+
     def update(self, dt: float, input_state: InputState, room: Room, *, keep_in_bounds: bool = True) -> None:
         direction = self.get_direction(dt, input_state)
         was_walking = self.walking
@@ -405,16 +491,8 @@ class Character:
 
         if self.walking:
             # restrict player movement to a specific area of the room, when applicable
-
-            walkable_regions = [r for r in room.regions if r.walkable_area]
-            new_feet_position = self.feet_position + direction * self.speed * dt
-            if walkable_regions and keep_in_bounds:
-                for walkable_region in walkable_regions:
-                    if walkable_region.contains_point(new_feet_position):
-                        self.position += direction * self.speed * dt
-                        break
-            else:
-                self.position += direction * self.speed * dt
+            movement = direction * self.speed * dt
+            self._apply_movement_with_collision(movement, room, keep_in_bounds=keep_in_bounds)
 
             if direction.x:
                 self.facing_left = direction.x < 0
