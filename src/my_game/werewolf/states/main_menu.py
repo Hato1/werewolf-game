@@ -196,7 +196,7 @@ class MainMenu(State[WerewolfState, WerewolfTransitionData]):
         button_next_state = self.buttons[self.button_index].next_state
 
         if button_next_state == WerewolfState.DIALOGUE:
-            SoundPlayer.play_sound(Sounds.START_END_RIFF)
+            SoundPlayer.play_sound(Sounds.SFX_START_END_RIFF)
             SoundPlayer.play_music(Sounds.MUSIC_INTRO)
             self.transition_data.fade_target_state = button_next_state
             self.transition_data.previous_state_reference = self

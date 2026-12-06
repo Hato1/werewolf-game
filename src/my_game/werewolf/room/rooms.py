@@ -13,6 +13,7 @@ from my_game.werewolf.interactions.definitions import (
     InteractionData,
     MakeWalkable,
     PickUp,
+    PlaySound,
     SelectedItemIs,
     SetFlag,
     ShowProp,
@@ -1212,6 +1213,10 @@ INN_EXTERIOR = RoomData(
                         ChangeRoom(
                             room_id="inn_interior",
                             entry_point="from_outside_inn",
+                        ),
+                        PlaySound(
+                            sound=Sounds.SFX_DOOR_OPEN,
+                            volume=0.2,
                         ),
                     ),
                     priority=0,

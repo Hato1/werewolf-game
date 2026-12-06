@@ -14,7 +14,7 @@ class _SoundPlayer:
         self.current_track: pg.Sound | None = None
 
     def play_sound(self, sound: Sounds, *, volume: float = 1, loops: int = 0) -> None:
-        volume = self.sound_effects_volume * volume
+        volume = self.sound_effects_volume * max(0.0, min(1.0, volume))
         if volume <= 0:
             return
 

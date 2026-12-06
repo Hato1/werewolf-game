@@ -2,7 +2,7 @@
 
 import pytest
 
-from my_game.werewolf.assets import DialogueFile
+from my_game.werewolf.assets import DialogueFile, Sounds
 from my_game.werewolf.interactions.definitions import (
     AllOf,
     AnyOf,
@@ -19,6 +19,7 @@ from my_game.werewolf.interactions.definitions import (
     MakeWalkable,
     Not,
     PickUp,
+    PlaySound,
     SelectedItemIs,
     SetFlag,
     ShowProp,
@@ -55,6 +56,7 @@ def test_definitions_round_trip_through_editor_values() -> None:
         ShowProp(object_id="prop_id"),
         MakeWalkable(),
         MakeWalkable(region_id="gate"),
+        PlaySound(sound=Sounds.SFX_DOOR_OPEN, volume=0.5),
         ChangeRoom(room_id="church_cemetary"),
         EnterDialogue(dialogue=DialogueFile.MAYOR),
         EnterCutscene(),
@@ -101,6 +103,13 @@ def test_authored_interactions_round_trip_through_editor_values() -> None:
     assert interactions
     for interaction in interactions:
         assert interaction_from_dict(interaction_to_dict(interaction)) == interaction
+
+
+def test_float_fields_are_parsed_from_editor_strings() -> None:
+    definition: PlaySound = definition_from_dict({"type": "PlaySound", "sound": "SFX_DOOR_OPEN", "volume": "0.5"})
+
+    assert definition == PlaySound(sound=Sounds.SFX_DOOR_OPEN, volume=0.5)
+    assert isinstance(definition.volume, float)
 
 
 def test_blank_optional_text_is_converted_to_none() -> None:

@@ -8,7 +8,7 @@ written back to Python source by the room editor. Runtime behaviour lives in
 from dataclasses import dataclass
 from enum import StrEnum, auto
 
-from my_game.werewolf.assets import DialogueFile
+from my_game.werewolf.assets import DialogueFile, Sounds
 
 
 class Verb(StrEnum):
@@ -186,6 +186,15 @@ class EnterCutscene(Effect):
     """Enter the cutscene state."""
 
     # No fields: the cutscene state owns its sequence.
+
+
+@dataclass(frozen=True)
+class PlaySound(Effect):
+    """Play a sound effect from the sound catalog."""
+
+    sound: Sounds
+    # Multiplier on top of the user's sound-effects volume. 1.0 is full volume.
+    volume: float = 1.0
 
 
 @dataclass(frozen=True)

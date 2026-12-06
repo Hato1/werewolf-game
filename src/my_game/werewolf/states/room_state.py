@@ -113,7 +113,7 @@ def apply_special_logic_after_dialogue(room_state: RoomState, code: DialogueRetu
                 room_state.transition_data.flags.set("ch_3", value=True)
             room_state.ui.inventory.clear()
             room_state.change_room(rooms.CHURCH_SHED, entry_point="from_cemetary_to_shed")
-            SoundPlayer.play_sound(Sounds.THWACK)
+            SoundPlayer.play_sound(Sounds.SFX_THWACK)
             room_state.enter_dialogue_state(DialogueFile.PROLOGUE, "shed", fade_in=2)
         case DialogueReturnCode.TRANSFORMATION:
             if room_state.transition_data.flags:
@@ -406,6 +406,10 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
         if not isinstance(target, Region):
             raise TypeError(f"Only regions can be made walkable, got {type(target).__name__}.")
         target.unwalkable_area = False
+
+    def play_sound(self, sound: Sounds, volume: float) -> None:
+        """Play a sound effect at a multiplier of the user's SFX volume."""
+        SoundPlayer.play_sound(sound, volume=volume)
 
     def handle_mouse_select(self, pos: tuple[int, int]) -> None:
         if self.player.is_busy():

@@ -27,6 +27,7 @@ from my_game.werewolf.interactions.definitions import (
     MakeWalkable,
     Not,
     PickUp,
+    PlaySound,
     SelectedItemIs,
     SetFlag,
     ShowProp,
@@ -45,13 +46,14 @@ EFFECT_TYPES: tuple[type[Effect], ...] = (
     ChangeRoom,
     EnterCutscene,
     EnterDialogue,
+    PlaySound,
     SetFlag,
 )
 DEFINITION_TYPES: tuple[type[Condition | Effect], ...] = (*CONDITION_TYPES, *EFFECT_TYPES)
 DEFINITION_REGISTRY: dict[str, type[Condition | Effect]] = {
     definition_type.__name__: definition_type for definition_type in DEFINITION_TYPES
 }
-SCALAR_CONVERTERS: dict[Any, Callable[[Any], Any]] = {bool: bool, int: int, str: str}
+SCALAR_CONVERTERS: dict[Any, Callable[[Any], Any]] = {bool: bool, float: float, int: int, str: str}
 
 
 def definition_to_dict(definition: Condition | Effect) -> dict[str, Any]:

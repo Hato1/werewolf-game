@@ -10,7 +10,7 @@ import pytest
 from my_game.constants import SCREEN_SIZE
 from my_game.core.input_manager import InputManager, InputState
 from my_game.core.renderer import Renderer
-from my_game.werewolf.assets import DialogueFile, Images
+from my_game.werewolf.assets import DialogueFile, Images, Sounds
 from my_game.werewolf.inputs import Action
 from my_game.werewolf.interactions.definitions import (
     AllOf,
@@ -27,6 +27,7 @@ from my_game.werewolf.interactions.definitions import (
     Not,
     ObjectKind,
     PickUp,
+    PlaySound,
     SelectedItemIs,
     SetFlag,
     ShowProp,
@@ -309,6 +310,34 @@ def test_make_walkable_without_id_makes_the_interacted_region_walkable() -> None
     room_state.interactions.dispatch(target, ObjectKind.REGION, Verb.INTERACT, room_state)
 
     assert not target.unwalkable_area
+
+
+def test_play_sound_effect_plays_the_selected_sound(monkeypatch: pytest.MonkeyPatch) -> None:
+    from my_game.werewolf.controllers.sound import SoundPlayer
+
+    played: list[tuple[Sounds, float]] = []
+
+    def record_sound(sound: Sounds, *, volume: float = 1, loops: int = 0) -> None:
+        played.append((sound, volume))
+
+    monkeypatch.setattr(SoundPlayer, "play_sound", record_sound)
+    prop = PropData(
+        id="sound",
+        description="A sound trigger.",
+        image=Images.CHAINS_1,
+        position=(100, 100),
+        interactions=(
+            InteractionData(
+                verb=Verb.INTERACT,
+                effects=(PlaySound(sound=Sounds.SFX_DOOR_OPEN, volume=0.35),),
+            ),
+        ),
+    )
+    room_state = make_room_state(RoomData(id="sound_room", description="A room.", props=(prop,)))
+
+    click_prop(room_state, room_state.room.props[0])
+
+    assert played == [(Sounds.SFX_DOOR_OPEN, 0.35)]
 
 
 def test_character_click_dispatches_its_interaction(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -857,6 +886,31 @@ def test_make_walkable_definition_survives_editor_source_generation() -> None:
     assert 'region_id="gate"' in updated
     assert "MakeWalkable" in updated
     assert "from my_game.werewolf.interactions.definitions import" in updated
+
+
+def test_play_sound_definition_survives_editor_source_generation() -> None:
+    prop = PropData(
+        id="sound",
+        description="A sound trigger.",
+        image=Images.CHAINS_1,
+        interactions=(
+            InteractionData(
+                verb=Verb.INTERACT,
+                effects=(PlaySound(sound=Sounds.SFX_DOOR_OPEN, volume=0.5),),
+            ),
+        ),
+    )
+    room = replace(RoomData(id="test_room", description="Test room."), props=(prop,))
+
+    updated = update_room_source("ROOM = None\n", {"ROOM": room})
+
+    ast.parse(updated)
+    assert "PlaySound(" in updated
+    assert "Sounds.SFX_DOOR_OPEN" in updated
+    assert "volume=0.5" in updated
+    assert any(
+        line.startswith("from my_game.werewolf.assets import") and "Sounds" in line for line in updated.splitlines()
+    )
 
 
 def test_selected_item_condition_routes_merchant_coin_offer() -> None:

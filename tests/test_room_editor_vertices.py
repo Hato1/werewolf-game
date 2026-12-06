@@ -37,3 +37,11 @@ def test_enum_member_names_can_filter_to_music(room_editor: Any) -> None:
     assert names
     assert all(name.startswith("MUSIC") for name in names)
     assert "BEAST_DIALOGUE" not in names
+
+
+def test_enum_member_names_can_filter_to_sfx(room_editor: Any) -> None:
+    names = room_editor.enum_member_names(Sounds, prefix="SFX")
+
+    assert names
+    assert all(name.startswith("SFX") for name in names)
+    assert "MUSIC_CHURCH" not in names

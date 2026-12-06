@@ -43,7 +43,7 @@ from customtkinter import (
 from PIL import Image, ImageTk
 
 from my_game.core.logger import get_logger
-from my_game.werewolf.assets import Images
+from my_game.werewolf.assets import Images, Sounds
 from my_game.werewolf.interactions import editor_data as interaction_editor_data
 from my_game.werewolf.interactions.definitions import Condition, Effect, InteractionData, Verb
 from my_game.werewolf.room import rooms
@@ -904,7 +904,9 @@ class DefinitionWidget(CTkFrame):
             )
         if enum_type is not None:
             allow_empty = NoneType in get_args(field_type)
-            names = ("", *(member.name for member in enum_type)) if allow_empty else tuple(m.name for m in enum_type)
+            prefix = "SFX" if enum_type is Sounds else None
+            member_names = tuple(enum_member_names(enum_type, prefix=prefix))
+            names = ("", *member_names) if allow_empty else member_names
             current_name = current.name if isinstance(current, Enum) else str(current or "")
             enum_widget = CTkOptionMenu(master, values=list(names))
             enum_widget.set(current_name if current_name in names else ("" if allow_empty else names[0]))

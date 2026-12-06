@@ -5,7 +5,7 @@ from functools import partial
 from typing import Protocol
 
 from my_game.core.logger import get_logger
-from my_game.werewolf.assets import DialogueFile
+from my_game.werewolf.assets import DialogueFile, Sounds
 from my_game.werewolf.interactions.definitions import (
     AllOf,
     AnyOf,
@@ -25,6 +25,7 @@ from my_game.werewolf.interactions.definitions import (
     ObjectKind,
     ObjectRef,
     PickUp,
+    PlaySound,
     SelectedItemIs,
     SetFlag,
     ShowProp,
@@ -67,6 +68,8 @@ class InteractionContext(Protocol):
     def show_object(self, target: InteractionTarget, object_id: str | None) -> None: ...
 
     def make_walkable(self, target: InteractionTarget, region_id: str | None) -> None: ...
+
+    def play_sound(self, sound: Sounds, volume: float) -> None: ...
 
     def enter_dialogue_state(self, dialogue: DialogueFile, dialogue_entry_point: str | None) -> None: ...
 
@@ -195,6 +198,8 @@ class InteractionSystem:
                 ctx.show_object(target, object_id)
             case MakeWalkable(region_id=region_id):
                 ctx.make_walkable(target, region_id)
+            case PlaySound(sound=sound, volume=volume):
+                ctx.play_sound(sound, volume)
             case EnterDialogue(dialogue=dialogue, dialogue_entry_point=dialogue_entry_point):
                 ctx.enter_dialogue_state(dialogue, dialogue_entry_point=dialogue_entry_point)
             case EnterCutscene():
