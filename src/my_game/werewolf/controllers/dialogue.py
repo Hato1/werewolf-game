@@ -119,7 +119,9 @@ class DialogueParser:
         i = 0
 
         for line_text in lines_text:
-            if line_text.strip() == "":  # Check for blank lines (and do not number line)
+            if (
+                line_text.strip() == "" or line_text.strip()[:2] == "//"
+            ):  # Check for blank lines and comments (and do not number line)
                 continue
             # Check for the beginning of a block
             elif line_text.strip()[:7] == "title: ":

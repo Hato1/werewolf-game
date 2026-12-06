@@ -1,3 +1,6 @@
+// ---------------
+// Chapter 1
+// ---------------
 title: default_act_1
 ---
 -> Ask about the night the Taxman disappeared
@@ -9,33 +12,18 @@ title: default_act_1
 <<jump default_act_1>>
 ===
 
-title: default_act_2
+title: default_act_1_merchant
 ---
--> Alibi
-<<detour alibi>>
--> Did the Tax Collector treat anyone harshly?
-<<detour tax_harsh>>
--> Know anything about this pie tin?
-<<detour pie_tin>>
--> I think I know who the killer is.
-<<jump mayor_confrontation>>
+-> Ask about the night the Taxman disappeared
+<<detour taxman>>
+-> Ask about the lack of men
+<<detour men>>
+-> Ask about the merchant
+<<detour merchant>>
 -> Exit
-<<jump done_ch2>>
-<<jump default_act_2>>
+<<jump done_ch1>>
+<<jump default_act_1>>
 ===
-
-title: generic_item_offered
----
-Mayor: I don't know what to do with this
-===
-
-title: found_body
----
-Mayor: So you found some evidence of the killer?
-Mayor: Come talk to me when you're ready to make a judgement call, and I and the townsfolk should be happy to answer any questions you have in the meantime.
-===
-
-
 
 title: taxman
 ---
@@ -62,6 +50,16 @@ player: I see. Thank you.
 player: [Well, if that's true, that certainly explains some things.]
 ===
 
+title: merchant
+---
+player: What's the deal with that merchant I saw on the edge of town? He seems rather paranoid.
+Mayor: Oh, that'd be Sellsworth. His full name is Hayman Sellsworth, he's a traveling merchant. He has a hut right on the edge of town, though he only stays there when he's not out peddling his wares elsewhere. You probably saw his house on the way here. As for his nature the man's just a bit skeptical by nature is all. I suppose it takes a certain fastidiousness to make it as a merchant.
+player: He was packing up his cart when I arrived, he seemed in a rush to leave... Rather strange for a merchant to pack up and leave right as a potential customer arrives.
+Mayor: I suppose so... Perhaps he was a bit on edge after what happened to the taxman.
+player: [I'll have to ask the man myself later.]
+===
+
+
 title: done_ch1
 ---
 Mayor: Well then, is that all? I hate to rush off, especially given the situation, but I have much work to do. This whole debacle has put a lot on my plate.
@@ -71,6 +69,40 @@ Mayor: Thank you kindly.
 ===
 
 
+
+
+
+// ---------------
+// Chapter 1 other
+// ---------------
+title: note
+---
+player: [I remember to pull the note out from my breast pocket before handing it to the mayor. She squints as she gives it a once-over before breaking the seal and reading silently in front of me.]
+player: [After several noises of recognition, she kindly folds the note up, nods towards me, and walks over to a dresser in the corner of the room. She deftly opens it up and hands me a pair of boots before going about her business.]
+player: [Peculiar. Wonder what it said. A quick look over on the boots reveals the name Tomas. Look good for walking in muddier areas. I sling them over my shoulder, using the bindings to keep them together.]
+===
+
+
+
+
+
+// ---------------
+// Chapter 2
+// ---------------
+title: default_act_2
+---
+-> Alibi
+<<detour alibi>>
+-> Did the Tax Collector treat anyone harshly?
+<<detour tax_harsh>>
+-> Know anything about this pie tin?
+<<detour pie_tin>>
+-> I think I know who the killer is.
+<<jump mayor_confrontation>>
+-> Exit
+<<jump done_ch2>>
+<<jump default_act_2>>
+===
 
 title: alibi
 ---
@@ -113,10 +145,120 @@ title: done_ch2
 ---
 Mayor: Good Luck on your search for the beast, Hunter.
 player: [She returns to her duties, leaving me to mine.]
-
 ===
 
 
+
+
+
+// ---------------
+// Confrontation
+// ---------------
+title: mayor_confrontation
+---
+player: I have spoken enough with the town to make a call and it is this.
+
+-> The Beast has moved on from the town, so I shall follow it.
+<<jump incorrect>>
+-> It is the Groundskeeper.
+<<jump incorrect>>
+-> It is the Innkeeper.
+<<jump incorrect>>
+-> It is you, the Mayor.
+<<jump incorrect>>
+-> It is the Nun.
+<<jump correct>>
+-> Actually, I need some more time to think about it.
+<<jump default_act_2>>
+===
+
+title: correct
+---
+player: [The mayor sighs a sad resignation.]
+Mayor: An unfortunate thing. She has pledged herself to peace for many years. Such a shame to hear that.
+player: [I pause as she says this, then point an accusing finger at her.]
+player: So you are aware?
+Mayor: I became aware when you told me and learned of their error while you were talking to another of the villagers.
+player: [Her eyes gaze out the window longingly.]
+player: May I ask why she did?
+Mayor: She didn't give a motive for what she did. Think she got a little... overprotective of the village.
+player: With the wounds on the taxman matching more a beast, she is likely a werewolf. Why did you not tell me this, especially since you were aware of it?
+Mayor: To give you time to catch on and leave...
+<<jump reveal>>
+===
+
+title: incorrect
+---
+player: [The mayor frowns a little, Disappointed with my deductive reasoning.]
+Mayor: Come now, sir hunter. That's simply preposterous. I had already vouched for their innocence when you asked me prior. I can see a good amount from my window here. Except for the Sister.
+player: So you learned who it was? Or knew all along!?
+player: [I point a finger at her accusingly.]
+Mayor: While you were struggling to find the guilty party, they came to me and confessed their error, knowing it was only a matter of time before suspicions rose for the village.
+player: So the nun was the werewolf; And the reason you are telling me this?
+Mayor: Because it matters no more if you know.
+<<jump reveal>>
+===
+
+title: reveal
+---
+player: [Before I can ask for clarification on the mayor's words, I stare in shock as the form of the mayor begins to shift. Her grey hair melding into fur as she gains some of her lost height from the years, then more for good measure. Her kind eyes replaced with a predator's hungry stare.]
+player: [I run out the door of the hall into the town center where I hear a piercing howl. Then another, then several more. Doors are flung open as the places around me reveal more and more beasts, blocking my every escape and quickly closing in.]
+-> Fire gun
+<<jump fire_gun>>
+-> Don't fire gun
+player: [The pack soon surrounds me on all sides, a pack of growling wolf women, all towering above my height. I could see the resemblances to the many faces of the town and knew this would not end well. I go to say something but am hit hard from behind; I would try to guess what it is, but my head is rushing towards the...]
+===
+
+title: fire_gun
+---
+player: [I raise my family's flintlock and blast one of them, hoping to at least knock one down long enough to escape. But whichever of the beasts I fired it at had not even flinched. Couldn't tell if I had even missed until I saw them close the distance further and reveal the ball matted into their fur, the thing not even piercing the skin.]
+player: [The pack soon surrounds me on all sides, a pack of growling wolf women, all towering above my height. I could see the resemblances to the many faces of the town and knew this would not end well. I go to say something but am hit hard from behind; I would try to guess what it is, but my head is rushing towards the...]
+===
+
+
+
+
+
+// ---------------
+// General
+// ---------------
+title: generic_item_offered
+---
+Mayor: I'm afraid I'm not the best person to ask about that. Sorry.
+===
+
+
+
+
+
+// ---------------
+// On exit
+// ---------------
+title: found_body
+---
+player: [After some time, I return to the village, where the town sees my return, to the shock of most of them. Guess they don't expect people entering the woods to return.]
+player: [I walk over to the hall. The Elder is standing by the window, as if expecting me.]
+Mayor: Is it as the king feared?
+player: [I solemnly nod my head.]
+player: On the trail. He was... in poor shape.
+player: [She frowns a little.]
+Mayor: We'll see to putting him to rest.
+player: And there's more.
+Mayor: [Her eyebrow raised at this.]
+Mayor: I fear what you are insinuating with that tone.
+player: [This doesn't dissuade me.]
+player: I have reason to believe the beast may be one of the villagers. A... werewolf.
+Mayor: That's certainly a major claim. We can get a headcount, see if any are missing.
+player: [I shake my head.]
+player: While I do believe them to be a shape changer, I do not believe it is entirely connected to the moon, least in the ways spoken of in folklore. And he had died some time ago. Long enough for the murderer to return unnoticed.
+Mayor: [The mayor tilts her head a little.]
+Mayor: Then is it possible that they have moved on?
+player: "It is a possibility I am willing to consider. Perhaps they were from the prior village and wanted revenge. I cannot say for certain. I will pursue inquiry until I am satisfied with the result.
+Mayor: And I presume you will need to talk with the locals to sate your inquiry?
+player: Yes. Perhaps they saw something they thought nothing of in the moment, but could be crucial to our answer.
+Mayor: [The mayor looks to me, accepting the logic I provided]
+Mayor: If you find your culprit, talk to me. We'll talk next steps.
+===
 
 title: mayor_intro
 ---
@@ -139,94 +281,4 @@ player: [I say with not as much conviction as I should probably share with the t
 player: [The Elder smiles as she gestures through a window to another large building.]
 Mayor: There's the Inn; Charlotte should be wrapping up cleaning soon so if you say I sent ya, you should be able to get a room and any help if you got injured on the trip. Get plenty of rest and I'm sure we can solve this in the morning.
 player: [She seems to be hurrying me along now.]
-===
-
-
-
-title: mayor_confrontation
----
-player: I have spoken enough with the town to make a call and it is this.
-
--> It is the Groundskeeper.
-<<jump incorrect>>
--> It is the Innkeeper.
-<<jump incorrect>>
--> It is you, the Mayor.
-<<jump incorrect>>
--> It is the Nun.
-<<jump correct>>
--> Actually, I need some more time to think about it.
-<<jump default_act_2>>
-===
-
-title: correct
----
-player: [The mayor sighs a sad resignation.]
-Mayor: An unfortunate thing. She has pledged herself to peace for many years. Such a shame to hear that.
-
-player: [I pause as she says this, then point an accusing finger at her.]
-player: So you are aware?
-
-Mayor: I became aware when you told me and learned of their error while you were talking to another of the villagers.
-player: [Her eyes gaze out the window longingly.]
-
-player: May I ask why she did?
-
-Mayor: She didn't give a motive for what she did. Think she got a little... overprotective of the village.
-
-player: With the wounds on the taxman matching more a beast, she is likely a werewolf. Why did you not tell me this, especially since you were aware of it?
-
-Mayor: To give you time to catch on and leave...
-
-<<jump reveal>>
-===
-
-title: incorrect
----
-player: [The mayor frowns a little, Disappointed with my deductive reasoning.]
-Mayor: Come now, sir hunter. That's simply preposterous. I had already vouched for their innocence when you asked me prior. I can see a good amount from my window here. Except for the Sister.
-
-player: So you learned who it was? Or knew all along!?
-player: [I point a finger at her accusingly.]
-
-Mayor: While you were struggling to find the guilty party, they came to me and confessed their error, knowing it was only a matter of time before suspicions rose for the village.
-
-player: So the nun was the werewolf; And the reason you are telling me this?
-
-Mayor: Because it matters no more if you know.
-
-<<jump reveal>>
-===
-
-title: reveal
----
-player: [Before I can ask for clarification on the mayor's words, I stare in shock as the form of the mayor begins to shift. Her grey hair melding into fur as she gains some of her lost height from the years, then more for good measure. Her kind eyes replaced with a predator's hungry stare.]
-player: [I run out the door of the hall into the town center where I hear a piercing howl. Then another, then several more. Doors are flung open as the places around me reveal more and more beasts, blocking my every escape and quickly closing in.]
--> Fire gun
-<<jump fire_gun>>
--> Don't fire gun
-player: [The pack soon surrounds me on all sides, a pack of growling wolf women, all towering above my height. I could see the resemblances to the many faces of the town and knew this would not end well. I go to say something but am hit hard from behind; I would try to guess what it is, but my head is rushing towards the...]
-===
-
-title: fire_gun
----
-player: [I raise my family's flintlock and blast one of them, hoping to at least knock one down long enough to escape. But whichever of the beasts I fired it at had not even flinched. Couldn't tell if I had even missed until I saw them close the distance further and reveal the ball matted into their fur, the thing not even piercing the skin.]
-player: [The pack soon surrounds me on all sides, a pack of growling wolf women, all towering above my height. I could see the resemblances to the many faces of the town and knew this would not end well. I go to say something but am hit hard from behind; I would try to guess what it is, but my head is rushing towards the...]
-===
-
-
-
-title: merchant
----
-player: What's the deal with that merchant I saw on the edge of town? He seems rather paranoid.
-
-Mayor: Oh, that'd be Sellsworth. His full name is Hayman Sellsworth, he's a traveling merchant. He has a hut right on the edge of town, though he only stays there when he's not out peddling his wares elsewhere. You probably saw his house on the way here. As for his nature the man's just a bit skeptical by nature is all. I suppose it takes a certain fastidiousness to make it as a merchant.
-
-player: He was packing up his cart when I arrived, he seemed in a rush to leave... Rather strange for a merchant to pack up and leave right as a potential customer arrives.
-
-Mayor: I suppose so... Perhaps he was a bit on edge after what happened to the taxman.
-
-player: [I'll have to ask the man myself later.]
-
-<<jump Done>>
 ===

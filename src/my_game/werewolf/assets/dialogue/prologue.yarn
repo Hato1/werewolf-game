@@ -1,3 +1,6 @@
+// ---------------
+// Prologue
+// ---------------
 title: default_act_1
 ---
 Narrator: Ever since the days of old, there have been many a tale of the cruelty of the gods.
@@ -29,14 +32,77 @@ Narrator: Would be prudent to check his wares, but best to check in with the may
 Narrator: Darkness encroaches on the town.
 ===
 
+
+
+
+
+// ---------------
+// Chapter 1
+// ---------------
+title: tracks
+---
+player: [As I walk about the center of town, I see some now-faint drag marks, heavy enough for a person. Following them for a moment, I see the full drag stop, and the figure scramble up while moving towards the woods.]
+player: [The tracks of the thing presumably chasing him are rather hard to see with the amount of stuff dragged in the mud around it, the first part only being so obvious with how deep into the dirt it dragged them. Curious. I make note of all this and return to what I had been doing.]
+===
+
+title: investigation
+---
+player: [With my stocks resupplied, I head back to the drag marks and look ahead to my destination, the woods. They make no motion to welcome my excursion, but keeping to the side of the path to avoid further damaging the trail, the lantern lets me see the detail of whoever ran into the woods, likely being chased. Though the fact the road didn't seem to have much use besides the prior chase helped lead the way.]
+player: [As the woods begin to choke out the light from above, I spot the tracks of the thing chasing and I freeze for a moment. A bipedal set of paw prints, gait puts them at about 6 foot, with a long tail dragging behind, and a clawed foot or paw.]
+player: [At a point in the chase, the pursued began to gain some distance, so I spot the pursuer begin to use all fours to close the chase, the front claws digging through the dirt with such force as to mess up the tracks. Before long, my lantern spots the final result of the chase.]
+player: [The tax collector sat beneath a tree, some severe wounds across his person. A quick examination reveals his body is stiff, having died some time ago now. No weapon had been pulled from its holster and his wounds show no attempt to attack the perpetrator.]
+player: [And with this evidence, like the king had speculated: it was likely the Beast that did the deed. But something else was itching at the back of my mind.... This is no ordinary beast.]
+player: [The fact it was bipedal and chose to go to four limbs for speed, how the villagers didn't seem to hear anything, how it didn't eat the body despite no signs of interruption. This was deliberate by the beast... which means it can think, or has someone able to control it. Should look nearby.]
+===
+
+
+
+
+
+// ---------------
+// Chapter 3
+// ---------------
 title: shed
 ---
-player: [I awake in a small shed, bound to the wall with rusty chains. This must be the shed outside the church M was so protective over.]
+player: [I awaken with a start in the shed of the church, the bells ringing for reasons unknown to me. My second sensation happens to be a heavy weight holding me both down and to a chair from the church next door.]
+player: [The bells echo in my ear as I struggle against the chains. I jostle to the left and expose my shoulder, where I see... blood. Dried blood. A further pull to the left reveals the source: a wound that somehow was already healing, looking like a bite mark.]
+player: [Further examination would require getting out of these chains, and then out of the shed.]
 player: [The chains, brittle with rust, are easily broken by my strength. I must escape quickly before they notice.]
+===
+
+title: hook_chains
+---
+player: [Placing my right foot against the wall of the shed, I latch the most worn and rusted link of the chain on the hook and simply fall, using all my force to set me free. The hook and chain give a hearty clank as the weight strains against the two, the link warping, but not giving.]
+player: [With a slight adjustment, I free my foot from the wall, letting the last of my person hang from the chain, which does finally cause the chain to give way. The pain of the chains quickly fades, leaving me to resolve my other issues.]
+player: [A quick feel of my ruined clothes confirms that before I was bound, they stripped all my items from me. Curses!]
+===
+
+title: chest
+---
+player: [The chest opens with little more than a poke, the contents revealed to be my stuff, with notes on each. My gun has been taken by the groundskeeper, according to one of them. And it appears the items were to be divvied up among the villagers, including one I had not met, named 'Hestia.']
+player: [In any case, I had most of my supplies again.]
+===
+
+title: door_handle
+---
+player: [I reach for the door and... the handle is removed. Most doors I've encountered, this wouldn't be an issue, but this time... Trying to force the door open doesn't give way to let me out, some form of mechanism holding it in place.]
+player: [Similarly to the chains, possibly a way to hold people for time, but there must be a way out. The opening in the door isn't wide enough to put my hand in there, and with my weapon taken, I could not simply blast the door asunder. Perhaps my surroundings would give me another clue.]
+===
+
+
+title: rag_pile
+---
+player: [A shimmer of something draws me over to the pile of rags. Shifting some aside, the object becomes revealed: an intricate door handle, a match of the handle I had spotted on the other side. It is not obvious how the mechanism keeps me ensnared, but surely this should be able to open the door.]
 ===
 
 title: escaped_to_woods
 ---
-player: I did it!
-player: That's the game, time to return to the main menu.
+player: [As I stop at the edge of the woods, surrounded by fog, I hear the howls of the Followers of Artemis sound further away than before, no longer pursuing me. I take the moment to breathe a sigh of relief and catch a break for my legs. And something else can be seen deep in the fog. Light. The Dawn has broken...]
+player: [I look to my clawed hands as I feel the fur recede and the claws regain their prior form, the hand smoother than before and the fingernails smaller. Years of toil lost to the smooth slender fingers now in their place. My arms follow suit, returning paler and thinner than they had been not one sunset ago.]
+player: [I feel with my now dainty fingers and see less hair on my body as I measure my wrist thickness.  Giving it a good pinch to make sure I had not fallen into a dream during the chase, I moved on to further examination.]
+player: [My feet return to normal feet, but not my own. Dainty feet, like the innkeeper's in her human form. More and more changes roll over me, giving me human form again but not the form I had arrived to town in. As I find the last scraps of cloth lose their hold on my fur and fall into the tall grass, a dreadful thought occurs.]
+player: [In my hurry to run as far as possible from that accursed village, I realize, I had passed the still-present body of the tax collector. And had left bestial tracks. Ones that lead to the road.]
+player: [If another were to come to here and investigate, they would likely find my trail. And soon be on my heels, even if I return to the world I had once known. Nobody would believe my tale.]
+player: [My arrival as a nude woman who was in the area would surely stick in the mind of whoever saw me, more than long enough for any other hunter worth his salt to find me. If I do not gain control of what the moon can do to me in the night;  I would be hunted, with a king's bounty on my head.]
+player: [I was now... The Beast of Temerev.]
 ===

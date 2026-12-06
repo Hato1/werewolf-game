@@ -923,6 +923,27 @@ INN_INTERIOR = RoomData(
                     conditions=(),
                     once=False,
                 ),
+                InteractionData(
+                    verb=Verb.INTERACT,
+                    effects=(
+                        SetFlag(
+                            flag="innkeeper_ch2",
+                            value=True,
+                        ),
+                        EnterDialogue(
+                            dialogue=DialogueFile.INNKEEPER,
+                            dialogue_entry_point=None,
+                        ),
+                    ),
+                    priority=1,
+                    conditions=(
+                        FlagIs(
+                            flag="ch_2",
+                            value=True,
+                        ),
+                    ),
+                    once=True,
+                ),
             ),
             collision_margin_horizontal=None,
             collision_margin_vertical=None,
@@ -966,7 +987,7 @@ INN_INTERIOR = RoomData(
         ),
         RegionData(
             id="staircase",
-            description="I haven't paid for a room...",
+            description="I still have work to do!",
             polygon=((274, 179), (260, 179), (116, 13), (141, 16), (143, 0), (150, 0), (277, 128), (281, 156)),
             draw_order=0,
             clickable=True,
@@ -1018,7 +1039,7 @@ INN_INTERIOR = RoomData(
             description="",
             polygon=((281, 156), (295, 155), (295, 179), (273, 178)),
             draw_order=0,
-            clickable=True,
+            clickable=False,
             interactions=(
                 InteractionData(
                     verb=Verb.ENTER,
@@ -1137,7 +1158,25 @@ INN_EXTERIOR = RoomData(
             draw_order=0,
             baseline=0,
             walk_to_interact=False,
-            interactions=(),
+            interactions=(
+                InteractionData(
+                    verb=Verb.INTERACT,
+                    effects=(
+                        EnterDialogue(
+                            dialogue=DialogueFile.PROLOGUE,
+                            dialogue_entry_point="tracks",
+                        ),
+                    ),
+                    priority=0,
+                    conditions=(
+                        FlagIs(
+                            flag="ch_3",
+                            value=False,
+                        ),
+                    ),
+                    once=False,
+                ),
+            ),
             main_light_image=None,
             background=False,
             behind_area=None,
@@ -1235,7 +1274,7 @@ INN_EXTERIOR = RoomData(
                             text="I can't risk getting caught in there!",
                         ),
                     ),
-                    priority=1,
+                    priority=10,
                     conditions=(
                         FlagIs(
                             flag="ch_3",
@@ -1243,6 +1282,25 @@ INN_EXTERIOR = RoomData(
                         ),
                     ),
                     once=False,
+                ),
+                InteractionData(
+                    verb=Verb.ENTER,
+                    effects=(
+                        ChangeRoom(
+                            room_id="inn_interior",
+                            entry_point="from_outside_inn",
+                        ),
+                        EnterDialogue(
+                            dialogue=DialogueFile.INNKEEPER,
+                            dialogue_entry_point="inn_intro",
+                        ),
+                        Describe(
+                            text=None,
+                        ),
+                    ),
+                    priority=5,
+                    conditions=(),
+                    once=True,
                 ),
             ),
             unwalkable_area=False,
@@ -1264,6 +1322,10 @@ INN_EXTERIOR = RoomData(
                         ChangeRoom(
                             room_id="Woods Room",
                             entry_point="enter_woods_from_inn",
+                        ),
+                        EnterDialogue(
+                            dialogue=DialogueFile.PROLOGUE,
+                            dialogue_entry_point="investigation",
                         ),
                     ),
                     priority=1,
@@ -1971,7 +2033,7 @@ TOWN_HALL_EXTERIOR = RoomData(
                             text="I can't risk getting caught in there!",
                         ),
                     ),
-                    priority=2,
+                    priority=10,
                     conditions=(
                         FlagIs(
                             flag="ch_3",
@@ -2056,6 +2118,26 @@ TOWN_HALL_EXTERIOR = RoomData(
                     ),
                     priority=0,
                     conditions=(),
+                    once=False,
+                ),
+                InteractionData(
+                    verb=Verb.ENTER,
+                    effects=(
+                        Describe(
+                            text="I don't want to run into the merchant now!",
+                        ),
+                    ),
+                    priority=1,
+                    conditions=(
+                        FlagIs(
+                            flag="ch_3",
+                            value=True,
+                        ),
+                        FlagIs(
+                            flag="",
+                            value=False,
+                        ),
+                    ),
                     once=False,
                 ),
             ),
@@ -2165,7 +2247,7 @@ CHURCH_INTERIOR = RoomData(
             normal_image=Images.CHURCH_INSIDE_1_NORMAL,
             position=(0, 0),
             visible=True,
-            clickable=True,
+            clickable=False,
             clickable_area=None,
             scale=1.0,
             size=None,
@@ -2180,7 +2262,7 @@ CHURCH_INTERIOR = RoomData(
         ),
         PropData(
             id="clothes basket",
-            description="New prop",
+            description="A basket of bloody clothes.",
             image=Images.CLOTHES_BASKET_FULL,
             normal_image=Images.CLOTHES_BASKET_FULL_NORMAL,
             position=(181, 108),
@@ -2193,7 +2275,23 @@ CHURCH_INTERIOR = RoomData(
             draw_order=-10,
             baseline=0,
             walk_to_interact=False,
-            interactions=(),
+            interactions=(
+                InteractionData(
+                    verb=Verb.INTERACT,
+                    effects=(
+                        SetFlag(
+                            flag="clothes_seen",
+                            value=True,
+                        ),
+                        Describe(
+                            text="A suspiciously bloody box of clothing.",
+                        ),
+                    ),
+                    priority=0,
+                    conditions=(),
+                    once=False,
+                ),
+            ),
             main_light_image=None,
             background=False,
             behind_area=None,
@@ -2292,7 +2390,7 @@ CHURCH_INTERIOR = RoomData(
             description="to_the_altar",
             polygon=((470, 134), (480, 134), (480, 209), (470, 209)),
             draw_order=0,
-            clickable=True,
+            clickable=False,
             interactions=(
                 InteractionData(
                     verb=Verb.ENTER,
@@ -2555,7 +2653,7 @@ CHURCH_EXTERIOR = RoomData(
                             text="I can't risk getting caught in there!",
                         ),
                     ),
-                    priority=1,
+                    priority=10,
                     conditions=(
                         FlagIs(
                             flag="ch_3",
@@ -2791,7 +2889,7 @@ CHURCH_CEMETARY = RoomData(
         ),
         PropData(
             id="chains",
-            description="Rusty chains.",
+            description="Rusty chains",
             image=Images.CHAINS_1,
             normal_image=None,
             position=(261, 140),
@@ -3181,11 +3279,12 @@ CHURCH_SHED = RoomData(
                     verb=Verb.INTERACT,
                     effects=(
                         HideObject(),
-                        Describe(
-                            text="There's something under these rags.",
+                        EnterDialogue(
+                            dialogue=DialogueFile.PROLOGUE,
+                            dialogue_entry_point="rag_pile",
                         ),
                     ),
-                    priority=0,
+                    priority=1,
                     conditions=(),
                     once=False,
                 ),
@@ -3305,6 +3404,10 @@ CHURCH_SHED = RoomData(
                         RemoveItem(
                             item_id="door handle",
                         ),
+                        SetFlag(
+                            flag="shed_open",
+                            value=True,
+                        ),
                     ),
                     priority=5,
                     conditions=(
@@ -3313,6 +3416,23 @@ CHURCH_SHED = RoomData(
                         ),
                     ),
                     once=True,
+                ),
+                InteractionData(
+                    verb=Verb.INTERACT,
+                    effects=(
+                        EnterDialogue(
+                            dialogue=DialogueFile.PROLOGUE,
+                            dialogue_entry_point="door_handle",
+                        ),
+                    ),
+                    priority=0,
+                    conditions=(
+                        FlagIs(
+                            flag="shed_open",
+                            value=False,
+                        ),
+                    ),
+                    once=False,
                 ),
             ),
             unwalkable_area=False,
@@ -3499,7 +3619,7 @@ CHURCH_INTERIOR_2 = RoomData(
             description="to_the_church_entrance",
             polygon=((23, 134), (1, 135), (3, 205), (33, 206)),
             draw_order=0,
-            clickable=True,
+            clickable=False,
             interactions=(
                 InteractionData(
                     verb=Verb.ENTER,

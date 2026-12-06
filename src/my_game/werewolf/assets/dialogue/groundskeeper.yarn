@@ -1,3 +1,6 @@
+// ---------------
+// Chapter 1
+// ---------------
 title: default_act_1
 ---
 -> Introduce yourself
@@ -13,28 +16,22 @@ title: default_act_1
 <<jump default_act_1>>
 ===
 
-title: default_act_2
+title: default_act_1_merchant
 ---
--> Alibi
-<<detour alibi>>
--> Know anything about this pie tin?
-<<detour pie_tin>>
--> Did the Tax Collector treat anyone harshly?
-<<detour tax_harsh>>
--> What are the chains for?
-<<detour chain_watdis>>
+-> Introduce yourself
+<<detour intro>>
+-> Ask about the night the Taxman disappeared
+<<detour taxman>>
+-> Ask about the lack of men
+<<detour men>>
+-> Ask about the drag marks
+<<detour drag_marks>>
+-> Ask about the merchant
+<<detour merchant>>
 -> Exit
-<<jump done_ch2>>
-<<jump default_act_2>>
+<<jump done_ch1>>
+<<jump default_act_1_merchant>>
 ===
-
-title: generic_item_offered
----
-groundskeeper: Don't know what that is.
-player: Why did I think that would do anything?
-===
-
-
 
 title: intro
 ---
@@ -77,6 +74,15 @@ groundskeeper: Lost it.
 player: I see.
 ===
 
+title: merchant
+---
+player: The merchant seems a bit odd, no?
+groundskeeper: What, Hayman? Yeah he's just like that.
+player: Like what?
+groundskeeper: That.
+player: ...
+===
+
 title: done_ch1
 ---
 groundskeeper: That all?
@@ -86,6 +92,28 @@ player: Right...
 ===
 
 
+
+
+
+// ---------------
+// Chapter 2
+// ---------------
+title: default_act_2
+---
+player: I hope I'm not intruding again, but I have a few more questions I'd like to ask.
+groundskeeper: Alright, make it quick.
+-> Alibi
+<<detour alibi>>
+-> Know anything about this pie tin?
+<<detour pie_tin>>
+-> Did the Tax Collector treat anyone harshly?
+<<detour tax_harsh>>
+-> What are the chains for?
+<<detour chain_watdis>>
+-> Exit
+<<jump done_ch2>>
+<<jump default_act_2>>
+===
 
 title: alibi
 ---
@@ -142,6 +170,20 @@ player: [There's too much chain there for just one wheel, but I doubt getting an
 
 title: done_ch2
 ---
-player: Ok, I'll be off then.
-groundskeeper: *grunts*
+groundskeeper: Is that all? I have more work to do.
+player: Yes, that's everything I can think of. Thank you for your time.
+groundskeeper: Goodbye
+===
+
+
+
+
+
+// ---------------
+// Other
+// ---------------
+title: generic_item_offered
+---
+groundskeeper: Don't know what that is.
+player: Why did I think that would do anything?
 ===

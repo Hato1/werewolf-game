@@ -28,10 +28,11 @@ class Converser:
     OPT_DISP_MAX = 2
     TEXTBOX_HEIGHT = 80
 
-    def __init__(self, id, *, is_player: bool = False, flipx: bool = False, flipy: bool = False):
+    def __init__(self, id, image, *, is_player: bool = False, flipx: bool = False, flipy: bool = False):
         self.outline_loc = (0, 0)
         self.pic_loc = (0, 0)
         self.id = id
+        self.image = image
 
         if is_player:
             self.outline_loc = SCREEN_SIZE
@@ -263,20 +264,6 @@ class Converser:
         self.down_pressed = False
         self.up_pressed = False
 
-    @property
-    def image(self) -> pg.Surface:
-        if self.id == "player":
-            return Images.MC_FACE1.load()
-        if self.id == "Narrator":
-            temp = Images.MC_FACE1.load()
-            surf = pg.Surface(temp.get_size())
-            return surf
-        character = registry.get_character(self.id)
-        portrait = character.portrait
-        if not portrait:
-            raise ValueError()
-        return portrait.load()
-
     def draw(self, renderer):
         renderer(self.outline_surf, self.outline_rect, unlit=True)
         renderer(self.background_surf, self.background_rect, unlit=True)
@@ -338,8 +325,8 @@ class DialogueView(State[WerewolfState, WerewolfTransitionData]):
                 talker = t
 
         # characters
-        self.player = Converser("player", is_player=True)
-        self.talker = Converser(talker, flipx=True)
+        self.player = Converser("player", self.get_portrait("player"), is_player=True)
+        self.talker = Converser(talker, self.get_portrait(talker), flipx=True)
 
         if not self.transition_data.flags:
             self.transition_data.flags = Flags()
@@ -367,6 +354,22 @@ class DialogueView(State[WerewolfState, WerewolfTransitionData]):
             self.transition_data.dialogue_return_code = DialogueReturnCode.ESCAPED_TO_WOODS
         return super().exit()
 
+    def get_portrait(self, id):
+        if id == "player":
+            if self.transition_data.flags and self.transition_data.flags.get("transformed"):
+                return Images.PLAYER_PORTRAIT_WOLF.load()
+            else:
+                return Images.MC_FACE1.load()
+        if id == "Narrator":
+            temp = Images.MC_FACE1.load()
+            surf = pg.Surface(temp.get_size())
+            return surf
+        character = registry.get_character(id)
+        portrait = character.portrait
+        if not portrait:
+            raise ValueError()
+        return portrait.load()
+
     def get_flag(self, flag):
         if not self.transition_data.flags or flag not in self.transition_data.flags.values:
             return False
@@ -389,11 +392,14 @@ class DialogueView(State[WerewolfState, WerewolfTransitionData]):
         elif line.done:
             self.done = True
 
-            if self.transition_data.dialogue in {DialogueFile.PROLOGUE, DialogueFile.PROLOGUE_MAYOR}:
+            if self.transition_data.dialogue in {DialogueFile.PROLOGUE}:
                 self.next_state = WerewolfState.ROOM
             else:
                 self.next_state = WerewolfState(str(self.transition_data.previous_state))
             return
+
+        if line.dialogue[:7] == "[I feel":
+            self.player = Converser("player", Images.MC_FACE2.load(), is_player=True)
 
         self.player.set_line(line)
         self.talker.set_line(line)
