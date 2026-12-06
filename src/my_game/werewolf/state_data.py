@@ -21,6 +21,7 @@ class WerewolfState(StrEnum):
     DIALOGUE = auto()
     CUTSCENE = auto()
     GAME_OVER = auto()
+    FADE_TRANSITION = auto()
 
 
 @dataclass
@@ -34,3 +35,6 @@ class WerewolfTransitionData(TransitionData):
     dialogue: DialogueFile | None = None
     dialogue_entry_point: str | None = None
     dialogue_return_code: DialogueReturnCode | None = None
+
+    # Fade transition target state
+    fade_target_state: WerewolfState | None = None

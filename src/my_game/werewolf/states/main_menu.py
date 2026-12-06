@@ -190,13 +190,17 @@ class MainMenu(State[WerewolfState, WerewolfTransitionData]):
     def press_button(self) -> None:
         """Switch to the state of the currently selected button.
 
-        If the button has no next state, quit the game.
+        If the button has no next state, quit the game. For game start, use fade transition.
         """
         self.done = True
-        self.next_state = self.buttons[self.button_index].next_state
+        button_next_state = self.buttons[self.button_index].next_state
 
-        if self.next_state in (WerewolfState.DIALOGUE, WerewolfState.ROOM):
+        if button_next_state in (WerewolfState.DIALOGUE, WerewolfState.ROOM):
             SoundPlayer.play_sound(Sounds.START_END_RIFF)
+            self.transition_data.fade_target_state = button_next_state
+            self.next_state = WerewolfState.FADE_TRANSITION
+        else:
+            self.next_state = button_next_state
 
         if not self.next_state:
             self.quit = True
@@ -225,14 +229,11 @@ class MainMenu(State[WerewolfState, WerewolfTransitionData]):
                     self.button_index = i
 
     def exit(self) -> WerewolfTransitionData:
-        if self.next_state == WerewolfState.DIALOGUE:
-            return WerewolfTransitionData(
-                dialogue=DialogueFile.PROLOGUE,
-                current_room=Room.from_room_data(rooms.TOWN_ENTRANCE, overwrite=True),
-                reset_player=True,
-            )
-        else:
-            return WerewolfTransitionData()
+        if WerewolfState.DIALOGUE in (self.next_state, self.transition_data.fade_target_state):
+            self.transition_data.dialogue = DialogueFile.PROLOGUE
+            self.transition_data.current_room = Room.from_room_data(rooms.TOWN_ENTRANCE, overwrite=True)
+            self.transition_data.reset_player = True
+        return super().exit()
 
     def update(self, dt: float, input_state: InputState) -> None:
         self.total_dt += dt
