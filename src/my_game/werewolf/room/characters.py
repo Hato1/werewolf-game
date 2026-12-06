@@ -30,7 +30,7 @@ PLAYER_SMALL = replace(
     speed=PLAYER.speed * 0.6,
     # Smaller sprite needs smaller margins
     collision_margin_horizontal=15,
-    collision_margin_vertical=8,
+    collision_margin_vertical=6,
 )
 
 PLAYER_WEREWOLF = replace(

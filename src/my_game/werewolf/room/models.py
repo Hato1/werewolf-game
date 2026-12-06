@@ -220,6 +220,7 @@ class Character:
 
     SPEED = 200.0
     FRAME_DURATION = 0.1
+    DRAW_DEBUG_COLLISION_BOX: ClassVar[bool] = False
 
     id: str
     description: str
@@ -244,6 +245,8 @@ class Character:
     # Collision margins to keep character sprite away from region boundaries
     collision_margin_horizontal: int = 8
     collision_margin_vertical: int = 4
+    feet_horizontal_offset: float = 0.5
+    feet_vertical_offset: float = 0.925
 
     @staticmethod
     def _load_animation_frames(
@@ -371,8 +374,8 @@ class Character:
     def _feet_vector(self) -> pg.Vector2:
         """Return the exact, unrounded feet point used for movement and clamping."""
         return pg.Vector2(
-            self.position.x + self.rect.width * 0.5,
-            self.position.y + self.rect.height * 0.95,
+            self.position.x + self.rect.width * self.feet_horizontal_offset,
+            self.position.y + self.rect.height * self.feet_vertical_offset,
         )
 
     @property
@@ -382,7 +385,10 @@ class Character:
 
     @feet_position.setter
     def feet_position(self, value: tuple[float, float]) -> None:
-        self.position = pg.Vector2(value[0] - self.rect.width * 0.5, value[1] - self.rect.height * 0.95)
+        self.position = pg.Vector2(
+            value[0] - self.rect.width * self.feet_horizontal_offset,
+            value[1] - self.rect.height * self.feet_vertical_offset,
+        )
 
     def hide(self) -> None:
         self.visible = False
@@ -539,8 +545,8 @@ class Character:
                 feet = self._feet_vector
                 feet.x = min(max(feet.x, 0), SCREEN_SIZE[0])
                 feet.y = min(max(feet.y, 0), SCREEN_SIZE[1])
-                self.position.x = feet.x - self.rect.width * 0.5
-                self.position.y = feet.y - self.rect.height * 0.95
+                self.position.x = feet.x - self.rect.width * self.feet_horizontal_offset
+                self.position.y = feet.y - self.rect.height * self.feet_vertical_offset
 
         self.frame_time += dt
         while self.frame_time >= self.FRAME_DURATION:
@@ -575,15 +581,16 @@ class Character:
         renderer(shadow, self.rect, to_mask=True)
 
         # Draw a rect at the character's feet for debugging purposes.
-        # mid_top = (self.collision_margin_horizontal * 0.5, 0)
-        # bottom_center = (self.collision_margin_horizontal * 0.5, self.collision_margin_vertical)
-        # left_center = (0, self.collision_margin_vertical * 0.5)
-        # right_center = (self.collision_margin_horizontal, self.collision_margin_vertical * 0.5)
-        # surface = pg.Surface((self.collision_margin_horizontal, self.collision_margin_vertical), pg.SRCALPHA)
-        # pg.draw.line(surface, pg.Color("red"), mid_top, bottom_center)
-        # pg.draw.line(surface, pg.Color("red"), left_center, right_center)
-        # rect = surface.get_rect(center=self.feet_position)
-        # renderer(surface, rect)
+        if self.DRAW_DEBUG_COLLISION_BOX:
+            mid_top = (self.collision_margin_horizontal * 0.5, 0)
+            bottom_center = (self.collision_margin_horizontal * 0.5, self.collision_margin_vertical)
+            left_center = (0, self.collision_margin_vertical * 0.5)
+            right_center = (self.collision_margin_horizontal, self.collision_margin_vertical * 0.5)
+            surface = pg.Surface((self.collision_margin_horizontal, self.collision_margin_vertical), pg.SRCALPHA)
+            pg.draw.line(surface, pg.Color("red"), mid_top, bottom_center)
+            pg.draw.line(surface, pg.Color("red"), left_center, right_center)
+            rect = surface.get_rect(center=self.feet_position)
+            renderer(surface, rect)
 
     def contains_point(self, point: Point) -> bool:
         """Check if the point is within the prop's clickable area."""
@@ -640,13 +647,13 @@ class Player(Character):
         feet_x, feet_y = self.feet_position
         point: tuple[float, float]
         if direction is WalkDirection.LEFT:
-            point = (-rect.width / 2 - margin, feet_y)
+            point = (-rect.width * self.feet_horizontal_offset - margin, feet_y)
         elif direction is WalkDirection.RIGHT:
-            point = (SCREEN_SIZE[0] + rect.width / 2 + margin, feet_y)
+            point = (SCREEN_SIZE[0] + rect.width * (1 - self.feet_horizontal_offset) + margin, feet_y)
         elif direction is WalkDirection.UP:
-            point = (feet_x, -rect.height * 0.05 - margin)
+            point = (feet_x, -rect.height * (1 - self.feet_vertical_offset) - margin)
         else:
-            point = (feet_x, SCREEN_SIZE[1] + rect.height * 0.95 + margin)
+            point = (feet_x, SCREEN_SIZE[1] + rect.height * self.feet_vertical_offset + margin)
         return pg.Rect(round(point[0]), round(point[1]), 0, 0)
 
     def vector_to_target(self) -> pg.Vector2:

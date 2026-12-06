@@ -148,22 +148,18 @@ def make_npc(
 ) -> Character:
     pg.init()
     pg.display.set_mode((1, 1))
-    sprite = Images.MC_IDLE.load()
-    position = (
-        round(feet_position[0] - sprite.get_width() * 0.5),
-        round(feet_position[1] - sprite.get_height() * 0.95),
-    )
     data = CharacterData(
         id="npc",
         description="An NPC.",
         image=Images.MC_IDLE,
-        position=position,
         walk_image=Images.MC_WALK,
         speed=speed,
         path=path,
         loop=loop,
     )
-    return Character.from_character_data(data)
+    npc = Character.from_character_data(data)
+    npc.feet_position = feet_position
+    return npc
 
 
 def test_character_follows_path_and_stops_on_waypoints() -> None:
