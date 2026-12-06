@@ -14,6 +14,7 @@ from my_game.werewolf.interactions.definitions import (
     MakeWalkable,
     PickUp,
     PlaySound,
+    RemoveItem,
     SelectedItemIs,
     SetFlag,
     ShowProp,
@@ -3300,6 +3301,9 @@ CHURCH_SHED = RoomData(
                         ),
                         ShowProp(
                             object_id="placed_handle",
+                        ),
+                        RemoveItem(
+                            item_id="door handle",
                         ),
                     ),
                     priority=5,
