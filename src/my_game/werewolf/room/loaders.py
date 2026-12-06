@@ -35,6 +35,10 @@ class CharacterData:
     loop: bool = False
     clickable: bool = True
     interactions: tuple[InteractionData, ...] = ()
+    # Collision margins to keep character sprite away from region boundaries.
+    # Use None to apply character-type defaults.
+    collision_margin_horizontal: int | None = None
+    collision_margin_vertical: int | None = None
 
 
 @dataclass(frozen=True)

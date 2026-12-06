@@ -15,6 +15,9 @@ PLAYER = CharacterData(
     normal_image=Images.MC_IDLE_NORMAL,
     scale=1,
     speed=110.0,
+    # Normal player has larger sprite, so needs larger margins
+    collision_margin_horizontal=35,
+    collision_margin_vertical=25,
 )
 
 PLAYER_SMALL = replace(
@@ -25,6 +28,9 @@ PLAYER_SMALL = replace(
     normal_walk_image=Images.MC_WALK_SMALL_NORMAL,
     # The mini player moves at 60% of the normal speed.
     speed=PLAYER.speed * 0.6,
+    # Smaller sprite needs smaller margins
+    collision_margin_horizontal=15,
+    collision_margin_vertical=8,
 )
 
 PLAYER_WEREWOLF = replace(

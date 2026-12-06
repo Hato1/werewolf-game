@@ -924,7 +924,7 @@ INN_INTERIOR = RoomData(
         RegionData(
             id="inn_door",
             description="",
-            polygon=((451, 169), (469, 193), (463, 194), (446, 170)),
+            polygon=((451, 169), (469, 193), (459, 194), (442, 170)),
             draw_order=0,
             clickable=False,
             interactions=(
@@ -964,7 +964,7 @@ INN_INTERIOR = RoomData(
         RegionData(
             id="walkable",
             description="inn_floor",
-            polygon=((478, 208), (445, 162), (280, 161), (273, 178), (200, 179), (166, 206)),
+            polygon=((478, 208), (445, 161), (280, 161), (273, 179), (200, 179), (165, 208)),
             draw_order=0,
             clickable=False,
             interactions=(),

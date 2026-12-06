@@ -241,6 +241,9 @@ class Character:
     interactions: tuple[InteractionData, ...] = ()
     clickable: bool = True
     visible: bool = True
+    # Collision margins to keep character sprite away from region boundaries
+    collision_margin_horizontal: int = 8
+    collision_margin_vertical: int = 4
 
     @staticmethod
     def _load_animation_frames(
@@ -282,6 +285,10 @@ class Character:
     @classmethod
     def from_character_data(cls, data: CharacterData) -> Self:
         idle, normal_idle, walk, normal_walk = cls._load_animation_frames(data)
+        # Determine collision margins: use explicit values if provided, otherwise use defaults
+        h_margin = data.collision_margin_horizontal if data.collision_margin_horizontal is not None else 0
+        v_margin = data.collision_margin_vertical if data.collision_margin_vertical is not None else 0
+
         return cls(
             id=data.id,
             description=data.description,
@@ -297,6 +304,8 @@ class Character:
             interactions=data.interactions,
             clickable=data.clickable,
             base_draw_order=data.draw_order,
+            collision_margin_horizontal=h_margin,
+            collision_margin_vertical=v_margin,
         )
 
     def set_appearance(self, data: CharacterData) -> None:
@@ -311,6 +320,11 @@ class Character:
         self.speed = data.speed
         self.description = data.description
         self.portrait = data.portrait.load() if data.portrait else None
+        # Update collision margins if explicitly provided in the new variant
+        if data.collision_margin_horizontal is not None:
+            self.collision_margin_horizontal = data.collision_margin_horizontal
+        if data.collision_margin_vertical is not None:
+            self.collision_margin_vertical = data.collision_margin_vertical
         self.feet_position = feet
 
     @property
@@ -397,10 +411,13 @@ class Character:
 
     MIN_MOVEMENT_STEP = 0.1
 
-    def _can_move_to(self, feet_position: pg.Vector2, room: Room, *, keep_in_bounds: bool) -> bool:
+    def _can_move_to(
+        self, feet_position: pg.Vector2, room: Room, *, keep_in_bounds: bool, apply_margin: bool = True
+    ) -> bool:
         """Check if a position is valid for movement using rounded coordinates.
 
         Uses rounded feet position to match what's actually rendered on screen.
+        Optionally applies inward collision margins to keep the character sprite away from boundaries.
         """
         if not keep_in_bounds:
             return True
@@ -410,7 +427,28 @@ class Character:
         # Round to match the rendered position
         rounded_x = round(feet_position.x)
         rounded_y = round(feet_position.y)
-        return any(region.contains_point(pg.Vector2(rounded_x, rounded_y)) for region in walkable_regions)
+
+        # First check the center point
+        center_point = pg.Vector2(rounded_x, rounded_y)
+        if not any(region.contains_point(center_point) for region in walkable_regions):
+            return False
+
+        # If collision margins are set and apply_margin is True, also check offset points
+        # Use horizontal margin for left/right, vertical margin for up/down
+        if apply_margin and (self.collision_margin_horizontal > 0 or self.collision_margin_vertical > 0):
+            # Check left and right with horizontal margin
+            left_point = pg.Vector2(rounded_x - self.collision_margin_horizontal, rounded_y)
+            right_point = pg.Vector2(rounded_x + self.collision_margin_horizontal, rounded_y)
+            # Check up and down with vertical margin
+            up_point = pg.Vector2(rounded_x, rounded_y - self.collision_margin_vertical)
+            down_point = pg.Vector2(rounded_x, rounded_y + self.collision_margin_vertical)
+
+            test_points = [left_point, right_point, up_point, down_point]
+            for test_point in test_points:
+                if not any(region.contains_point(test_point) for region in walkable_regions):
+                    return False
+
+        return True
 
     def _find_max_axis_movement(
         self, start_feet: pg.Vector2, axis_movement: float, *, is_horizontal: bool, room: Room
@@ -537,9 +575,14 @@ class Character:
         renderer(shadow, self.rect, to_mask=True)
 
         # Draw a rect at the character's feet for debugging purposes.
-        # surface = pg.Surface(self.feet_rect.size)
-        # surface.fill(pg.Color("red"))
-        # rect = surface.get_rect(center=self.feet_rect.center)
+        # mid_top = (self.collision_margin_horizontal * 0.5, 0)
+        # bottom_center = (self.collision_margin_horizontal * 0.5, self.collision_margin_vertical)
+        # left_center = (0, self.collision_margin_vertical * 0.5)
+        # right_center = (self.collision_margin_horizontal, self.collision_margin_vertical * 0.5)
+        # surface = pg.Surface((self.collision_margin_horizontal, self.collision_margin_vertical), pg.SRCALPHA)
+        # pg.draw.line(surface, pg.Color("red"), mid_top, bottom_center)
+        # pg.draw.line(surface, pg.Color("red"), left_center, right_center)
+        # rect = surface.get_rect(center=self.feet_position)
         # renderer(surface, rect)
 
     def contains_point(self, point: Point) -> bool:
@@ -629,6 +672,16 @@ class Player(Character):
         if self.target is None or to_target.length() <= self.INTERACT_DISTANCE:
             return pg.Vector2()
         return to_target.normalize()
+
+    def _can_move_to(
+        self, feet_position: pg.Vector2, room: Room, *, keep_in_bounds: bool, apply_margin: bool = True
+    ) -> bool:
+        """Override to disable margin when walking to a target."""
+        # Disable collision margin when player is walking to a specific target
+        # This allows reaching targets that are at region edges
+        if self.target is not None:
+            apply_margin = False
+        return super()._can_move_to(feet_position, room, keep_in_bounds=keep_in_bounds, apply_margin=apply_margin)
 
     def update(self, dt: float, input_state: InputState, room: Room, *, keep_in_bounds: bool = True) -> None:
         super().update(dt, input_state, room, keep_in_bounds=keep_in_bounds and not self.ignore_bounds)
