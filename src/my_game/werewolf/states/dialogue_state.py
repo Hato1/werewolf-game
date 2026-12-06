@@ -356,8 +356,8 @@ class DialogueView(State[WerewolfState, WerewolfTransitionData]):
 
     def get_portrait(self, id):
         if id == "player":
-            if self.transition_data.flags and self.transition_data.flags.get("ch_3"):
-                return Images.MC_FACE2.load()
+            if self.transition_data.flags and self.transition_data.flags.get("transformed"):
+                return Images.PLAYER_PORTRAIT_WOLF.load()
             else:
                 return Images.MC_FACE1.load()
         if id == "Narrator":
@@ -397,6 +397,9 @@ class DialogueView(State[WerewolfState, WerewolfTransitionData]):
             else:
                 self.next_state = WerewolfState(str(self.transition_data.previous_state))
             return
+
+        if line.dialogue[:7] == "[I feel":
+            self.player = Converser("player", Images.MC_FACE2.load(), is_player=True)
 
         self.player.set_line(line)
         self.talker.set_line(line)
