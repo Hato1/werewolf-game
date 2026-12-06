@@ -42,15 +42,15 @@ def test_nudity_off_loads_sfw_image_variants(monkeypatch: pytest.MonkeyPatch, tm
     use_settings_file(monkeypatch, tmp_path)
     Settings(nudity=False).to_persistent_storage()
 
-    safe = Images.SEQUENCE_HEUG_TO_WEREWOLF_6.load()
+    safe = Images.SEQUENCE_HEUG_TO_WEREWOLF_5.load()
 
-    assert safe is Images.IMAGE_6_SFW.load()
-    assert Images.SEQUENCE_HEUG_TO_WEREWOLF_7.load() is Images.IMAGE_7_SFW.load()
+    assert safe is Images.SEQUENCE_HEUG_TO_WEREWOLF_5_SFW.load()
+    assert Images.SEQUENCE_HEUG_TO_WEREWOLF_7.load() is Images.SEQUENCE_HEUG_TO_WEREWOLF_7_SFW.load()
     assert Images.IMAGE_0.load() is Images.IMAGE_0_SFW.load()
 
     Settings(nudity=True).to_persistent_storage()
     Images.load.cache_clear()
-    normal = Images.SEQUENCE_HEUG_TO_WEREWOLF_6.load()
+    normal = Images.SEQUENCE_HEUG_TO_WEREWOLF_5.load()
 
     assert normal is not safe
 
@@ -61,7 +61,7 @@ def test_cutscene_reloads_frames_to_apply_nudity_setting(monkeypatch: pytest.Mon
     pg.init()
     pg.display.set_mode((1, 1))
     renderer = Renderer(input_manager=InputManager(Enum), open_gl=False, scale_factor=1, fullscreen=False)
-    cutscene = CutsceneState(frames=(Images.SEQUENCE_HEUG_TO_WEREWOLF_6, Images.SEQUENCE_HEUG_TO_WEREWOLF_7))
+    cutscene = CutsceneState(frames=(Images.SEQUENCE_HEUG_TO_WEREWOLF_5, Images.SEQUENCE_HEUG_TO_WEREWOLF_7))
     cutscene.enter(WerewolfTransitionData(previous_state=WerewolfState.ROOM), renderer)
 
     normal = cutscene.frames[0]
@@ -70,7 +70,7 @@ def test_cutscene_reloads_frames_to_apply_nudity_setting(monkeypatch: pytest.Mon
     Images.load.cache_clear()
     cutscene.enter(WerewolfTransitionData(previous_state=WerewolfState.ROOM), renderer)
 
-    assert cutscene.frames[0] is Images.IMAGE_6_SFW.load()
+    assert cutscene.frames[0] is Images.SEQUENCE_HEUG_TO_WEREWOLF_5_SFW.load()
     assert cutscene.frames[0] is not normal
 
 

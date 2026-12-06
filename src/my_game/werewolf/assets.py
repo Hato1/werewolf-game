@@ -270,8 +270,8 @@ class Images(StrEnum, metaclass=_ImagesMeta):
     SEQUENCE_HEUG_TO_WEREWOLF_5 = "sequences/heug_to_werewolf/image_5.png"
     SEQUENCE_HEUG_TO_WEREWOLF_6 = "sequences/heug_to_werewolf/image_6.png"
     SEQUENCE_HEUG_TO_WEREWOLF_7 = "sequences/heug_to_werewolf/image_7.png"
-    IMAGE_6_SFW = "sequences/heug_to_werewolf/image_6_sfw.png"
-    IMAGE_7_SFW = "sequences/heug_to_werewolf/image_7_sfw.png"
+    SEQUENCE_HEUG_TO_WEREWOLF_5_SFW = "sequences/heug_to_werewolf/image_5_sfw.png"
+    SEQUENCE_HEUG_TO_WEREWOLF_7_SFW = "sequences/heug_to_werewolf/image_7_sfw.png"
 
     # Interfaces
     ARROW_UP = "arrow_up.png"
@@ -300,8 +300,8 @@ class Images(StrEnum, metaclass=_ImagesMeta):
 
 SFW_IMAGE_VARIANTS: dict[Images, Images] = {
     Images.IMAGE_0: Images.IMAGE_0_SFW,
-    Images.SEQUENCE_HEUG_TO_WEREWOLF_6: Images.IMAGE_6_SFW,
-    Images.SEQUENCE_HEUG_TO_WEREWOLF_7: Images.IMAGE_7_SFW,
+    Images.SEQUENCE_HEUG_TO_WEREWOLF_5: Images.SEQUENCE_HEUG_TO_WEREWOLF_5_SFW,
+    Images.SEQUENCE_HEUG_TO_WEREWOLF_7: Images.SEQUENCE_HEUG_TO_WEREWOLF_7_SFW,
 }
 
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp", ".bmp", ".gif"}

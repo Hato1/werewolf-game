@@ -259,6 +259,11 @@ class CutsceneState(State[WerewolfState, WerewolfTransitionData]):
         self.phase_index += 1
         self.frame_elapsed = self.fade_duration if isinstance(self.current_phase, _TextPhase) else 0.0
 
+        howl_image_index = 6
+        if self.phases[self.phase_index].image_index == howl_image_index:
+            if self.phases[self.phase_index - 1].image_index == howl_image_index - 1:
+                SoundPlayer.play_sound(Sounds.SFX_HEUG_HOWL)
+
     def _finish(self) -> None:
         """Return to the state that started the cutscene."""
         self.done = True
