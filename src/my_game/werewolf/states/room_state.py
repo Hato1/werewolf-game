@@ -99,7 +99,7 @@ def apply_special_logic_after_dialogue(room_state: RoomState, code: DialogueRetu
                 room_state.transition_data.flags.set("ch_3", value=True)
             room_state.ui.inventory.clear()
             room_state.change_room(rooms.CHURCH_SHED, entry_point="from_cemetary_to_shed")
-            room_state.enter_dialogue_state(DialogueFile.PROLOGUE, "shed")
+            room_state.enter_dialogue_state(DialogueFile.PROLOGUE, "shed", fade_in=2)
         case DialogueReturnCode.TRANSFORMATION:
             if room_state.transition_data.flags:
                 room_state.transition_data.flags.set("transformed", value=True)
@@ -265,7 +265,9 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
             return
         self.active_region_ids = current_regions
 
-    def enter_dialogue_state(self, dialogue: DialogueFile, dialogue_entry_point: str | None) -> None:
+    def enter_dialogue_state(
+        self, dialogue: DialogueFile, dialogue_entry_point: str | None, *, fade_in: int | None = None
+    ) -> None:
         """Enter a dialogue state with the given dialogue."""
 
         # Add to transition data here.
@@ -273,6 +275,8 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
         self.transition_data.dialogue_entry_point = dialogue_entry_point
 
         self.next_state = WerewolfState.DIALOGUE
+        if fade_in is not None:
+            self.transition_data.fade_in_duration = fade_in
         self.done = True
 
     def enter_cutscene_state(self) -> None:
@@ -429,6 +433,8 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
             self.message_surface = None
 
     def draw(self, renderer: Renderer, dt: float) -> None:
+        if self.done:
+            return
         self.room.draw(renderer, extra_actors=(self.player,))
         # Render UI before message so messages can appear in text area, rather than behind it
         self.ui.draw(renderer)
