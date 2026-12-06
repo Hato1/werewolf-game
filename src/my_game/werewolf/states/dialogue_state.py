@@ -374,6 +374,8 @@ class DialogueView(State[WerewolfState, WerewolfTransitionData]):
             return self.transition_data.flags.get(flag)
 
     def next_line(self, pos=-1):
+        if self.done:
+            return
         if not self.dialogue_parser:
             logger.error("No dialogue object")
             return
