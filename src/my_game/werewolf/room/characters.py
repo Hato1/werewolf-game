@@ -37,6 +37,7 @@ PLAYER_WEREWOLF = replace(
     PLAYER_SMALL,
     image=Images.MC_IDLE_WEREWOLF_SMALL,
     walk_image=Images.MC_WALK_SMALL_WEREWOLF,
+    speed=PLAYER_SMALL.speed * 1.5,
 )
 
 PLAYER_VARIANTS: dict[str, CharacterData] = {
