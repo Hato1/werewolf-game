@@ -712,8 +712,8 @@ WOODS = RoomData(
                             direction=WalkDirection.RIGHT,
                         ),
                         ChangeRoom(
-                            room_id="town_hall_interior",
-                            entry_point="from_townhall_exterior_to_townhall_interior",
+                            room_id="INN_EXTERIOR",
+                            entry_point=None,
                         ),
                     ),
                     priority=10,
@@ -1261,10 +1261,31 @@ INN_EXTERIOR = RoomData(
                             dialogue_entry_point="escaped_to_woods",
                         ),
                     ),
-                    priority=2,
+                    priority=3,
                     conditions=(
                         FlagIs(
                             flag="ch_3",
+                            value=True,
+                        ),
+                    ),
+                    once=False,
+                ),
+                InteractionData(
+                    verb=Verb.ENTER,
+                    effects=(
+                        WalkTo(
+                            can_cancel_walk=False,
+                            direction=WalkDirection.LEFT,
+                        ),
+                        ChangeRoom(
+                            room_id="Woods Room",
+                            entry_point="enter_woods_from_inn",
+                        ),
+                    ),
+                    priority=2,
+                    conditions=(
+                        FlagIs(
+                            flag="ch_2",
                             value=True,
                         ),
                     ),
