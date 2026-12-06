@@ -1158,7 +1158,20 @@ INN_EXTERIOR = RoomData(
             draw_order=0,
             baseline=0,
             walk_to_interact=False,
-            interactions=(),
+            interactions=(
+                InteractionData(
+                    verb=Verb.INTERACT,
+                    effects=(
+                        EnterDialogue(
+                            dialogue=DialogueFile.PROLOGUE,
+                            dialogue_entry_point="tracks",
+                        ),
+                    ),
+                    priority=0,
+                    conditions=(),
+                    once=False,
+                ),
+            ),
             main_light_image=None,
             background=False,
             behind_area=None,
@@ -1304,6 +1317,10 @@ INN_EXTERIOR = RoomData(
                         ChangeRoom(
                             room_id="Woods Room",
                             entry_point="enter_woods_from_inn",
+                        ),
+                        EnterDialogue(
+                            dialogue=DialogueFile.PROLOGUE,
+                            dialogue_entry_point="investigation",
                         ),
                     ),
                     priority=1,

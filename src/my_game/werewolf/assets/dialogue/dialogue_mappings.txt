@@ -45,8 +45,8 @@ Nun.yarn
 
 Prologue.yarn
 	F default_act_1 + Chapter1
-	I tracks
-	I investigation
+	I tracks					(Played when clicking on tracks)
+	I investigation				(Played when entering woods for the first time)
 	F shed 						(Played after waking up in the shed)
 	I hook_chains 				(Played after using the chains)
 	I chest 					(Played after inreracting with the chest) (Not doing for now pending discussion on items)
