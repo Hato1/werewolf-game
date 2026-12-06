@@ -1219,7 +1219,7 @@ INN_EXTERIOR = RoomData(
                             entry_point="enter_woods_from_inn",
                         ),
                     ),
-                    priority=10,
+                    priority=1,
                     conditions=(
                         AllOf(
                             conditions=(
@@ -1243,6 +1243,31 @@ INN_EXTERIOR = RoomData(
                     ),
                     priority=0,
                     conditions=(),
+                    once=False,
+                ),
+                InteractionData(
+                    verb=Verb.ENTER,
+                    effects=(
+                        WalkTo(
+                            can_cancel_walk=False,
+                            direction=WalkDirection.LEFT,
+                        ),
+                        ChangeRoom(
+                            room_id="Woods Room",
+                            entry_point="enter_woods_from_inn",
+                        ),
+                        EnterDialogue(
+                            dialogue=DialogueFile.PROLOGUE,
+                            dialogue_entry_point="escaped_to_woods",
+                        ),
+                    ),
+                    priority=2,
+                    conditions=(
+                        FlagIs(
+                            flag="ch_3",
+                            value=True,
+                        ),
+                    ),
                     once=False,
                 ),
             ),

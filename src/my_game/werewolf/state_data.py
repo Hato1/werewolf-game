@@ -20,6 +20,7 @@ class WerewolfState(StrEnum):
     OPTIONS_MENU = auto()
     DIALOGUE = auto()
     CUTSCENE = auto()
+    GAME_OVER = auto()
 
 
 @dataclass

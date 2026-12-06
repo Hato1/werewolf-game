@@ -34,3 +34,9 @@ title: shed
 player: [I awake in a small shed, bound to the wall with rusty chains. This must be the shed outside the church M was so protective over.]
 player: [The chains, brittle with rust, are easily broken by my strength. I must escape quickly before they notice.]
 ===
+
+title: escaped_to_woods
+---
+player: I did it!
+player: That's the game, time to return to the main menu.
+===

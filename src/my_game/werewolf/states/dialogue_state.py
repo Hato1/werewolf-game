@@ -362,6 +362,9 @@ class DialogueView(State[WerewolfState, WerewolfTransitionData]):
         if self.transition_data.dialogue_entry_point == "found_body":
             logger.info("Setting dialogue return code to FOUND_BODY")
             self.transition_data.dialogue_return_code = DialogueReturnCode.FOUND_BODY
+        if self.transition_data.dialogue_entry_point == "escaped_to_woods":
+            logger.info("Setting dialogue return code to ESCAPED_TO_WOODS")
+            self.transition_data.dialogue_return_code = DialogueReturnCode.ESCAPED_TO_WOODS
         return super().exit()
 
     def get_flag(self, flag):
@@ -375,7 +378,7 @@ class DialogueView(State[WerewolfState, WerewolfTransitionData]):
             logger.error("No dialogue object")
             return
         line = self.dialogue_parser.get_next_line(selected=pos)
-        if self.dialogue_parser._node.title == "mayor_confrontation" and self.transition_data.flags:
+        if self.dialogue_parser._node.title in ("incorrect", "correct") and self.transition_data.flags:
             self.transition_data.dialogue_return_code = DialogueReturnCode.SENT_TO_SHED
 
         if not line:

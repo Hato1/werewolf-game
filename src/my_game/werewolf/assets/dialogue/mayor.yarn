@@ -33,7 +33,6 @@ title: found_body
 ---
 Mayor: So you found some evidence of the killer?
 Mayor: Come talk to me when you're ready to make a judgement call, and I and the townsfolk should be happy to answer any questions you have in the meantime.
-<<jump default_act_2>>
 ===
 
 
@@ -48,7 +47,7 @@ Mayor: Oh, I suppose it would have been when he visited the town hall to collect
 player: [You suppose?]
 Mayor: I knew the man was scheduled to arrive today, so I spent the morning in my office, waiting. I believe he arrived around [1:30 in the afternoon] We spoke for about an hour, then he left. Didn't see him after that, but I'm told he visited the church and the pub.
 Mayor: If you want the finer details, I'd have to refer you to Charlotte or Sister Artemisia. Charlotte's the tavern-keep in charge of the Broken Tooth. It's been closed since the disappearance, but she should still be there at this hour. Sister Artemisia rarely leaves the church, so she'll be easy to find as well. 
-player:I'll make sure to check in with them, then.
+player: I'll make sure to check in with them, then.
 ===
 
 title: men
@@ -156,6 +155,8 @@ player: I have spoken enough with the town to make a call and it is this.
 <<jump incorrect>>
 -> It is the Nun.
 <<jump correct>>
+-> Actually, I need some more time to think about it.
+<<jump default_act_2>>
 ===
 
 title: correct
