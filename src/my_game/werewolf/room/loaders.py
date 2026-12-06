@@ -78,7 +78,7 @@ class RegionData:
     draw_order: int = 0
     clickable: bool = True
     interactions: tuple[InteractionData, ...] = ()
-    walkable_area: bool = False
+    unwalkable_area: bool = False
 
 
 @dataclass(frozen=True)

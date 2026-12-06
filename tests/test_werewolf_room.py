@@ -12,7 +12,7 @@ from my_game.werewolf.inputs import Action
 from my_game.werewolf.room import props, rooms
 from my_game.werewolf.room.characters import PLAYER, PLAYER_SMALL
 from my_game.werewolf.room.editor_data import update_room_source
-from my_game.werewolf.room.loaders import CharacterData, PropData, RoomData
+from my_game.werewolf.room.loaders import CharacterData, PropData, RegionData, RoomData
 from my_game.werewolf.room.models import Character, Player, Prop, Room
 from my_game.werewolf.state_data import WerewolfState, WerewolfTransitionData
 from my_game.werewolf.states.main_menu import MainMenu
@@ -134,6 +134,44 @@ def test_player_stays_within_bounds() -> None:
     room_state.update(100.0, InputState(frozenset({Action.RIGHT, Action.DOWN}), {}))
 
     assert room_state.player.feet_position == (bounds.right, bounds.bottom)
+
+
+def make_obstacle_room_state() -> RoomState:
+    pg.init()
+    pg.display.set_mode((1, 1))
+    region = RegionData(
+        id="obstacle",
+        description="An unwalkable area.",
+        polygon=((300, 0), (480, 0), (480, 270), (300, 270)),
+        clickable=False,
+        unwalkable_area=True,
+    )
+    room_state = RoomState(RoomData(id="obstacle room", description="A room.", regions=(region,)))
+    room_state.player.collision_margin_horizontal = 0
+    room_state.player.collision_margin_vertical = 0
+    return room_state
+
+
+def test_player_stops_at_unwalkable_boundary() -> None:
+    room_state = make_obstacle_room_state()
+    room_state.player.feet_position = (295, 150)
+
+    room_state.update(0.1, InputState(frozenset({Action.RIGHT}), {}))
+
+    feet_x, feet_y = room_state.player.feet_position
+    assert 295 < feet_x <= 300
+    assert feet_y == 150
+
+
+def test_diagonal_movement_slides_along_unwalkable_geometry() -> None:
+    room_state = make_obstacle_room_state()
+    room_state.player.feet_position = (295, 150)
+
+    room_state.update(0.1, InputState(frozenset({Action.RIGHT, Action.DOWN}), {}))
+
+    feet_x, feet_y = room_state.player.feet_position
+    assert 295 < feet_x <= 300
+    assert 150 < feet_y < 270
 
 
 def test_player_is_a_character() -> None:

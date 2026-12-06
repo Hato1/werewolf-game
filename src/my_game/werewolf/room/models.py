@@ -425,9 +425,11 @@ class Character:
         """Delegate to movement controller."""
         return self.movement_controller.get_margin_offsets(movement)
 
-    def _check_margin_collision(self, rounded_pos: pg.Vector2, offset: tuple[int, int], walkable_regions: list) -> bool:
+    def _check_margin_collision(
+        self, rounded_pos: pg.Vector2, offset: tuple[int, int], unwalkable_regions: list
+    ) -> bool:
         """Delegate to movement controller."""
-        return self.movement_controller.check_margin_collision(rounded_pos, offset, walkable_regions)
+        return self.movement_controller.check_margin_collision(rounded_pos, offset, unwalkable_regions)
 
     def _can_move_to(
         self,
@@ -521,8 +523,7 @@ class Character:
             pg.draw.circle(surface, pg.Color("white"), (int(center[0]), int(center[1])), 2)
 
             # Draw margin check points (red)
-            # Note: At natural region boundaries, some red dots may be outside the walkable area.
-            # This is correct - the collision system doesn't check these when at boundaries.
+            # Red dots show the extra margin points checked against unwalkable regions.
             margin_points = [
                 (center[0] - self.collision_margin_horizontal, center[1]),  # Left
                 (center[0] + self.collision_margin_horizontal, center[1]),  # Right
@@ -667,7 +668,7 @@ class Region:
     draw_order: int
     clickable: bool
     interactions: tuple[InteractionData, ...]
-    walkable_area: bool = False
+    unwalkable_area: bool = False
 
     def enter(self):
         """Called when the player enters the region."""

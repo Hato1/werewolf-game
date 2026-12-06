@@ -110,7 +110,7 @@ TEST_ROOM = RoomData(
             draw_order=0,
             clickable=True,
             interactions=(),
-            walkable_area=False,
+            unwalkable_area=False,
         ),
     ),
     points=(
@@ -389,7 +389,7 @@ TOWN_ENTRANCE = RoomData(
                     once=False,
                 ),
             ),
-            walkable_area=False,
+            unwalkable_area=False,
         ),
         RegionData(
             id="walkable",
@@ -410,7 +410,7 @@ TOWN_ENTRANCE = RoomData(
             draw_order=0,
             clickable=False,
             interactions=(),
-            walkable_area=True,
+            unwalkable_area=True,
         ),
         RegionData(
             id="walk_to_the_right",
@@ -435,7 +435,7 @@ TOWN_ENTRANCE = RoomData(
                     once=True,
                 ),
             ),
-            walkable_area=False,
+            unwalkable_area=False,
         ),
     ),
     points=(
@@ -747,7 +747,7 @@ WOODS = RoomData(
                     once=False,
                 ),
             ),
-            walkable_area=False,
+            unwalkable_area=False,
         ),
         RegionData(
             id="walkable",
@@ -756,7 +756,7 @@ WOODS = RoomData(
             draw_order=0,
             clickable=False,
             interactions=(),
-            walkable_area=True,
+            unwalkable_area=True,
         ),
     ),
     points=(
@@ -941,7 +941,7 @@ INN_INTERIOR = RoomData(
                     once=False,
                 ),
             ),
-            walkable_area=False,
+            unwalkable_area=False,
         ),
         RegionData(
             id="inn_window",
@@ -950,7 +950,7 @@ INN_INTERIOR = RoomData(
             draw_order=0,
             clickable=True,
             interactions=(),
-            walkable_area=False,
+            unwalkable_area=False,
         ),
         RegionData(
             id="staircase",
@@ -959,7 +959,7 @@ INN_INTERIOR = RoomData(
             draw_order=0,
             clickable=True,
             interactions=(),
-            walkable_area=False,
+            unwalkable_area=False,
         ),
         RegionData(
             id="walkable",
@@ -968,7 +968,7 @@ INN_INTERIOR = RoomData(
             draw_order=0,
             clickable=False,
             interactions=(),
-            walkable_area=True,
+            unwalkable_area=True,
         ),
         RegionData(
             id="shelf",
@@ -989,7 +989,7 @@ INN_INTERIOR = RoomData(
             draw_order=0,
             clickable=True,
             interactions=(),
-            walkable_area=False,
+            unwalkable_area=False,
         ),
     ),
     points=(
@@ -1198,7 +1198,7 @@ INN_EXTERIOR = RoomData(
                     once=False,
                 ),
             ),
-            walkable_area=False,
+            unwalkable_area=False,
         ),
         RegionData(
             id="to_woods_from_inn",
@@ -1292,7 +1292,7 @@ INN_EXTERIOR = RoomData(
                     once=False,
                 ),
             ),
-            walkable_area=False,
+            unwalkable_area=False,
         ),
         RegionData(
             id="to_town_hall_from_inn",
@@ -1318,7 +1318,7 @@ INN_EXTERIOR = RoomData(
                     once=False,
                 ),
             ),
-            walkable_area=False,
+            unwalkable_area=False,
         ),
         RegionData(
             id="inn_ext_ground",
@@ -1343,7 +1343,7 @@ INN_EXTERIOR = RoomData(
             draw_order=0,
             clickable=False,
             interactions=(),
-            walkable_area=True,
+            unwalkable_area=True,
         ),
         RegionData(
             id="inn_sign1",
@@ -1352,7 +1352,7 @@ INN_EXTERIOR = RoomData(
             draw_order=0,
             clickable=True,
             interactions=(),
-            walkable_area=False,
+            unwalkable_area=False,
         ),
         RegionData(
             id="inn_window_outside",
@@ -1361,7 +1361,7 @@ INN_EXTERIOR = RoomData(
             draw_order=0,
             clickable=True,
             interactions=(),
-            walkable_area=False,
+            unwalkable_area=False,
         ),
         RegionData(
             id="firewood_inn",
@@ -1370,7 +1370,7 @@ INN_EXTERIOR = RoomData(
             draw_order=0,
             clickable=True,
             interactions=(),
-            walkable_area=False,
+            unwalkable_area=False,
         ),
         RegionData(
             id="pile_of_sticks",
@@ -1379,7 +1379,7 @@ INN_EXTERIOR = RoomData(
             draw_order=0,
             clickable=True,
             interactions=(),
-            walkable_area=False,
+            unwalkable_area=False,
         ),
     ),
     points=(
@@ -1609,7 +1609,7 @@ TOWN_HALL_INTERIOR = RoomData(
                     once=False,
                 ),
             ),
-            walkable_area=False,
+            unwalkable_area=False,
         ),
         RegionData(
             id="fireplace",
@@ -1618,7 +1618,7 @@ TOWN_HALL_INTERIOR = RoomData(
             draw_order=0,
             clickable=True,
             interactions=(),
-            walkable_area=False,
+            unwalkable_area=False,
         ),
         RegionData(
             id="rug",
@@ -1627,7 +1627,7 @@ TOWN_HALL_INTERIOR = RoomData(
             draw_order=0,
             clickable=True,
             interactions=(),
-            walkable_area=False,
+            unwalkable_area=False,
         ),
         RegionData(
             id="walkable",
@@ -1646,7 +1646,7 @@ TOWN_HALL_INTERIOR = RoomData(
             draw_order=0,
             clickable=False,
             interactions=(),
-            walkable_area=True,
+            unwalkable_area=True,
         ),
     ),
     points=(
@@ -1888,7 +1888,7 @@ TOWN_HALL_EXTERIOR = RoomData(
                     once=False,
                 ),
             ),
-            walkable_area=False,
+            unwalkable_area=False,
         ),
         RegionData(
             id="to_church_from_town_hall",
@@ -1914,7 +1914,7 @@ TOWN_HALL_EXTERIOR = RoomData(
                     once=False,
                 ),
             ),
-            walkable_area=False,
+            unwalkable_area=False,
         ),
         RegionData(
             id="to_inn_from_town_hall",
@@ -1940,7 +1940,7 @@ TOWN_HALL_EXTERIOR = RoomData(
                     once=False,
                 ),
             ),
-            walkable_area=False,
+            unwalkable_area=False,
         ),
         RegionData(
             id="to_town_entrance_from_town_hall",
@@ -1966,7 +1966,7 @@ TOWN_HALL_EXTERIOR = RoomData(
                     once=False,
                 ),
             ),
-            walkable_area=False,
+            unwalkable_area=False,
         ),
         RegionData(
             id="broken_cart",
@@ -1975,7 +1975,7 @@ TOWN_HALL_EXTERIOR = RoomData(
             draw_order=0,
             clickable=True,
             interactions=(),
-            walkable_area=False,
+            unwalkable_area=False,
         ),
         RegionData(
             id="walkable",
@@ -2000,7 +2000,7 @@ TOWN_HALL_EXTERIOR = RoomData(
             draw_order=0,
             clickable=False,
             interactions=(),
-            walkable_area=True,
+            unwalkable_area=True,
         ),
     ),
     points=(
@@ -2173,7 +2173,7 @@ CHURCH_INTERIOR = RoomData(
                     once=False,
                 ),
             ),
-            walkable_area=False,
+            unwalkable_area=False,
         ),
         RegionData(
             id="to_the_altar",
@@ -2199,7 +2199,7 @@ CHURCH_INTERIOR = RoomData(
                     once=False,
                 ),
             ),
-            walkable_area=False,
+            unwalkable_area=False,
         ),
         RegionData(
             id="walkable",
@@ -2234,7 +2234,7 @@ CHURCH_INTERIOR = RoomData(
             draw_order=0,
             clickable=False,
             interactions=(),
-            walkable_area=True,
+            unwalkable_area=True,
         ),
     ),
     points=(
@@ -2447,7 +2447,7 @@ CHURCH_EXTERIOR = RoomData(
                     once=False,
                 ),
             ),
-            walkable_area=False,
+            unwalkable_area=False,
         ),
         RegionData(
             id="to_town_hall_from_church",
@@ -2473,7 +2473,7 @@ CHURCH_EXTERIOR = RoomData(
                     once=False,
                 ),
             ),
-            walkable_area=False,
+            unwalkable_area=False,
         ),
         RegionData(
             id="to_cemetary_from_church",
@@ -2495,7 +2495,7 @@ CHURCH_EXTERIOR = RoomData(
                     once=False,
                 ),
             ),
-            walkable_area=False,
+            unwalkable_area=False,
         ),
         RegionData(
             id="church_window_3",
@@ -2504,7 +2504,7 @@ CHURCH_EXTERIOR = RoomData(
             draw_order=0,
             clickable=True,
             interactions=(),
-            walkable_area=False,
+            unwalkable_area=False,
         ),
         RegionData(
             id="church_window_2",
@@ -2513,7 +2513,7 @@ CHURCH_EXTERIOR = RoomData(
             draw_order=0,
             clickable=True,
             interactions=(),
-            walkable_area=False,
+            unwalkable_area=False,
         ),
         RegionData(
             id="church_window_1",
@@ -2522,7 +2522,7 @@ CHURCH_EXTERIOR = RoomData(
             draw_order=0,
             clickable=True,
             interactions=(),
-            walkable_area=False,
+            unwalkable_area=False,
         ),
         RegionData(
             id="walkable",
@@ -2544,7 +2544,7 @@ CHURCH_EXTERIOR = RoomData(
             draw_order=0,
             clickable=False,
             interactions=(),
-            walkable_area=True,
+            unwalkable_area=True,
         ),
     ),
     points=(
@@ -2817,7 +2817,7 @@ CHURCH_CEMETARY = RoomData(
                     once=False,
                 ),
             ),
-            walkable_area=False,
+            unwalkable_area=False,
         ),
         RegionData(
             id="to_church_exterior",
@@ -2843,7 +2843,7 @@ CHURCH_CEMETARY = RoomData(
                     once=False,
                 ),
             ),
-            walkable_area=False,
+            unwalkable_area=False,
         ),
         RegionData(
             id="walkable",
@@ -2877,7 +2877,7 @@ CHURCH_CEMETARY = RoomData(
             draw_order=0,
             clickable=False,
             interactions=(),
-            walkable_area=True,
+            unwalkable_area=True,
         ),
     ),
     points=(
@@ -3119,7 +3119,7 @@ CHURCH_SHED = RoomData(
                     once=False,
                 ),
             ),
-            walkable_area=False,
+            unwalkable_area=False,
         ),
         RegionData(
             id="walkable",
@@ -3128,7 +3128,7 @@ CHURCH_SHED = RoomData(
             draw_order=0,
             clickable=False,
             interactions=(),
-            walkable_area=True,
+            unwalkable_area=True,
         ),
         RegionData(
             id="door_area",
@@ -3156,7 +3156,7 @@ CHURCH_SHED = RoomData(
                     once=True,
                 ),
             ),
-            walkable_area=False,
+            unwalkable_area=False,
         ),
     ),
     points=(
@@ -3333,7 +3333,7 @@ CHURCH_INTERIOR_2 = RoomData(
                     once=False,
                 ),
             ),
-            walkable_area=False,
+            unwalkable_area=False,
         ),
         RegionData(
             id="walkable",
@@ -3359,7 +3359,7 @@ CHURCH_INTERIOR_2 = RoomData(
             draw_order=0,
             clickable=False,
             interactions=(),
-            walkable_area=True,
+            unwalkable_area=True,
         ),
     ),
     points=(

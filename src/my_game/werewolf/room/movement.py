@@ -13,8 +13,8 @@ if TYPE_CHECKING:
 class MovementController:
     """Handles collision detection and movement with collision response.
 
-    Provides intelligent movement along walkable regions with:
-    - Collision detection against region boundaries
+    Provides movement around unwalkable regions with:
+    - Collision detection against obstacle boundaries
     - Smart collision margins to prevent clipping
     - Component-wise sliding when blocked (move X then Y)
     - Binary search for maximum valid movement distance
@@ -68,40 +68,13 @@ class MovementController:
             offsets.append((0, self._collision_margin_vertical))  # Down
         return offsets
 
-    def check_margin_collision(self, rounded_pos: pg.Vector2, offset: tuple[int, int], walkable_regions: list) -> bool:
-        """Check if a margin offset causes a collision.
-
-        Returns True if movement is blocked by this margin check.
-
-        Args:
-            rounded_pos: The character's rounded feet position.
-            offset: The (offset_x, offset_y) margin offset to check.
-            walkable_regions: List of walkable region objects.
-
-        Returns:
-            True if movement is blocked by geometry at this margin.
-        """
+    def check_margin_collision(
+        self, rounded_pos: pg.Vector2, offset: tuple[int, int], unwalkable_regions: list
+    ) -> bool:
+        """Check if a margin offset overlaps an unwalkable region."""
         offset_x, offset_y = offset
         offset_point = pg.Vector2(rounded_pos.x + offset_x, rounded_pos.y + offset_y)
-
-        # If offset point is in a walkable region, margin check passes
-        if any(region.contains_point(offset_point) for region in walkable_regions):
-            return False
-
-        # Offset point is outside walkable area. Check if this is a natural boundary
-        # or blocked geometry by checking a point halfway to the margin.
-        half_offset_x = (offset_x // 2) if offset_x != 0 else 0
-        half_offset_y = (offset_y // 2) if offset_y != 0 else 0
-
-        # If both are zero (margin is 1), use a direction indicator
-        if half_offset_x == 0 and half_offset_y == 0:
-            half_offset_x = 1 if offset_x > 0 else (-1 if offset_x < 0 else 0)
-            half_offset_y = 1 if offset_y > 0 else (-1 if offset_y < 0 else 0)
-
-        half_point = pg.Vector2(rounded_pos.x + half_offset_x, rounded_pos.y + half_offset_y)
-
-        # If walkable area exists partway but not at full margin, we're blocked by geometry
-        return any(region.contains_point(half_point) for region in walkable_regions)
+        return any(region.contains_point(offset_point) for region in unwalkable_regions)
 
     def can_move_to(
         self,
@@ -115,12 +88,12 @@ class MovementController:
         """Check if a position is valid for movement using rounded coordinates.
 
         Uses rounded feet position to match what's actually rendered on screen.
-        Optionally applies inward collision margins to keep the character sprite away from boundaries.
+        Optionally applies collision margins to keep the character sprite away from obstacles.
         Only checks margins in the direction of movement (if provided).
 
         Args:
             feet_position: The proposed feet position to check.
-            room: The room to check walkable regions against.
+            room: The room to check unwalkable regions against.
             keep_in_bounds: Whether to enforce boundary checking.
             apply_margin: Whether to apply collision margins.
             movement: Optional movement vector to filter margin checks.
@@ -131,22 +104,22 @@ class MovementController:
         if not keep_in_bounds:
             return True
 
-        walkable_regions = [r for r in room.regions if r.walkable_area]
-        if not walkable_regions:
+        unwalkable_regions = [r for r in room.regions if r.unwalkable_area]
+        if not unwalkable_regions:
             return True
 
         # Round to match the rendered position
         rounded_pos = pg.Vector2(round(feet_position.x), round(feet_position.y))
 
-        # Center point must be in a walkable region
-        if not any(region.contains_point(rounded_pos) for region in walkable_regions):
+        # The center point must not be inside an obstacle
+        if any(region.contains_point(rounded_pos) for region in unwalkable_regions):
             return False
 
         # Check collision margins if applicable
         if apply_margin and (self._collision_margin_horizontal > 0 or self._collision_margin_vertical > 0):
             margin_offsets = self.get_margin_offsets(movement)
             for offset in margin_offsets:
-                if self.check_margin_collision(rounded_pos, offset, walkable_regions):
+                if self.check_margin_collision(rounded_pos, offset, unwalkable_regions):
                     return False
 
         return True
@@ -156,7 +129,7 @@ class MovementController:
     ) -> float:
         """Binary search for maximum valid movement along one axis.
 
-        Returns the maximum distance that can be moved without leaving walkable regions.
+        Returns the maximum distance that can be moved without entering an unwalkable region.
 
         Args:
             start_feet: Starting feet position.
