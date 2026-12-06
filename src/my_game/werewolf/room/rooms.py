@@ -669,7 +669,7 @@ WOODS = RoomData(
         RegionData(
             id="to_inn_from_woods",
             description="",
-            polygon=((470, 165), (480, 165), (480, 209), (470, 209)),
+            polygon=((470, 155), (480, 155), (480, 209), (470, 209)),
             draw_order=0,
             clickable=False,
             interactions=(
@@ -1417,6 +1417,27 @@ INN_EXTERIOR = RoomData(
             draw_order=0,
             clickable=True,
             interactions=(),
+            unwalkable_area=False,
+        ),
+        RegionData(
+            id="to_side_entrance_from_outdoors",
+            description="",
+            polygon=((122, 160), (138, 161), (129, 178), (107, 173)),
+            draw_order=0,
+            clickable=False,
+            interactions=(
+                InteractionData(
+                    verb=Verb.ENTER,
+                    effects=(
+                        Describe(
+                            text="Locked...",
+                        ),
+                    ),
+                    priority=0,
+                    conditions=(),
+                    once=False,
+                ),
+            ),
             unwalkable_area=False,
         ),
     ),
