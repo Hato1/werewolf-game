@@ -8,22 +8,22 @@ I = included and not accessible
 Merchant.yarn
 	F generic_item_offered
 	F default_act_1
-	F coins_offered 				(remove coins from inventory, add supplies & ammo)
-	I distraction					(After coins offered, maybe as some part of other unwritten tree?)
-	I oil							(After distraction, using oil resovoir on oil)
+	F coins_offered 			(remove coins from inventory, add supplies & ammo)
+	I distraction				(After coins offered, maybe as some part of other unwritten tree?)
+	I oil						(After distraction, using oil resovoir on oil)
 
 Innkeeper.yarn
 	F generic_item_offered
 	F default_act_1
-	I default_act_1_merchant
+	I default_act_1_merchant	(Available after receiving lantern oil)
 	F default_act_2
-	I inn_intro 				(Triggers when entering the inn for the first time)
+	F inn_intro 				(Triggers when entering the inn for the first time)
 
 Mayor.yarn
 	F generic_item_offered
 	F default_act_1
 	I note
-	I default_act_1_merchant
+	I default_act_1_merchant	(Accessible after obtaining lantern oil)
 	F default_act_2 			(has the accuse option which removes all inventory items and warps to the shed)
 	F mayor_intro
 	F found_body 				(Triggers when leaving the woods for the first time, after finding the body) (Set act 2 & remove peddler & his cart)

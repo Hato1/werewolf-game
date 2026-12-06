@@ -14,7 +14,13 @@ class DialogueSelector:
             if flags.get("ch_1"):
                 start = "default_act_1"
             elif flags.get("ch_2"):
-                start = "default_act_2"
+                if dialogue == DialogueFile.NUN and flags.get("clothes_seen"):
+                    if flags.get("innkeeper_ch2"):
+                        start = "default_act_2_rebuttal"
+                    else:
+                        start = "default_act_2_clothes"
+                else:
+                    start = "default_act_2"
 
         # Mark this character as being 'talked to' in chapter 2.
         # if flags.get("ch_2"):

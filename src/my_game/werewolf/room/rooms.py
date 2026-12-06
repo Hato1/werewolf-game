@@ -923,6 +923,27 @@ INN_INTERIOR = RoomData(
                     conditions=(),
                     once=False,
                 ),
+                InteractionData(
+                    verb=Verb.INTERACT,
+                    effects=(
+                        SetFlag(
+                            flag="innkeeper_ch2",
+                            value=True,
+                        ),
+                        EnterDialogue(
+                            dialogue=DialogueFile.INNKEEPER,
+                            dialogue_entry_point=None,
+                        ),
+                    ),
+                    priority=1,
+                    conditions=(
+                        FlagIs(
+                            flag="ch_2",
+                            value=True,
+                        ),
+                    ),
+                    once=True,
+                ),
             ),
             collision_margin_horizontal=None,
             collision_margin_vertical=None,
@@ -1243,6 +1264,25 @@ INN_EXTERIOR = RoomData(
                         ),
                     ),
                     once=False,
+                ),
+                InteractionData(
+                    verb=Verb.ENTER,
+                    effects=(
+                        ChangeRoom(
+                            room_id="inn_interior",
+                            entry_point="from_outside_inn",
+                        ),
+                        EnterDialogue(
+                            dialogue=DialogueFile.INNKEEPER,
+                            dialogue_entry_point="inn_intro",
+                        ),
+                        Describe(
+                            text=None,
+                        ),
+                    ),
+                    priority=10,
+                    conditions=(),
+                    once=True,
                 ),
             ),
             unwalkable_area=False,
@@ -2180,7 +2220,7 @@ CHURCH_INTERIOR = RoomData(
         ),
         PropData(
             id="clothes basket",
-            description="New prop",
+            description="A basket of bloody clothes.",
             image=Images.CLOTHES_BASKET_FULL,
             normal_image=Images.CLOTHES_BASKET_FULL_NORMAL,
             position=(181, 108),
@@ -2193,7 +2233,23 @@ CHURCH_INTERIOR = RoomData(
             draw_order=-10,
             baseline=0,
             walk_to_interact=False,
-            interactions=(),
+            interactions=(
+                InteractionData(
+                    verb=Verb.INTERACT,
+                    effects=(
+                        SetFlag(
+                            flag="clothes_seen",
+                            value=True,
+                        ),
+                        Describe(
+                            text="A suspiciously bloody box of clothing.",
+                        ),
+                    ),
+                    priority=0,
+                    conditions=(),
+                    once=False,
+                ),
+            ),
             main_light_image=None,
             background=False,
             behind_area=None,
