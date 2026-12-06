@@ -15,39 +15,45 @@ from my_game.werewolf.controllers.dialogue_return_code import DialogueReturnCode
 from my_game.werewolf.inputs import Action
 from my_game.werewolf.state_data import WerewolfState, WerewolfTransitionData
 
-TRANSFORMATION_TEXT = (
-    (
-        "Something in my body itches as I reach for the door handle. Itching from my shoulder down to my heart, "
-        "the wound hardly showing anymore in the dim moonlight shining through the slats in the shed door. But as "
-        "I stand there, unmoving, I feel the itch grow in intensity and spread across my form. I stumble through "
-        "the door into the cemetery and feel burning underneath my skin. I try to let out a scream in pain but "
-        "make no noise."
-    ),
-    (
-        "The burning feeling in my chest begins to surge as I see my chest hair begin to thicken and burst out of "
-        "the many openings in my now ragged shirt. I go to take my shirt off and see my hands are longer. My hands "
-        "catch on the garment as I panic at the revelation, my nails ripping it asunder. A blink shifts all colors "
-        "for a second before returning. A smell makes my nose twitch."
-    ),
-    (
-        "I feel a pop echo in my bones as I fall to my knees. Another pop and a rip from my pants as something "
-        "pierces the pants and rips them in twain. A now-clawed hand goes to grab what tore through but only seizes "
-        "something connected to me, making a high-pitched yelp of pain escape. My jaw juts forward as my mustache "
-        "loses its shape, giving way to a full covering of fur upon my face. Ears shift on my skull, letting me "
-        "hear sounds never known to me before. I taste blood as my teeth shunt out of my forward-shifted jaw."
-    ),
-    (
-        "Fur sprouts between my clothes as they are ripped asunder; I try to stand but stumble, launching my shoes "
-        "away as my ankle shifts inward. I find it easier to stand on the tips of my feet as they lengthen more, "
-        "making me stand even taller. A series of cracks and pops send my back arching as I fall back down again, "
-        "fur crawling up my back to connect to the fur on my head."
-    ),
-    (
-        "A growling noise echoes off the back of the church wall for a good moment before I realize: that's coming "
-        "from me. As it shifts higher. I catch my breath before... AWOOOOOOOOOOOOO! A howl escapes as the itch stops "
-        "and I find myself alone in the darkness of the cemetery once more."
-    ),
+START = (
+    "Something in my body itches as I reach for the door handle. Itching from my shoulder down to my heart, "
+    "the wound hardly showing anymore in the dim moonlight shining through the slats in the shed door. But as "
+    "I stand there, unmoving, I feel the itch grow in intensity and spread across my form. I stumble through "
+    "the door into the cemetery and feel burning underneath my skin. I try to let out a scream in pain but "
+    "make no noise."
 )
+CLAWS = (
+    "The burning feeling in my chest begins to surge as I see my chest hair begin to thicken and burst out of "
+    "the many openings in my now ragged shirt. I go to take my shirt off and see my hands are longer."
+)
+SNOUT = (
+    "My jaw juts forward as my mustache loses its shape, giving way to a full covering of fur upon my face. "
+    "Ears shift on my skull, letting me hear sounds never known to me before. "
+    "I taste blood as my teeth shunt out of my forward-shifted jaw."
+)
+FUR = (
+    "My hands catch on the garment as I panic at the revelation, my nails ripping it asunder. "
+    "A blink shifts all colors for a second before returning. A smell makes my nose twitch."
+)
+TAIL = (
+    "I feel a pop echo in my bones as I fall to my knees. "
+    "Another pop and a rip from my pants as something pierces the pants and rips them in twain. "
+    "A now-clawed hand goes to grab what tore through but only seizes something connected to me, "
+    "making a high-pitched yelp of pain escape."
+)
+LEGS = (
+    "Fur sprouts between my clothes as they are ripped asunder; I try to stand but stumble, launching my shoes "
+    "away as my ankle shifts inward. I find it easier to stand on the tips of my feet as they lengthen more, "
+    "making me stand even taller. A series of cracks and pops send my back arching as I fall back down again, "
+    "fur crawling up my back to connect to the fur on my head."
+)
+AWOO = (
+    "A growling noise echoes off the back of the church wall for a good moment before I realize: that's coming "
+    "from me. As it shifts higher. I catch my breath before... AWOOOOOOOOOOOOO!"
+)
+END = "A howl escapes as the itch stops and I find myself alone in the darkness of the cemetery once more."
+
+TEXT = [START, CLAWS, SNOUT, FUR, TAIL, LEGS, AWOO, END]
 
 
 @dataclass(frozen=True)
@@ -99,14 +105,19 @@ class CutsceneState(State[WerewolfState, WerewolfTransitionData]):
         Images.SEQUENCE_HEUG_TO_WEREWOLF_6,
         Images.SEQUENCE_HEUG_TO_WEREWOLF_7,
     )
-    TEXT_AFTER_FRAME: ClassVar[dict[int, tuple[str, ...]]] = {
-        0: TRANSFORMATION_TEXT[:2],
-        4: TRANSFORMATION_TEXT[2:4],
-        7: TRANSFORMATION_TEXT[4:],
+    TEXT_AFTER_FRAME: ClassVar[dict[int, str]] = {
+        0: TEXT[0],
+        1: TEXT[1],
+        2: TEXT[2],
+        3: TEXT[3],
+        4: TEXT[4],
+        5: TEXT[5],
+        6: TEXT[6],
+        7: TEXT[7],
     }
     FADE_DURATION = 0.5
     OPAQUE_ALPHA = 255
-    TEXT_FONT_SIZE = 12
+    TEXT_FONT_SIZE = 16
     TEXT_PANEL_ALPHA = 175
     TEXT_PADDING = 10
 
@@ -114,7 +125,7 @@ class CutsceneState(State[WerewolfState, WerewolfTransitionData]):
         self,
         frames: Sequence[Images] | None = None,
         *,
-        text_after_frame: Mapping[int, Sequence[str]] | None = None,
+        text_after_frame: Mapping[int, str] | None = None,
         fade_duration: float | None = None,
     ) -> None:
         """Load the cutscene frames and configure playback."""
@@ -202,7 +213,8 @@ class CutsceneState(State[WerewolfState, WerewolfTransitionData]):
         phases: list[_ImagePhase | _TextPhase] = []
         for image_index in range(len(self.frames)):
             phases.append(_ImagePhase(image_index))
-            for text in self.text_after_frame.get(image_index, ()):
+            text = self.text_after_frame.get(image_index)
+            if text is not None:
                 phases.append(_TextPhase(text, image_index))
         return tuple(phases)
 

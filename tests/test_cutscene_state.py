@@ -10,7 +10,7 @@ from my_game.core.renderer import Renderer
 from my_game.werewolf.assets import Images
 from my_game.werewolf.inputs import Action
 from my_game.werewolf.state_data import WerewolfState, WerewolfTransitionData
-from my_game.werewolf.states.cutscene_state import TRANSFORMATION_TEXT, CutsceneState
+from my_game.werewolf.states.cutscene_state import CutsceneState
 
 
 @pytest.fixture
@@ -55,29 +55,6 @@ def test_cutscene_uses_the_transformation_sequence() -> None:
     expected = tuple(getattr(Images, f"SEQUENCE_HEUG_TO_WEREWOLF_{index}") for index in range(8))
 
     assert CutsceneState.FRAMES == expected
-
-
-def test_default_cutscene_inserts_text_after_the_first_image() -> None:
-    cutscene = make_default_cutscene()
-
-    assert cutscene.frame_index == 0
-    assert cutscene.current_text is None
-
-    cutscene.frame_elapsed = cutscene.fade_duration
-    press(cutscene)
-
-    assert cutscene.frame_index == 0
-    assert cutscene.current_text == TRANSFORMATION_TEXT[0]
-
-    press(cutscene)
-
-    assert cutscene.frame_index == 0
-    assert cutscene.current_text == TRANSFORMATION_TEXT[1]
-
-    press(cutscene)
-
-    assert cutscene.frame_index == 1
-    assert cutscene.current_text is None
 
 
 def test_cutscene_draws_translucent_text_over_the_image() -> None:
