@@ -1168,7 +1168,12 @@ INN_EXTERIOR = RoomData(
                         ),
                     ),
                     priority=0,
-                    conditions=(),
+                    conditions=(
+                        FlagIs(
+                            flag="ch_3",
+                            value=False,
+                        ),
+                    ),
                     once=False,
                 ),
             ),
