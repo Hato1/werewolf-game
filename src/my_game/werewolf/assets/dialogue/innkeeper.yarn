@@ -1,5 +1,6 @@
-
-
+// ---------------
+// Chapter 1
+// ---------------
 title: default_act_1
 ---
 -> Introduce yourself
@@ -13,28 +14,30 @@ title: default_act_1
 <<jump default_act_1>>
 ===
 
-title: default_act_2
+title: default_act_1_merchant
 ---
--> Alibi
-<<detour alibi>>
--> Know anything about this pie tin?
-<<detour pie_tin>>
--> Did the Tax Collector treat anyone harshly?
-<<detour tax_harsh>>
--> Any injuries from the townsfolk recently?
-<<detour town_injuries>>
+-> Introduce yourself
+<<detour intro>>
+-> Ask about the night the Taxman disappeared
+<<detour taxman>>
+-> Ask about the lack of men
+<<detour men>>
+-> Ask about the merchant
+<<detour merchant>>
 -> Exit
-<<jump done_ch2>>
-<<jump default_act_2>>
+<<jump done_ch1>>
+<<jump default_act_1>>
 ===
 
-title: generic_item_offered
+title: intro
 ---
-innkeeper: Sorry sir, we only take coin here. If you want to barter, talk to Hayman.
-player: Oh, no, I was just going to ask you abou... Nevermind
+player: Ah, forgive me, I forgot to introduce myself. My name is Heug Budock.
+innkeeper: Pleasure to meet you, Sir Budock. Name's Charlotte, but Miss Ivis is also allowed.
+player: Understood, Miss Ivis. Now, I'm sure you're aware, but I've been sent to investigate our missing taxman. I hope this investigation won't be too much of a bother for you.
+innkeeper: Not at all, Sir. Hosting wayward souls is something I've grown used to as of late. Would you like a drink?
+player: Perhaps later, Miss. I have other tasks to do.
+innkeeper:  Very Well, Sir Budock.
 ===
-
-
 
 title: taxman
 ---
@@ -58,14 +61,17 @@ player: All of them?
 innkeeper: Well, some have gone on hunting excursions for the Beast, but so far, none have returned. I fear for their wives to learn of what likely happened to them.
 ===
 
-title: intro
+title: merchant
 ---
-player: Ah, forgive me, I forgot to introduce myself. My name is Heug Budock.
-innkeeper: Pleasure to meet you, Sir Budock. Name's Charlotte, but Miss Ivis is also allowed.
-player: Understood, Miss Ivis. Now, I'm sure you're aware, but I've been sent to investigate our missing taxman. I hope this investigation won't be too much of a bother for you.
-innkeeper: Not at all, Sir. Hosting wayward souls is something I've grown used to as of late. Would you like a drink?
-player: Perhaps later, Miss. I have other tasks to do.
-innkeeper:  Very Well, Sir Budock.
+player: If I may ask, what is the Merchant's deal? He seems oddly...
+innkeeper: Circumspect?
+player: Something like that.
+innkeeper: Never thought of it enough to ask. I assume traveling in the dark makes the man nervous of bandits and beasts drawn to his cart. He's picked out quite the dangerous profession.
+player: True, his profession makes him a high target by many. The same could be said of our taxman, though. And from what you said, he seemed far less tense.
+innkeeper: Perhaps. I suppose it comes down to the nature of the man. That, and how much rum they've downed.
+player: [But what amount of alcohol would cause a man to run out into the forest like that?]
+player: You said the man was staying here. Why would he leave the tavern in the first place? Surely you noticed that much?
+innkeeper: Couldn't say. He was there when I entered the storeroom, and gone when I came out.
 ===
 
 title: done_ch1
@@ -74,6 +80,26 @@ innkeeper: Best be careful now. Don't want this to be the last time I see you.
 ===
 
 
+
+
+
+// ---------------
+// Chapter 2
+// ---------------
+title: default_act_2
+---
+-> Alibi
+<<detour alibi>>
+-> Know anything about this pie tin?
+<<detour pie_tin>>
+-> Did the Tax Collector treat anyone harshly?
+<<detour tax_harsh>>
+-> Any injuries from the townsfolk recently?
+<<detour town_injuries>>
+-> Exit
+<<jump done_ch2>>
+<<jump default_act_2>>
+===
 
 title: alibi
 ---
@@ -125,21 +151,32 @@ innkeeper: Stay on guard, Sir Hunter.
 ===
 
 
-
-
-
-
-
-
-title: merchant
+// ---------------
+// On enter
+// ---------------
+title: inn_intro
 ---
-player: If I may ask, what is the Merchant's deal? He seems oddly...
-innkeeper: Circumspect?
-player: Something like that.
-innkeeper: Never thought of it enough to ask. I assume traveling in the dark makes the man nervous of bandits and beasts drawn to his cart. He's picked out quite the dangerous profession.
-player: True, his profession makes him a high target by many. The same could be said of our taxman, though. And from what you said, he seemed far less tense.
-innkeeper: Perhaps. I suppose it comes down to the nature of the man. That, and how much rum they've downed.
-player: [But what amount of alcohol would cause a man to run out into the forest like that?]
-player: You said the man was staying here. Why would he leave the tavern in the first place? Surely you noticed that much?
-innkeeper: Couldn't say. He was there when I entered the storeroom, and gone when I came out.
+player: [I walk over from the Hall to the Inn down the way, pointed out to me by the mayor. While most of the buildings had only a single story to their build, this was one of the few that had 2, towering over the rest of the village.]
+player: [Before entering, I finally take note that besides the traveling merchant, I had not seen many men. Perhaps busy out in the woods, searching for the beast? Odd they would leave no protectors. Should probably ask someone.]
+player: [I open the door to the inn and spot a woman who grins as I enter, her lovely orange locks surrounding her welcoming smile.]
+innkeeper: Welcome to the Broken Fang, Sir. Are you in need of a room for the night? Perhaps a drink?
+player: [She sets down an elegantly carved wooden tankard.]
+player: Yes to the former, perhaps later for the latter.
+player: [While the drink does entice me, duty calls.]
+player: The mayor pointed out this location for me.
+innkeeper: Of course, I bet you are tired from your travels. Room's free, Sir.
+innkeeper: [A key is pulled from the wall and set on the table. I pocket it, and back away from the table.]
+===
+
+
+
+
+
+// ---------------
+// Other
+// ---------------
+title: generic_item_offered
+---
+innkeeper: Sorry sir, we only take coin here. If you want to barter, talk to Hayman.
+player: Oh, no, I was just going to ask you abou... Nevermind
 ===

@@ -1,3 +1,6 @@
+// ---------------
+// Chapter 1
+// ---------------
 title: default_act_1
 ---
 -> Introduce yourself
@@ -10,28 +13,6 @@ title: default_act_1
 <<jump done_ch1>>
 <<jump default_act_1>>
 ===
-
-title: default_act_2
----
--> Alibi
-<<detour alibi>>
--> Know anything about this pie tin?
-<<detour pie_tin>>
--> Did the Tax Collector treat anyone harshly?
-<<detour tax_harsh>>
--> Know anything about these bloody clothes?
-<<detour blood_clothes>>
--> Exit
-<<jump done_ch2>>
-<<jump default_act_2>>
-===
-
-title: generic_item_offered
----
-Nun: You are kind, but the church has no need of such an item.
-===
-
-
 
 title: intro
 ---
@@ -69,6 +50,54 @@ Nun: May Artemis go with you on your hunts.
 
 
 
+
+
+// ---------------
+// Chapter 2
+// ---------------
+title: default_act_2
+---
+-> Alibi
+<<detour alibi>>
+-> Know anything about this pie tin?
+<<detour pie_tin>>
+-> Did the Tax Collector treat anyone harshly?
+<<detour tax_harsh>>
+-> Exit
+<<jump done_ch2>>
+<<jump default_act_2>>
+===
+
+title: default_act_2_clothes
+---
+-> Alibi
+<<detour alibi>>
+-> Know anything about this pie tin?
+<<detour pie_tin>>
+-> Did the Tax Collector treat anyone harshly?
+<<detour tax_harsh>>
+-> Know anything about these bloody clothes?
+<<detour blood_clothes>>
+-> Exit
+<<jump done_ch2>>
+<<jump default_act_2_clothes>>
+===
+
+title: default_act_2_rebuttal
+---
+-> Alibi
+<<detour alibi>>
+-> Know anything about this pie tin?
+<<detour pie_tin>>
+-> Did the Tax Collector treat anyone harshly?
+<<detour tax_harsh>>
+-> Know anything about these bloody clothes?
+<<detour blood_clothes_rebuttal>>
+-> Exit
+<<jump done_ch2>>
+<<jump default_act_2_clothes>>
+===
+
 title: alibi
 ---
 player:So we discussed something similar before, but where were you the night of the disappearance?
@@ -105,6 +134,13 @@ title: blood_clothes
 ---
 player: I couldn't help but notice some bloody clothes in the basket, which has dried.
 Nun: Oh yes, I took a tumble while doing some labors around the church and fell on something. We took care of it and I just left it out to get it cleaned later.
+player: I see.
+===
+
+title: blood_clothes_rebuttal
+---
+player: I couldn't help but notice some bloody clothes in the basket, which has dried.
+Nun: Oh yes, I took a tumble while doing some labors around the church and fell on something. We took care of it and I just left it out to get it cleaned later.
 
 player: I talked to Charlotte and she claimed no injury of anyone within the time for the blood to still be that fresh!
 Nun: Oh, I didn't want to bother her with it, she had bigger issues to handle.
@@ -116,4 +152,16 @@ player: [That's too much blood for a minor issue. But I can't really just accuse
 title: done_ch2
 ---
 Nun: May the goddess guide you.
+===
+
+
+
+
+
+// ---------------
+// Other
+// ---------------
+title: generic_item_offered
+---
+Nun: You are kind, but the church has no need of such an item.
 ===

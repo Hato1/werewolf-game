@@ -1,7 +1,12 @@
 title: default_act_1
 ---
-Peddler: Evening. I was just gettin' ready to pack up. Need anything?
-player: [Now where did I put my coin purse...]
+player: Greetings, my good man!
+player: [I call out to the merchant, who finishes putting something away before responding.]
+Peddler: Greetings to you as well, my good sir. Need anything?
+player: [The man smiles with a practiced grin for latecomers.]
+player: As a matter of fact, yes. I lost some items in transit, and was hoping to see what I can restock.
+player: [The merchant gestures to his storefront, but makes no motion to return the items stowed away.]
+Peddler: I've plenty of stock off display. Don't be afraid to ask if you need anything ya don't see, hear?
 ===
 
 title: generic_item_offered
@@ -20,4 +25,16 @@ player: Not quite. How much for some lantern oil, good sir? [I point to the oil 
 Peddler: Sorry, 's not for sale I'm afraid. Not enough to travel back once the day sets, see.
 player: [he apologizes, before continuing to prepare for his departure.]
 player: Strange for a merchant to refuse a sale like that. The canister looked full enough. Not to mention he didn't even bother to check it. I don't need it desparately though...
+===
+
+title: distraction
+---
+player: Say, do you have any wax? I'm in need of some, that I may send my report.
+Peddler: Sure thing, mate! Got some right here, just gimme a moment to go and get it.
+===
+
+title: oil
+---
+player: [Jackpot! There was plenty in there. Enough for four Lanterns to burn the night away and still have a little to spare.]
+player: [I would press, but then he would know I took some. Perhaps I'll ask one of the locals instead.]
 ===
