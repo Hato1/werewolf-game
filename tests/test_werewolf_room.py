@@ -7,8 +7,9 @@ from my_game.constants import SCREEN_SIZE
 from my_game.core.input_manager import InputManager, InputState
 from my_game.core.renderer import Renderer
 from my_game.werewolf.assets import Images
+from my_game.werewolf.controllers.dialogue_return_code import DialogueReturnCode
 from my_game.werewolf.inputs import Action
-from my_game.werewolf.room import rooms
+from my_game.werewolf.room import props, rooms
 from my_game.werewolf.room.characters import PLAYER, PLAYER_SMALL
 from my_game.werewolf.room.editor_data import update_room_source
 from my_game.werewolf.room.loaders import CharacterData, PropData, RoomData
@@ -377,6 +378,7 @@ def test_room_state_preserves_player_between_entries_unless_reset_requested() ->
     room_state.player.feet_position = (150, 120)
     player = room_state.player
     ui = room_state.ui
+    room_state.ui.inventory.add_item(props.AMMO)
     room_state.flags.set("test", value=True)
 
     room_state.enter(WerewolfTransitionData(), renderer)
@@ -391,6 +393,61 @@ def test_room_state_preserves_player_between_entries_unless_reset_requested() ->
     assert room_state.player is not player
     assert room_state.ui is not ui
     assert not room_state.flags.get("test")
+    assert [item.id for item in room_state.ui.inventory.inventory] == ["coins", "gun"]
+
+
+def test_reset_player_resets_rooms_props_and_characters() -> None:
+    pg.init()
+    pg.display.set_mode((1, 1))
+    input_manager = InputManager(Enum)
+    renderer = Renderer(input_manager=input_manager, open_gl=False, scale_factor=1, fullscreen=False)
+    room_data = RoomData(
+        id="reset room",
+        description="A room to reset.",
+        props=(PropData(id="prop", description="A prop.", image=Images.CHAINS_1),),
+        characters=(CharacterData(id="npc", description="An NPC.", image=Images.MC_IDLE),),
+    )
+    other_data = RoomData(
+        id="other room",
+        description="Another room.",
+        props=(PropData(id="other prop", description="Another prop.", image=Images.CHAINS_1),),
+    )
+    room_state = RoomState(room_data)
+    room_state.default_room = room_data
+    room_state.enter(WerewolfTransitionData(), renderer)
+    old_room = room_state.room
+    old_room.props[0].hide()
+    old_room.characters[0].hide()
+    other_room = Room.from_room_data(other_data)
+    other_room.props[0].hide()
+
+    room_state.enter(WerewolfTransitionData(reset_player=True), renderer)
+
+    assert room_state.room is not old_room
+    assert room_state.room.props[0].visible
+    assert room_state.room.characters[0].visible
+    fresh_other_room = Room.from_room_data(other_data)
+    assert fresh_other_room is not other_room
+    assert fresh_other_room.props[0].visible
+
+
+def test_reset_player_ignores_stale_dialogue_side_effects() -> None:
+    pg.init()
+    pg.display.set_mode((1, 1))
+    input_manager = InputManager(Enum)
+    renderer = Renderer(input_manager=input_manager, open_gl=False, scale_factor=1, fullscreen=False)
+    room_state = RoomState(RoomData("default room", "A room with a default-sized player."))
+
+    room_state.enter(
+        WerewolfTransitionData(
+            previous_state=WerewolfState.DIALOGUE,
+            reset_player=True,
+            dialogue_return_code=DialogueReturnCode.PEDDLER_TRADE,
+        ),
+        renderer,
+    )
+
+    assert [item.id for item in room_state.ui.inventory.inventory] == ["coins", "gun"]
 
 
 def test_church_cemetary_uses_small_player_variant() -> None:

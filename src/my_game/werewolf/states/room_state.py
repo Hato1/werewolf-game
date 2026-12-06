@@ -75,6 +75,9 @@ def show_object_in_room(room: Room, object_id: str) -> None:
 def apply_special_logic_after_dialogue(room_state: RoomState, code: DialogueReturnCode | None) -> None:
     """Apply any special logic needed after returning from a dialogue state."""
     match code:
+        case DialogueReturnCode.NEW_GAME:
+            room_state.ui.inventory.add_item(props.COINS)
+            room_state.ui.inventory.add_item(props.GUN)
         case DialogueReturnCode.PEDDLER_TRADE:
             room_state.ui.inventory.remove_item(props.COINS)
             room_state.ui.inventory.add_item(props.AMMO)
@@ -123,7 +126,7 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
 
     def __init__(self, room: RoomData | None = None) -> None:
         super().__init__()
-        self.default_room = rooms.CHURCH_EXTERIOR
+        self.default_room = rooms.TOWN_ENTRANCE
         self.room = Room.from_room_data(room or self.default_room)
         self.message_font = Fonts.m5x7.load(self.MESSAGE_FONT_SIZE)
         # By having only one message surface, we ensure that only one message is shown at a time.
@@ -132,8 +135,6 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
         self.player = Player.from_character_data(PLAYER)
         self._player_variant: str | None = None
         self.ui = UIPanel()
-        self.ui.inventory.add_item(props.COINS)
-        self.ui.inventory.add_item(props.GUN)
         self.interactions = InteractionSystem()
         self.renderer: Renderer
         self.flags = Flags()
@@ -155,6 +156,17 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
         self.player.set_appearance(data)
         self._player_variant = variant
 
+    def _reset_player(self) -> None:
+        """Reset the player, rooms, inventory, and story flags for a new playthrough."""
+        Room.registry.clear()
+        self.room = Room.from_room_data(self.default_room)
+        self.player = Player.from_character_data(PLAYER)
+        self._player_variant = None
+        self.flags = Flags()
+        self.ui = UIPanel()
+        self.transition_data.reset_player = False
+        self.transition_data.dialogue_return_code = DialogueReturnCode.NEW_GAME
+
     def enter(self, transition_data: WerewolfTransitionData, renderer: Renderer) -> None:
         super().enter(transition_data, renderer)
         self.renderer = renderer
@@ -164,17 +176,10 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
             self.flags = transition_data.flags
         if transition_data.current_room is not None:
             self.room = transition_data.current_room
-        if transition_data.reset_player:
-            self.player = Player.from_character_data(PLAYER)
-            self._player_variant = None
-            self.flags = Flags()
-            self.ui = UIPanel()
-            self.ui.inventory.add_item(props.COINS)
-            self.ui.inventory.add_item(props.GUN)
-            transition_data.reset_player = False
-        if transition_data.previous_state in (WerewolfState.DIALOGUE, WerewolfState.CUTSCENE):
-            # Handle any special logic when coming from a dialogue state, if needed.
-            apply_special_logic_after_dialogue(self, self.transition_data.dialogue_return_code)
+        reset_player = transition_data.reset_player
+        if reset_player:
+            self._reset_player()
+        apply_special_logic_after_dialogue(self, self.transition_data.dialogue_return_code)
         self._apply_player_variant()
         self.room.on_enter(renderer)
         self._reset_proximity_state()

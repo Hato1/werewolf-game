@@ -782,6 +782,7 @@ def test_enter_cutscene_definition_survives_editor_source_generation() -> None:
 
 def test_selected_item_condition_routes_merchant_coin_offer() -> None:
     room_state = make_room_state(rooms.TOWN_ENTRANCE)
+    room_state.ui.inventory.add_item(props.COINS)
     peddler = next(character for character in room_state.room.characters if character.id == "Peddler")
     coins = next(item for item in room_state.ui.inventory.inventory if item.id == "coins")
     room_state.ui.inventory.selected = coins
@@ -796,6 +797,7 @@ def test_selected_item_condition_routes_merchant_coin_offer() -> None:
 
 def test_selected_item_condition_routes_generic_item_offer() -> None:
     room_state = make_room_state(rooms.TOWN_ENTRANCE)
+    room_state.ui.inventory.add_item(props.GUN)
     peddler = next(character for character in room_state.room.characters if character.id == "Peddler")
     gun = next(item for item in room_state.ui.inventory.inventory if item.id == "gun")
     room_state.ui.inventory.selected = gun
