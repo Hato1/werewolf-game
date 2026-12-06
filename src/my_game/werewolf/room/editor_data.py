@@ -25,6 +25,7 @@ from my_game.werewolf.interactions.definitions import (
     HasItem,
     HideObject,
     InteractionData,
+    MakeWalkable,
     Not,
     ObjectKind,
     ObjectRef,
@@ -84,7 +85,7 @@ def _python_expression(value: Any, indent: int = 0, *, use_catalog: bool = True)
                 members = tuple(member for member in members if member in changed or member.name == "can_cancel_walk")
             else:
                 members = changed
-        elif isinstance(value, (HideObject, ShowProp)):
+        elif isinstance(value, (HideObject, ShowProp, MakeWalkable)):
             members = tuple(member for member in members if getattr(value, member.name) != member.default)
         if not members:
             return f"{type(value).__name__}()"
@@ -192,6 +193,7 @@ def update_room_source(source: str, updates: dict[str, RoomData]) -> str:
             HasItem,
             HideObject,
             InteractionData,
+            MakeWalkable,
             Not,
             ObjectRef,
             PickUp,

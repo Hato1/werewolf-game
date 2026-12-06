@@ -72,6 +72,20 @@ def show_object_in_room(room: Room, object_id: str) -> None:
     candidate.show()
 
 
+def find_region_in_room(room: Room, region_id: str) -> Region | None:
+    """Return the room region with the given stable ID."""
+    return next((region for region in room.regions if region.id == region_id), None)
+
+
+def make_region_walkable_in_room(room: Room, region_id: str) -> None:
+    """Make the region with the given stable ID walkable."""
+    region = find_region_in_room(room, region_id)
+    if region is None:
+        logger.error("Failed to make region walkable", region_id=region_id, room_id=room.id)
+        return
+    region.unwalkable_area = False
+
+
 def apply_special_logic_after_dialogue(room_state: RoomState, code: DialogueReturnCode | None) -> None:
     """Apply any special logic needed after returning from a dialogue state."""
     match code:
@@ -383,6 +397,15 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
         if not isinstance(target, (Prop, Character)):
             raise TypeError(f"Only props and characters can be shown, got {type(target).__name__}.")
         target.show()
+
+    def make_walkable(self, target: InteractionTarget, region_id: str | None) -> None:
+        """Make the target or matching current-room region walkable."""
+        if region_id is not None:
+            make_region_walkable_in_room(self.room, region_id)
+            return
+        if not isinstance(target, Region):
+            raise TypeError(f"Only regions can be made walkable, got {type(target).__name__}.")
+        target.unwalkable_area = False
 
     def handle_mouse_select(self, pos: tuple[int, int]) -> None:
         if self.player.is_busy():
