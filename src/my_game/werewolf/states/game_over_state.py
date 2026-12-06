@@ -9,13 +9,14 @@ from my_game.core.input_manager import InputState
 from my_game.core.renderer import Renderer
 from my_game.core.state_manager import State
 from my_game.werewolf.assets import Fonts
+from my_game.werewolf.inputs import Action
 from my_game.werewolf.state_data import WerewolfState, WerewolfTransitionData
 
 
 class GameOverState(State[WerewolfState, WerewolfTransitionData]):
     """Display "to be continued..." on a black screen, then return to main menu."""
 
-    DISPLAY_DURATION = 3.0
+    DISPLAY_DURATION = 5.0
     TEXT_FONT_SIZE = 48
 
     def __init__(self) -> None:
@@ -31,8 +32,8 @@ class GameOverState(State[WerewolfState, WerewolfTransitionData]):
         self.elapsed_time = 0.0
 
     def handle_event(self, actions: set[Enum], event: pg.Event) -> None:
-        """Allow skipping by pressing any button."""
-        if actions or event.type == pg.MOUSEBUTTONDOWN:
+        """Allow skipping by pressing the cancel button."""
+        if Action.UI_CANCEL in actions:
             self._finish()
 
     def update(self, dt: float, input_state: InputState) -> None:
@@ -46,7 +47,9 @@ class GameOverState(State[WerewolfState, WerewolfTransitionData]):
 
     def draw(self, renderer: Renderer, dt: float) -> None:
         """Draw black background with centered text."""
-        renderer.surface.fill(pg.Color("black"))
+        black_surface = pg.Surface((renderer.rect.width, renderer.rect.height))
+        black_surface.fill(pg.Color("black"))
+        renderer(black_surface, renderer.rect)
         renderer(self.text_surface, self.text_rect)
 
     def _finish(self) -> None:
