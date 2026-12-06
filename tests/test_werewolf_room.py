@@ -173,6 +173,52 @@ def test_diagonal_movement_slides_along_unwalkable_geometry() -> None:
     assert 150 < feet_y < 270
 
 
+def test_prop_click_uses_opaque_pixels_not_bounding_box() -> None:
+    sprite = pg.Surface((10, 10), pg.SRCALPHA)
+    sprite.fill(pg.Color("red"), pg.Rect(5, 0, 5, 10))
+    prop = Prop(
+        id="prop",
+        description="A prop.",
+        sprite=sprite,
+        normal_sprite=None,
+        main_light_mask_sprite=None,
+        position=(10, 10),
+        visible=True,
+        clickable=True,
+        clickable_area=None,
+        scale=1.0,
+        size=None,
+        parallax=0.0,
+        draw_order=0,
+        baseline=0,
+    )
+
+    assert not prop.contains_point((11, 11))
+    assert prop.contains_point((16, 11))
+
+
+def test_character_click_uses_opaque_pixels_not_bounding_box() -> None:
+    sprite = pg.Surface((10, 10), pg.SRCALPHA)
+    sprite.fill(pg.Color("green"), pg.Rect(5, 0, 5, 10))
+    character = Character(
+        id="character",
+        description="A character.",
+        idle_frames=[sprite],
+        normal_idle_frames=None,
+        walk_frames=[sprite],
+        normal_walk_frames=None,
+        portrait=None,
+        position=pg.Vector2(10, 10),
+        base_draw_order=0,
+        speed=0,
+        path=(),
+        loop=False,
+    )
+
+    assert not character.contains_point((11, 11))
+    assert character.contains_point((16, 11))
+
+
 def test_player_is_a_character() -> None:
     pg.init()
     pg.display.set_mode((1, 1))

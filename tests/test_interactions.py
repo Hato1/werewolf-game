@@ -39,7 +39,7 @@ from my_game.werewolf.room import props, rooms
 from my_game.werewolf.room.editor_data import update_room_source
 from my_game.werewolf.room.geometry import point_in_polygon
 from my_game.werewolf.room.loaders import CharacterData, NamedPointData, PropData, RegionData, RoomData
-from my_game.werewolf.room.models import Room
+from my_game.werewolf.room.models import Character, Prop, Room
 from my_game.werewolf.state_data import WerewolfState, WerewolfTransitionData
 from my_game.werewolf.states.room_state import RoomState
 
@@ -63,6 +63,21 @@ def click(room_state: RoomState, position: tuple[int, int]) -> None:
     )
 
 
+def click_prop(room_state: RoomState, target: Prop | Character) -> None:
+    """Click the first opaque, clickable pixel of a prop or character."""
+    mask = pg.mask.from_surface(target.sprite)
+    width, height = mask.get_size()
+    for local_y in range(height):
+        for local_x in range(width):
+            if not mask.get_at((local_x, local_y)):
+                continue
+            position = (target.rect.left + local_x, target.rect.top + local_y)
+            if target.contains_point(position):
+                click(room_state, position)
+                return
+    raise AssertionError(f"Object {target.id!r} has no clickable opaque pixels.")
+
+
 def finish_player_walk(room_state: RoomState) -> None:
     """Advance the room until a deferred interaction completes."""
     idle: InputState = InputState(frozenset(), {})
@@ -83,7 +98,7 @@ def test_chains_interaction_changes_room() -> None:
     )
     room_state = make_room_state(RoomData(id="chain_room", description="A room with chains.", props=(prop,)))
 
-    click(room_state, room_state.room.props[0].rect.center)
+    click_prop(room_state, room_state.room.props[0])
     # finish_player_walk(room_state)
 
     assert room_state.room is Room.from_room_data(rooms.CHURCH_CEMETARY)
@@ -104,7 +119,7 @@ def test_highest_priority_interaction_is_applied(monkeypatch: pytest.MonkeyPatch
     messages: list[str] = []
     monkeypatch.setattr(room_state, "show_message", messages.append)
 
-    click(room_state, room_state.room.props[0].rect.center)
+    click_prop(room_state, room_state.room.props[0])
 
     assert messages == ["high priority"]
 
@@ -115,7 +130,7 @@ def test_prop_without_interactions_uses_its_description(monkeypatch: pytest.Monk
     messages: list[str] = []
     monkeypatch.setattr(room_state, "show_message", messages.append)
 
-    click(room_state, room_state.room.props[0].rect.center)
+    click_prop(room_state, room_state.room.props[0])
 
     assert messages == ["A plain prop."]
 
@@ -131,7 +146,7 @@ def test_pick_up_moves_prop_into_inventory_and_hides_it() -> None:
     room_state = make_room_state(RoomData(id="pickup_room", description="A room.", props=(prop,)))
     picked_up = room_state.room.props[0]
 
-    click(room_state, picked_up.rect.center)
+    click_prop(room_state, picked_up)
 
     assert picked_up in room_state.ui.inventory.inventory
     assert not picked_up.visible
@@ -149,7 +164,7 @@ def test_hide_object_hides_the_target_prop() -> None:
     room_state = make_room_state(RoomData(id="hide_room", description="A room.", props=(prop,)))
     hidden = room_state.room.props[0]
 
-    click(room_state, hidden.rect.center)
+    click_prop(room_state, hidden)
 
     assert not hidden.visible
     assert not hidden.clickable
@@ -168,7 +183,7 @@ def test_hide_object_hides_the_target_character() -> None:
     )
     hidden = room_state.room.characters[0]
 
-    click(room_state, hidden.rect.center)
+    click_prop(room_state, hidden)
 
     assert not hidden.visible
     assert not hidden.clickable
@@ -191,7 +206,7 @@ def test_hide_object_with_id_hides_the_named_prop() -> None:
     room_state = make_room_state(RoomData(id="hide_id_room", description="A room.", props=(trigger, target)))
     hidden = room_state.room.props[1]
 
-    click(room_state, room_state.room.props[0].rect.center)
+    click_prop(room_state, room_state.room.props[0])
 
     assert not hidden.visible
     assert not hidden.clickable
@@ -216,7 +231,7 @@ def test_show_prop_with_id_shows_the_named_prop() -> None:
     room_state = make_room_state(RoomData(id="show_id_room", description="A room.", props=(trigger, target)))
     shown = room_state.room.props[1]
 
-    click(room_state, room_state.room.props[0].rect.center)
+    click_prop(room_state, room_state.room.props[0])
 
     assert shown.visible
     assert shown.clickable
@@ -251,7 +266,7 @@ def test_enter_cutscene_switches_to_cutscene_state() -> None:
     )
     room_state = make_room_state(RoomData(id="cutscene_room", description="A room.", props=(prop,)))
 
-    click(room_state, room_state.room.props[0].rect.center)
+    click_prop(room_state, room_state.room.props[0])
 
     assert room_state.done
     assert room_state.next_state is WerewolfState.CUTSCENE
@@ -275,7 +290,7 @@ def test_make_walkable_with_id_makes_the_named_region_walkable() -> None:
         RoomData(id="walkable_id_room", description="A room.", props=(trigger,), regions=(region,))
     )
 
-    click(room_state, room_state.room.props[0].rect.center)
+    click_prop(room_state, room_state.room.props[0])
 
     assert not room_state.room.regions[0].unwalkable_area
 
@@ -338,7 +353,7 @@ def make_walk_to_room_state(monkeypatch: pytest.MonkeyPatch) -> tuple[RoomState,
 def test_walk_to_defers_following_effects_until_arrival(monkeypatch: pytest.MonkeyPatch) -> None:
     room_state, messages = make_walk_to_room_state(monkeypatch)
 
-    click(room_state, room_state.room.props[0].rect.center)
+    click_prop(room_state, room_state.room.props[0])
 
     assert messages == ["before"]
     assert room_state.player.target is not None
@@ -361,7 +376,7 @@ def test_walk_to_point_id_walks_to_named_point(monkeypatch: pytest.MonkeyPatch) 
     messages: list[str] = []
     monkeypatch.setattr(room_state, "show_message", messages.append)
 
-    click(room_state, room_state.room.props[0].rect.center)
+    click_prop(room_state, room_state.room.props[0])
 
     assert room_state.player.target == pg.Rect((300, 100), (0, 0))
     assert messages == []
@@ -381,7 +396,7 @@ def test_walk_to_unknown_point_id_raises(monkeypatch: pytest.MonkeyPatch) -> Non
     monkeypatch.setattr(room_state, "show_message", lambda _: None)
 
     with pytest.raises(KeyError, match="missing"):
-        click(room_state, room_state.room.props[0].rect.center)
+        click_prop(room_state, room_state.room.props[0])
 
 
 @pytest.mark.parametrize("direction", list(WalkDirection))
@@ -403,7 +418,7 @@ def test_walk_to_direction_leaves_the_screen(direction: WalkDirection, monkeypat
     messages: list[str] = []
     monkeypatch.setattr(room_state, "show_message", messages.append)
 
-    click(room_state, room_state.room.props[0].rect.center)
+    click_prop(room_state, room_state.room.props[0])
 
     assert room_state.player.target is not None
     assert room_state.player.ignore_bounds
@@ -415,7 +430,7 @@ def test_walk_to_direction_leaves_the_screen(direction: WalkDirection, monkeypat
 def test_cancelling_walk_to_skips_following_effects(monkeypatch: pytest.MonkeyPatch) -> None:
     room_state, messages = make_walk_to_room_state(monkeypatch)
 
-    click(room_state, room_state.room.props[0].rect.center)
+    click_prop(room_state, room_state.room.props[0])
     room_state.update(0.05, InputState(frozenset({Action.RIGHT}), {}))
 
     assert room_state.player.target is None
@@ -442,7 +457,7 @@ def test_walk_to_can_ignore_cancellation_input(monkeypatch: pytest.MonkeyPatch) 
     messages: list[str] = []
     monkeypatch.setattr(room_state, "show_message", messages.append)
 
-    click(room_state, room_state.room.props[0].rect.center)
+    click_prop(room_state, room_state.room.props[0])
     room_state.update(0.05, InputState(frozenset({Action.RIGHT}), {}))
 
     assert room_state.player.target is not None
@@ -466,7 +481,7 @@ def test_locked_walk_cannot_be_cancelled_by_clicking(monkeypatch: pytest.MonkeyP
     room_state = make_room_state(RoomData(id="locked_click_room", description="A room.", props=(prop,)))
     monkeypatch.setattr(room_state, "show_message", lambda _: None)
 
-    click(room_state, room_state.room.props[0].rect.center)
+    click_prop(room_state, room_state.room.props[0])
     click(room_state, (200, 200))
 
     assert room_state.player.target is not None
@@ -556,9 +571,9 @@ def test_set_flag_enables_conditional_interaction(monkeypatch: pytest.MonkeyPatc
     messages: list[str] = []
     monkeypatch.setattr(room_state, "show_message", messages.append)
 
-    click(room_state, room_state.room.props[1].rect.center)
-    click(room_state, room_state.room.props[0].rect.center)
-    click(room_state, room_state.room.props[1].rect.center)
+    click_prop(room_state, room_state.room.props[1])
+    click_prop(room_state, room_state.room.props[0])
+    click_prop(room_state, room_state.room.props[1])
 
     assert messages == ["locked", "unlocked"]
     assert room_state.get_flag("unlocked")
@@ -587,12 +602,12 @@ def test_composite_conditions_gate_an_interaction(monkeypatch: pytest.MonkeyPatc
     messages: list[str] = []
     monkeypatch.setattr(room_state, "show_message", messages.append)
 
-    click(room_state, room_state.room.props[0].rect.center)
+    click_prop(room_state, room_state.room.props[0])
     room_state.set_flag("ready", value=True)
     room_state.set_flag("a", value=True)
-    click(room_state, room_state.room.props[0].rect.center)
+    click_prop(room_state, room_state.room.props[0])
     room_state.set_flag("blocked", value=True)
-    click(room_state, room_state.room.props[0].rect.center)
+    click_prop(room_state, room_state.room.props[0])
 
     assert messages == ["denied", "allowed", "denied"]
 
@@ -612,8 +627,8 @@ def test_once_interaction_falls_back_after_first_use(monkeypatch: pytest.MonkeyP
     messages: list[str] = []
     monkeypatch.setattr(room_state, "show_message", messages.append)
 
-    click(room_state, room_state.room.props[0].rect.center)
-    click(room_state, room_state.room.props[0].rect.center)
+    click_prop(room_state, room_state.room.props[0])
+    click_prop(room_state, room_state.room.props[0])
 
     assert messages == ["once", "again"]
 

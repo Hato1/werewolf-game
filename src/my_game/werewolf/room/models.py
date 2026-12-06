@@ -61,6 +61,25 @@ def get_mask(image: pg.Surface) -> pg.Mask:
     return pg.mask.from_surface(image)
 
 
+def surface_contains_opaque_point(
+    surface: pg.Surface,
+    rect: pg.Rect,
+    point: Point | pg.Vector2,
+    *,
+    flip_x: bool = False,
+) -> bool:
+    """Return whether a point lands on a non-transparent pixel of a surface."""
+    x, y = (point.x, point.y) if isinstance(point, pg.Vector2) else point
+    if not rect.collidepoint(x, y):
+        return False
+
+    local_x = round(x - rect.left)
+    local_y = round(y - rect.top)
+    if flip_x:
+        local_x = surface.get_width() - 1 - local_x
+    return get_mask(surface).get_at((local_x, local_y)) != 0
+
+
 @dataclass
 class Prop:
     """Props are objects within a room that the player can interact with.
@@ -193,8 +212,7 @@ class Prop:
         """Check if the point is within the prop's clickable area."""
         if self.clickable_area:
             return point_in_polygon(point, self.clickable_area)
-        # TODO: Use pixel perfect collision with get_mask(self.sprite) and pg.Mask.overlap
-        return self.rect.collidepoint(point)
+        return surface_contains_opaque_point(self.sprite, self.rect, point)
 
 
 @dataclass
@@ -537,9 +555,9 @@ class Character:
             renderer(surface, rect)
 
     def contains_point(self, point: Point) -> bool:
-        """Check if the point is within the prop's clickable area."""
-        # TODO: Use pixel perfect collision with get_mask(self.sprite) and pg.Mask.overlap
-        return self.rect.collidepoint(point)
+        """Check if the point lands on a visible pixel of the character."""
+        frame = self.frames[self.frame_index % len(self.frames)]
+        return surface_contains_opaque_point(frame, self.rect, point, flip_x=self.facing_left)
 
 
 @dataclass
