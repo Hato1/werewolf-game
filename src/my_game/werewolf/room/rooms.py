@@ -791,7 +791,7 @@ WOODS = RoomData(
     ),
     walkable_areas=(),
     player_variant="small",
-    music=None,
+    music=Sounds.MUSIC_TOWN_HALL_POST,
 )
 
 INN_INTERIOR = RoomData(

@@ -10,8 +10,9 @@ import pygame as pg
 from my_game.core.input_manager import InputState
 from my_game.core.renderer import Renderer
 from my_game.core.state_manager import State
-from my_game.werewolf.assets import Fonts, Images
+from my_game.werewolf.assets import Fonts, Images, Sounds
 from my_game.werewolf.controllers.dialogue_return_code import DialogueReturnCode
+from my_game.werewolf.controllers.sound import SoundPlayer
 from my_game.werewolf.inputs import Action
 from my_game.werewolf.state_data import WerewolfState, WerewolfTransitionData
 
@@ -150,6 +151,7 @@ class CutsceneState(State[WerewolfState, WerewolfTransitionData]):
     def enter(self, transition_data: WerewolfTransitionData, renderer: Renderer) -> None:
         """Restart the sequence whenever the cutscene becomes active."""
         super().enter(transition_data, renderer)
+        SoundPlayer.play_music(Sounds.MUSIC_TRANSFORMATION)
         self.frames = tuple(image.load() for image in self.frame_images)
         self.phases = self._build_phases()
         self.phase_index = 0
