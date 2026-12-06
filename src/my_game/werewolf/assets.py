@@ -451,7 +451,6 @@ class DialogueFile(Enum):
     MAYOR = "mayor.yarn"
     NUN = "nun.yarn"
     PROLOGUE = "prologue.yarn"
-    PROLOGUE_MAYOR = "prologue_mayor.yarn"
 
     @cache
     def load(self) -> str:

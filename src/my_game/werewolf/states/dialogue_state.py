@@ -392,7 +392,7 @@ class DialogueView(State[WerewolfState, WerewolfTransitionData]):
         elif line.done:
             self.done = True
 
-            if self.transition_data.dialogue in {DialogueFile.PROLOGUE, DialogueFile.PROLOGUE_MAYOR}:
+            if self.transition_data.dialogue in {DialogueFile.PROLOGUE}:
                 self.next_state = WerewolfState.ROOM
             else:
                 self.next_state = WerewolfState(str(self.transition_data.previous_state))
