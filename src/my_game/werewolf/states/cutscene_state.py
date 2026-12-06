@@ -215,7 +215,11 @@ class CutsceneState(State[WerewolfState, WerewolfTransitionData]):
             phases.append(_ImagePhase(image_index))
             text = self.text_after_frame.get(image_index)
             if text is not None:
-                phases.append(_TextPhase(text, image_index))
+                for sentence in text.split(". "):
+                    processed_sentence = sentence
+                    if not (processed_sentence.endswith((".", "!"))):
+                        processed_sentence += "."
+                    phases.append(_TextPhase(processed_sentence, image_index))
         return tuple(phases)
 
     def _text_surface(self, text: str, screen_width: int) -> pg.Surface:
