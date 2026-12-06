@@ -152,7 +152,7 @@ class MainMenu(State[WerewolfState, WerewolfTransitionData]):
     def enter(self, transition_data: WerewolfTransitionData, renderer: Renderer) -> None:
         """Start the menu music and reset transient menu state."""
         super().enter(transition_data, renderer)
-        SoundPlayer.play_music(Sounds.MAIN_MENU)
+        SoundPlayer.play_music(Sounds.MUSIC_MAIN_MENU)
         self.total_dt = 0.0
         self.mouse_pos = (SCREEN_SIZE[0] / 2, SCREEN_SIZE[1] / 2)
         self.parallax.update(0, 0)

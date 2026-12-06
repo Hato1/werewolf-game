@@ -6,6 +6,8 @@ from typing import Any
 
 import pytest
 
+from my_game.werewolf.assets import Sounds
+
 
 @pytest.fixture
 def room_editor(monkeypatch: pytest.MonkeyPatch) -> Any:
@@ -21,3 +23,9 @@ def test_remove_polygon_vertex_rejects_invalid_deletions(room_editor: Any) -> No
     assert room_editor.remove_polygon_vertex(triangle, 0) is None
     assert room_editor.remove_polygon_vertex(square, 9) is None
     assert room_editor.remove_polygon_vertex(square, 1) == ((0, 0), (10, 10), (0, 10))
+
+
+def test_enum_type_from_annotation_finds_optional_sounds(room_editor: Any) -> None:
+    assert room_editor.enum_type_from_annotation(Sounds) is Sounds
+    assert room_editor.enum_type_from_annotation(Sounds | None) is Sounds
+    assert room_editor.enum_type_from_annotation(str) is None

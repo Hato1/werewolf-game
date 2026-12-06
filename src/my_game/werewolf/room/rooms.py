@@ -1069,7 +1069,7 @@ INN_INTERIOR = RoomData(
     ),
     walkable_areas=(),
     player_variant="default",
-    music=Sounds.TAVERN,
+    music=Sounds.MUSIC_TAVERN,
 )
 
 INN_EXTERIOR = RoomData(
@@ -1760,7 +1760,7 @@ TOWN_HALL_INTERIOR = RoomData(
     ),
     walkable_areas=(),
     player_variant="default",
-    music=Sounds.TOWN_HALL_PRE,
+    music=Sounds.MUSIC_TOWN_HALL_PRE,
 )
 
 TOWN_HALL_EXTERIOR = RoomData(
@@ -2389,7 +2389,7 @@ CHURCH_INTERIOR = RoomData(
     ),
     walkable_areas=(),
     player_variant="default",
-    music=Sounds.CHURCH,
+    music=Sounds.MUSIC_CHURCH,
 )
 
 CHURCH_EXTERIOR = RoomData(
@@ -3564,5 +3564,5 @@ CHURCH_INTERIOR_2 = RoomData(
     ),
     walkable_areas=(),
     player_variant="default",
-    music=Sounds.CHURCH,
+    music=Sounds.MUSIC_CHURCH,
 )

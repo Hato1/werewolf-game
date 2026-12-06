@@ -82,6 +82,16 @@ def remove_polygon_vertex(
     return tuple(vertex for vertex_index, vertex in enumerate(polygon) if vertex_index != index)
 
 
+def enum_type_from_annotation(annotation: object) -> type[Enum] | None:
+    """Return an Enum type contained in a field annotation, if any."""
+    if isinstance(annotation, type) and issubclass(annotation, Enum):
+        return annotation
+    for argument in get_args(annotation):
+        if isinstance(argument, type) and issubclass(argument, Enum):
+            return argument
+    return None
+
+
 def run() -> None:
     set_appearance_mode("Dark")
     set_default_color_theme(DEFAULT_THEME)
@@ -1328,7 +1338,7 @@ class ObjectForm(CTkFrame):
             self.master.main_tabview.refresh_tree(updated_room)
         self._refresh_form()
 
-    def _add_field_widgets(self, obj: RoomData | TYPES) -> None:
+    def _add_field_widgets(self, obj: RoomData | TYPES) -> None:  # noqa: PLR0915
         """Add input widgets for all fields of the given object."""
         from dataclasses import fields
 
@@ -1390,10 +1400,22 @@ class ObjectForm(CTkFrame):
             widget: CTkSwitch | CTkEntry | CTkButton | CTkOptionMenu
 
             literal_options = tuple(option for option in get_args(field_info.type) if isinstance(option, str))
+            enum_type = enum_type_from_annotation(field_info.type)
             if literal_options and len(literal_options) == len(get_args(field_info.type)):
                 # Literal string field: restrict input to the supported values.
                 widget = CTkOptionMenu(field_frame, values=list(literal_options))
                 widget.set(str(field_value) if str(field_value) in literal_options else literal_options[0])
+                self.field_widgets[field_name] = widget
+
+            elif enum_type is not None and enum_type is not Images:
+                # Enum field: provide a selector for the enum members.
+                allow_none = NoneType in get_args(field_info.type)
+                values = [member.name for member in enum_type]
+                if allow_none:
+                    values.insert(0, "None")
+                widget = CTkOptionMenu(field_frame, values=values)
+                current = field_value.name if isinstance(field_value, Enum) else "None"
+                widget.set(current if current in values else values[0])
                 self.field_widgets[field_name] = widget
 
             elif isinstance(field_value, bool):
@@ -1542,11 +1564,17 @@ class ObjectForm(CTkFrame):
 
     def _get_widget_value(self, widget: object, field_type: object) -> object:
         """Extract the value from a widget based on its type."""
-        if isinstance(widget, (CTkSwitch, CTkOptionMenu)):
+        if isinstance(widget, CTkSwitch):
             return widget.get()
-        elif isinstance(widget, Images):
+        if isinstance(widget, CTkOptionMenu):
+            value = widget.get()
+            enum_type = enum_type_from_annotation(field_type)
+            if enum_type is not None and enum_type is not Images:
+                return None if value == "None" else enum_type[value]
+            return value
+        if isinstance(widget, Images):
             return widget
-        elif isinstance(widget, CTkEntry):
+        if isinstance(widget, CTkEntry):
             input_text = widget.get()
             return self._parse_input_value(field_type, input_text)
         return None
