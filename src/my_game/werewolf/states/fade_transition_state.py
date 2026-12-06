@@ -55,6 +55,7 @@ class FadeTransitionState(State[WerewolfState, WerewolfTransitionData]):
         self.elapsed_time += dt
 
         if self.elapsed_time >= self.FADE_DURATION:
+            self.transition_data.fade_in_duration = self.FADE_DURATION
             self.done = True
 
     def draw(self, renderer: Renderer, dt: float) -> None:

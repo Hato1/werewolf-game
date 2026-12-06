@@ -123,7 +123,7 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
 
     def __init__(self, room: RoomData | None = None) -> None:
         super().__init__()
-        self.default_room = rooms.INN_INTERIOR
+        self.default_room = rooms.CHURCH_EXTERIOR
         self.room = Room.from_room_data(room or self.default_room)
         self.message_font = Fonts.m5x7.load(self.MESSAGE_FONT_SIZE)
         # By having only one message surface, we ensure that only one message is shown at a time.

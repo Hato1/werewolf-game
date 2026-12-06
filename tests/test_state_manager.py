@@ -116,6 +116,61 @@ def test_state_instances_are_reused_and_enter_runs_each_transition() -> None:
     assert Alpha.enter_count == 2
 
 
+def test_state_manager_fades_in_the_new_state() -> None:
+    from typing import Any, cast
+
+    import pygame as pg
+
+    class StateKey(Enum):
+        ALPHA = 1
+        BETA = 2
+
+    class PlainState(State[StateKey, TransitionData]):
+        def handle_event(self, actions: set[Enum], event: pg.Event) -> None:
+            pass
+
+        def update(self, dt: float, input_state: InputState) -> None:
+            pass
+
+        def draw(self, renderer: Renderer, dt: float) -> None:
+            pass
+
+    class FakeRenderer:
+        rect = pg.Rect(0, 0, 480, 270)
+
+        def __init__(self) -> None:
+            self.overlays: list[tuple[int, bool]] = []
+
+        def __call__(  # noqa: PLR0913
+            self,
+            surface: pg.Surface,
+            rect: pg.Rect | None = None,
+            *,
+            fit: bool = False,
+            unlit: bool = False,
+            to_normal: bool = False,
+            to_mask: bool = False,
+        ) -> None:
+            self.overlays.append((surface.get_at((0, 0)).a, unlit))
+
+    manager = StateManager(
+        StateRegistry({StateKey.ALPHA: PlainState, StateKey.BETA: PlainState}, StateKey.ALPHA, TransitionData),
+        InputManager(Enum),
+        force_cpu_renderer=True,
+    )
+    fake_renderer = FakeRenderer()
+    manager.renderer = cast(Any, fake_renderer)
+
+    alpha = manager.current_state
+    alpha.transition_data.fade_in_duration = 1.0
+    alpha.done = True
+    alpha.next_state = StateKey.BETA
+    manager.update(0.0)
+
+    assert manager.current_state_id is StateKey.BETA
+    assert fake_renderer.overlays[-1] == (255, True)
+
+
 def test_state_manager_passes_held_actions_to_update(monkeypatch) -> None:
     import pygame as pg
 

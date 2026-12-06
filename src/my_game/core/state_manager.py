@@ -23,6 +23,9 @@ class TransitionData:
     """Data to be passed between states during a transition."""
 
     previous_state: Hashable | None = None
+    # When set, the state manager draws a black overlay over the new state and
+    # fades it out over this many seconds.
+    fade_in_duration: float = 0.0
 
 
 class State[StateKey: Hashable, Payload: TransitionData](ABC):
@@ -167,6 +170,9 @@ class StateManager[StateKey: Hashable, Payload: TransitionData]:
             fullscreen=settings.fullscreen,
             icon=Images.TEMEREV_ICON.load(),
         )
+        self._fade_surface = pg.Surface(self.renderer.rect.size, pg.SRCALPHA)
+        self._fade_in_duration = 0.0
+        self._fade_in_elapsed = 0.0
 
         self.quit: bool = False  # Set to True to exit program.
         self.clock: pg.Clock = pg.time.Clock()
@@ -198,6 +204,9 @@ class StateManager[StateKey: Hashable, Payload: TransitionData]:
 
         transition_data = self.current_state.exit()
         transition_data.previous_state = self.current_state_id
+        self._fade_in_duration = transition_data.fade_in_duration
+        self._fade_in_elapsed = 0.0
+        transition_data.fade_in_duration = 0.0
         self.current_state_id = next_state
         self.current_state = self._get_state(next_state)
         self.current_state.enter(
@@ -236,6 +245,23 @@ class StateManager[StateKey: Hashable, Payload: TransitionData]:
         input_state = self.input_manager.get_input_state()
         self.current_state.update(dt, input_state)
         self.current_state.draw(self.renderer, dt)
+        self._draw_fade_in(dt)
+
+    def _draw_fade_in(self, dt: float) -> None:
+        """Overlay the new state with a black screen that fades out."""
+        if self._fade_in_duration <= 0:
+            return
+
+        progress = min(1.0, self._fade_in_elapsed / self._fade_in_duration)
+        alpha = round(255 * (1.0 - progress))
+        if alpha > 0:
+            self._fade_surface.fill((0, 0, 0, alpha))
+            self.renderer(self._fade_surface, self.renderer.rect, unlit=True)
+
+        self._fade_in_elapsed += dt
+        if self._fade_in_elapsed >= self._fade_in_duration:
+            self._fade_in_duration = 0.0
+            self._fade_in_elapsed = 0.0
 
     async def main(self):
         """Main loop for entire program.
