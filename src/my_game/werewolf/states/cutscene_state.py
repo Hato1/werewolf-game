@@ -176,6 +176,8 @@ class CutsceneState(State[WerewolfState, WerewolfTransitionData]):
         if Action.UI_SELECT in actions or Action.MOUSE_SELECT in actions:
             if self.frame_elapsed >= self.fade_duration:
                 self._advance_phase()
+        if Action.UI_CANCEL in actions:
+            self._finish()
 
     def update(self, dt: float, input_state: InputState) -> None:
         """Track fade time; phases advance only from player input."""
