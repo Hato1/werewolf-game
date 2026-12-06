@@ -143,6 +143,11 @@ class Prop:
         self.visible = False
         self.clickable = False
 
+    def show(self) -> None:
+        """Show the prop in the room."""
+        self.visible = True
+        self.clickable = True
+
     @property
     def has_foreground(self) -> bool:
         """Whether this prop has a side-dependent occluding pass."""
@@ -368,6 +373,10 @@ class Character:
     def hide(self) -> None:
         self.visible = False
         self.clickable = False
+
+    def show(self) -> None:
+        self.visible = True
+        self.clickable = True
 
     def get_direction(self, dt: float, input_state: InputState) -> pg.Vector2:
         """Return this frame's movement as a vector of length at most 1 (a fraction of full speed).

@@ -136,9 +136,22 @@ class PickUp(Effect):
 
 @dataclass(frozen=True)
 class HideObject(Effect):
-    """Hide the target prop or character from the room."""
+    """Hide a prop or character.
 
-    # No fields: the target is the prop or character the interaction was dispatched on.
+    When ``object_id`` is omitted, hide the object whose interaction ran.
+    """
+
+    object_id: str | None = None
+
+
+@dataclass(frozen=True)
+class ShowProp(Effect):
+    """Show a prop or character.
+
+    When ``object_id`` is omitted, show the object whose interaction ran.
+    """
+
+    object_id: str | None = None
 
 
 @dataclass(frozen=True)

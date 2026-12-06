@@ -43,18 +43,33 @@ def get_object_kind(target: object) -> ObjectKind:
         raise TypeError(f"Unsupported type {type(target)} from given target: {target}")
 
 
-def hide_object_in_room(room: Room, object_id: str) -> None:
-    success = False
+def find_object_in_room(room: Room, object_id: str) -> Prop | Character | None:
+    """Return the room prop or character with the given stable ID."""
     for prop in room.props:
         if prop.id == object_id:
-            prop.hide()
-            success = True
+            return prop
     for character in room.characters:
         if character.id == object_id:
-            character.hide()
-            success = True
-    if not success:
+            return character
+    return None
+
+
+def hide_object_in_room(room: Room, object_id: str) -> None:
+    """Hide the prop or character with the given stable ID."""
+    candidate = find_object_in_room(room, object_id)
+    if candidate is None:
         logger.error("Failed to hide object", object_id=object_id, room_id=room.id)
+        return
+    candidate.hide()
+
+
+def show_object_in_room(room: Room, object_id: str) -> None:
+    """Show the prop or character with the given stable ID."""
+    candidate = find_object_in_room(room, object_id)
+    if candidate is None:
+        logger.error("Failed to show object", object_id=object_id, room_id=room.id)
+        return
+    candidate.show()
 
 
 def apply_special_logic_after_dialogue(room_state: RoomState, code: DialogueReturnCode | None) -> None:
@@ -328,11 +343,23 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
         self.ui.inventory.add_item(target)
         target.hide()
 
-    def hide_object(self, target: InteractionTarget) -> None:
-        """Hide the targeted prop or character."""
+    def hide_object(self, target: InteractionTarget, object_id: str | None) -> None:
+        """Hide the target or the current-room object matching ``object_id``."""
+        if object_id is not None:
+            hide_object_in_room(self.room, object_id)
+            return
         if not isinstance(target, (Prop, Character)):
             raise TypeError(f"Only props and characters can be hidden, got {type(target).__name__}.")
         target.hide()
+
+    def show_object(self, target: InteractionTarget, object_id: str | None) -> None:
+        """Show the target or the current-room object matching ``object_id``."""
+        if object_id is not None:
+            show_object_in_room(self.room, object_id)
+            return
+        if not isinstance(target, (Prop, Character)):
+            raise TypeError(f"Only props and characters can be shown, got {type(target).__name__}.")
+        target.show()
 
     def handle_mouse_select(self, pos: tuple[int, int]) -> None:
         if self.player.is_busy():

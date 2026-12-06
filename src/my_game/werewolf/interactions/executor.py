@@ -25,6 +25,7 @@ from my_game.werewolf.interactions.definitions import (
     PickUp,
     SelectedItemIs,
     SetFlag,
+    ShowProp,
     Verb,
     WalkDirection,
     WalkTo,
@@ -59,7 +60,9 @@ class InteractionContext(Protocol):
 
     def pick_up(self, target: InteractionTarget) -> None: ...
 
-    def hide_object(self, target: InteractionTarget) -> None: ...
+    def hide_object(self, target: InteractionTarget, object_id: str | None) -> None: ...
+
+    def show_object(self, target: InteractionTarget, object_id: str | None) -> None: ...
 
     def enter_dialogue_state(self, dialogue: DialogueFile, dialogue_entry_point: str | None) -> None: ...
 
@@ -180,8 +183,10 @@ class InteractionSystem:
                 ctx.change_room(get_room(room_id), entry_point=entry_point)
             case PickUp():
                 ctx.pick_up(target)
-            case HideObject():
-                ctx.hide_object(target)
+            case HideObject(object_id=object_id):
+                ctx.hide_object(target, object_id)
+            case ShowProp(object_id=object_id):
+                ctx.show_object(target, object_id)
             case EnterDialogue(dialogue=dialogue, dialogue_entry_point=dialogue_entry_point):
                 ctx.enter_dialogue_state(dialogue, dialogue_entry_point=dialogue_entry_point)
             case SetFlag(flag=flag, value=value):

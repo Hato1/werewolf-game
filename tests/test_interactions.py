@@ -26,6 +26,7 @@ from my_game.werewolf.interactions.definitions import (
     PickUp,
     SelectedItemIs,
     SetFlag,
+    ShowProp,
     Verb,
     WalkDirection,
     WalkTo,
@@ -168,6 +169,73 @@ def test_hide_object_hides_the_target_character() -> None:
 
     assert not hidden.visible
     assert not hidden.clickable
+
+
+def test_hide_object_with_id_hides_the_named_prop() -> None:
+    trigger = PropData(
+        id="trigger",
+        description="A trigger.",
+        image=Images.CHAINS_1,
+        position=(100, 100),
+        interactions=(InteractionData(verb=Verb.INTERACT, effects=(HideObject(object_id="target"),)),),
+    )
+    target = PropData(
+        id="target",
+        description="A target.",
+        image=Images.CHAINS_1,
+        position=(300, 100),
+    )
+    room_state = make_room_state(RoomData(id="hide_id_room", description="A room.", props=(trigger, target)))
+    hidden = room_state.room.props[1]
+
+    click(room_state, room_state.room.props[0].rect.center)
+
+    assert not hidden.visible
+    assert not hidden.clickable
+
+
+def test_show_prop_with_id_shows_the_named_prop() -> None:
+    trigger = PropData(
+        id="trigger",
+        description="A trigger.",
+        image=Images.CHAINS_1,
+        position=(100, 100),
+        interactions=(InteractionData(verb=Verb.INTERACT, effects=(ShowProp(object_id="target"),)),),
+    )
+    target = PropData(
+        id="target",
+        description="A target.",
+        image=Images.CHAINS_1,
+        position=(300, 100),
+        visible=False,
+        clickable=False,
+    )
+    room_state = make_room_state(RoomData(id="show_id_room", description="A room.", props=(trigger, target)))
+    shown = room_state.room.props[1]
+
+    click(room_state, room_state.room.props[0].rect.center)
+
+    assert shown.visible
+    assert shown.clickable
+
+
+def test_show_prop_without_id_shows_the_interacted_object() -> None:
+    prop = PropData(
+        id="target",
+        description="A target.",
+        image=Images.CHAINS_1,
+        position=(100, 100),
+        visible=False,
+        clickable=False,
+        interactions=(InteractionData(verb=Verb.INTERACT, effects=(ShowProp(),)),),
+    )
+    room_state = make_room_state(RoomData(id="show_target_room", description="A room.", props=(prop,)))
+    shown = room_state.room.props[0]
+
+    room_state.show_object(shown, None)
+
+    assert shown.visible
+    assert shown.clickable
 
 
 def test_character_click_dispatches_its_interaction(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -651,6 +719,32 @@ def test_hide_object_definition_survives_editor_source_generation() -> None:
     ast.parse(updated)
     assert "HideObject()" in updated
     assert "from my_game.werewolf.interactions.definitions import HideObject, InteractionData, Verb" in updated
+
+
+def test_show_prop_definition_survives_editor_source_generation() -> None:
+    prop = PropData(
+        id="trigger",
+        description="A trigger.",
+        image=Images.CHAINS_1,
+        interactions=(
+            InteractionData(
+                verb=Verb.INTERACT,
+                effects=(HideObject(object_id="old"), ShowProp(), ShowProp(object_id="new")),
+            ),
+        ),
+    )
+    room = replace(RoomData(id="test_room", description="Test room."), props=(prop,))
+
+    updated = update_room_source("ROOM = None\n", {"ROOM": room})
+
+    ast.parse(updated)
+    assert "HideObject(\n" in updated
+    assert 'object_id="old"' in updated
+    assert "ShowProp()" in updated
+    assert 'object_id="new"' in updated
+    assert "HideObject" in updated
+    assert "ShowProp" in updated
+    assert "from my_game.werewolf.interactions.definitions import" in updated
 
 
 def test_selected_item_condition_routes_merchant_coin_offer() -> None:
