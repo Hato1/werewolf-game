@@ -135,6 +135,13 @@ class PickUp(Effect):
 
 
 @dataclass(frozen=True)
+class RemoveItem(Effect):
+    """Remove an item from the player's inventory."""
+
+    item_id: str
+
+
+@dataclass(frozen=True)
 class HideObject(Effect):
     """Hide a prop or character.
 

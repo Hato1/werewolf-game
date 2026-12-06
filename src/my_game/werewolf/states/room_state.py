@@ -380,6 +380,17 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
         self.ui.inventory.add_item(target)
         target.hide()
 
+    def remove_item(self, item_id: str) -> None:
+        """Remove the matching item from the player's inventory."""
+        item = next((candidate for candidate in self.ui.inventory.inventory if candidate.id == item_id), None)
+        if item is None:
+            logger.error("Tried to remove item not found in inventory", item=item_id)
+            return
+
+        if self.ui.inventory.get_selected_item() is item:
+            self.ui.inventory.clear_selection()
+        self.ui.inventory.remove_item(item)
+
     def hide_object(self, target: InteractionTarget, object_id: str | None) -> None:
         """Hide the target or the current-room object matching ``object_id``."""
         if object_id is not None:

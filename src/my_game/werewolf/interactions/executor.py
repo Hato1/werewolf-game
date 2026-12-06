@@ -26,6 +26,7 @@ from my_game.werewolf.interactions.definitions import (
     ObjectRef,
     PickUp,
     PlaySound,
+    RemoveItem,
     SelectedItemIs,
     SetFlag,
     ShowProp,
@@ -62,6 +63,8 @@ class InteractionContext(Protocol):
     def change_room(self, room: RoomData, *, entry_point: str | None) -> None: ...
 
     def pick_up(self, target: InteractionTarget) -> None: ...
+
+    def remove_item(self, item_id: str) -> None: ...
 
     def hide_object(self, target: InteractionTarget, object_id: str | None) -> None: ...
 
@@ -181,7 +184,9 @@ class InteractionSystem:
             cls._apply_effect(effect, target, ctx)
 
     @staticmethod
-    def _apply_effect(effect: Effect, target: InteractionTarget, ctx: InteractionContext) -> None:  # noqa: C901
+    def _apply_effect(  # noqa: C901, PLR0912
+        effect: Effect, target: InteractionTarget, ctx: InteractionContext
+    ) -> None:
         """Apply a single effect to the game state."""
         match effect:
             case Describe(text=text):
@@ -192,6 +197,8 @@ class InteractionSystem:
                 ctx.change_room(get_room(room_id), entry_point=entry_point)
             case PickUp():
                 ctx.pick_up(target)
+            case RemoveItem(item_id=item_id):
+                ctx.remove_item(item_id)
             case HideObject(object_id=object_id):
                 ctx.hide_object(target, object_id)
             case ShowProp(object_id=object_id):

@@ -28,6 +28,7 @@ from my_game.werewolf.interactions.definitions import (
     ObjectKind,
     PickUp,
     PlaySound,
+    RemoveItem,
     SelectedItemIs,
     SetFlag,
     ShowProp,
@@ -152,6 +153,23 @@ def test_pick_up_moves_prop_into_inventory_and_hides_it() -> None:
     assert picked_up in room_state.ui.inventory.inventory
     assert not picked_up.visible
     assert not picked_up.clickable
+
+
+def test_remove_item_removes_inventory_item() -> None:
+    prop = PropData(
+        id="remove",
+        description="Removes an item.",
+        image=Images.CHAINS_1,
+        position=(100, 100),
+        interactions=(InteractionData(verb=Verb.INTERACT, effects=(RemoveItem(item_id="ammo"),)),),
+    )
+    room_state = make_room_state(RoomData(id="remove_room", description="A room.", props=(prop,)))
+    room_state.ui.inventory.add_item(props.AMMO)
+
+    click_prop(room_state, room_state.room.props[0])
+
+    assert all(item.id != "ammo" for item in room_state.ui.inventory.inventory)
+    assert all(item.id != "ammo" for item in room_state.room.props)
 
 
 def test_hide_object_hides_the_target_prop() -> None:
@@ -911,6 +929,23 @@ def test_play_sound_definition_survives_editor_source_generation() -> None:
     assert any(
         line.startswith("from my_game.werewolf.assets import") and "Sounds" in line for line in updated.splitlines()
     )
+
+
+def test_remove_item_definition_survives_editor_source_generation() -> None:
+    prop = PropData(
+        id="remove",
+        description="Removes an item.",
+        image=Images.CHAINS_1,
+        interactions=(InteractionData(verb=Verb.INTERACT, effects=(RemoveItem(item_id="ammo"),)),),
+    )
+    room = replace(RoomData(id="test_room", description="Test room."), props=(prop,))
+
+    updated = update_room_source("ROOM = None\n", {"ROOM": room})
+
+    ast.parse(updated)
+    assert "RemoveItem(" in updated
+    assert 'item_id="ammo"' in updated
+    assert "from my_game.werewolf.interactions.definitions import" in updated
 
 
 def test_selected_item_condition_routes_merchant_coin_offer() -> None:
