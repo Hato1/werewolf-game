@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING
 
 import pygame as pg
 
-from my_game.constants import SCREEN_SIZE
+from my_game.constants import ROOM_SIZE
 
 if TYPE_CHECKING:
     from my_game.werewolf.room.models import Character, Room
@@ -230,7 +230,7 @@ class MovementController:
         isn't lost to rounding errors.
         """
         feet = self._feet_vector
-        feet.x = min(max(feet.x, 0), SCREEN_SIZE[0])
-        feet.y = min(max(feet.y, 0), SCREEN_SIZE[1])
+        feet.x = min(max(feet.x, 1), ROOM_SIZE[0] - 2)
+        feet.y = min(max(feet.y, 1), ROOM_SIZE[1] - 2)
         self.character.position.x = feet.x - self.character.rect.width * self.character.feet_horizontal_offset
         self.character.position.y = feet.y - self.character.rect.height * self.character.feet_vertical_offset

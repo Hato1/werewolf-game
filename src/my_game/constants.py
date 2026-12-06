@@ -1,7 +1,8 @@
 """Constants for the game placed here for easy access."""
 
 DEFAULT_CAPTION = "The Beast of Temerev"
-SCREEN_SIZE = (1920 // 4, 1080 // 4)
+SCREEN_SIZE = 1920 // 4, 1080 // 4
+ROOM_SIZE = 480, 209
 
 # Main and Options menu values
 MENU_FONT_SIZE = 24 // 2

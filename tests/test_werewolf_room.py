@@ -3,7 +3,7 @@ from enum import Enum
 
 import pygame as pg
 
-from my_game.constants import SCREEN_SIZE
+from my_game.constants import ROOM_SIZE
 from my_game.core.input_manager import InputManager, InputState
 from my_game.core.renderer import Renderer
 from my_game.werewolf.assets import Images
@@ -129,11 +129,10 @@ def test_player_stays_within_bounds() -> None:
     pg.init()
     pg.display.set_mode((1, 1))
     room_state = RoomState(RoomData(id="bounds_room", description="A room without walkable regions."))
-    bounds = pg.Rect(0, 0, *SCREEN_SIZE)
 
     room_state.update(100.0, InputState(frozenset({Action.RIGHT, Action.DOWN}), {}))
 
-    assert room_state.player.feet_position == (bounds.right, bounds.bottom)
+    assert room_state.player.feet_position == (ROOM_SIZE[0] - 2, ROOM_SIZE[1] - 2)
 
 
 def make_obstacle_room_state() -> RoomState:
@@ -222,23 +221,23 @@ def test_character_follows_path_and_stops_on_waypoints() -> None:
 
 def test_character_path_can_loop() -> None:
     idle: InputState = InputState(frozenset(), {})
-    npc = make_npc((0, 0), ((100, 0), (0, 0)), speed=100, loop=True)
+    npc = make_npc((1, 1), ((100, 1), (1, 1)), speed=100, loop=True)
     room = Room("test", "A test room.")
 
     for _ in range(4):
         npc.update(1.0, idle, room)
 
-    assert npc.feet_position == (0, 0)
+    assert npc.feet_position == (1, 1)
     assert npc.path_index == 2
 
 
 def test_room_updates_its_characters() -> None:
-    npc = make_npc((0, 0), ((10, 0),), speed=10)
+    npc = make_npc((0, 1), ((10, 1),), speed=10)
     room = Room("test", "A test room.", characters=[npc])
 
     room.update(1.0, InputState(frozenset(), {}))
 
-    assert npc.feet_position == (10, 0)
+    assert npc.feet_position == (10, 1)
 
 
 def test_room_builds_characters_from_room_data() -> None:
