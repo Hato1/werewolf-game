@@ -13,6 +13,11 @@ class _SoundPlayer:
         pg.mixer.init()
         self.current_track: pg.Sound | None = None
 
+        # Preload all sounds to cache them before use.
+        # Stops glitchy sound playback the first time a sound is played.
+        for sound in Sounds:
+            sound.load()
+
     def play_sound(self, sound: Sounds, *, volume: float = 1, loops: int = 0) -> None:
         volume = self.sound_effects_volume * max(0.0, min(1.0, volume))
         if volume <= 0:
