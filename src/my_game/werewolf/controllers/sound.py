@@ -28,8 +28,9 @@ class _SoundPlayer:
 
         # Preload all sounds to cache them before use.
         # Stops glitchy sound playback the first time a sound is played.
-        # for sound in Sounds:
-        #     sound.load()
+        for sound in Sounds:
+            if sound.name.startswith("MUSIC"):
+                sound.load()
 
     def play_sound(self, sound: Sounds, *, volume: float = 1, loops: int = 0) -> None:
         volume = self.sound_effects_volume * max(0.0, min(1.0, volume))
