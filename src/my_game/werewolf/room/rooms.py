@@ -531,7 +531,7 @@ WOODS = RoomData(
         ),
         PropData(
             id="tax collector corpse",
-            description="A corpse.",
+            description="The taxman's ring gives him away. Wounds as old as his disappearance. Poor bastard.",
             image=Images.TAX_COLLECTOR_CORPSE,
             normal_image=None,
             position=(24, 154),
