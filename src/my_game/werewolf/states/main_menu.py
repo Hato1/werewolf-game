@@ -4,6 +4,7 @@ from enum import Enum
 
 import pygame as pg
 
+from my_game import constants
 from my_game.constants import MENU_FONT_SIZE, SCREEN_SIZE
 from my_game.core.input_manager import InputState
 from my_game.core.renderer import Renderer
@@ -153,7 +154,9 @@ class MainMenu(State[WerewolfState, WerewolfTransitionData]):
         # buttons
         self.buttons = [
             MainMenuButton(self.FONT, Images.PLAQUE_START, WerewolfState.DIALOGUE),
-            MainMenuButton(self.FONT, Images.PLAQUE_LOAD, WerewolfState.ROOM),
+            MainMenuButton(
+                self.FONT, Images.PLAQUE_LOAD, WerewolfState.ROOM if constants.DEBUG else WerewolfState.DIALOGUE
+            ),
             MainMenuButton(self.FONT, Images.PLAQUE_OPTIONS, WerewolfState.OPTIONS_MENU),
             MainMenuButton(self.FONT, Images.PLAQUE_CREDITS, WerewolfState.CREDITS),
         ]

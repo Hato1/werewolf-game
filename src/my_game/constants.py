@@ -1,5 +1,7 @@
 """Constants for the game placed here for easy access."""
 
+DEBUG = False
+
 DEFAULT_CAPTION = "The Beast of Temerev"
 SCREEN_SIZE = 1920 // 4, 1080 // 4
 ROOM_SIZE = 480, 209
