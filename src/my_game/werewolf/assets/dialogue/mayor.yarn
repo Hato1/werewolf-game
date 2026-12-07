@@ -262,6 +262,9 @@ Mayor: If you find your culprit, talk to me. We'll talk next steps.
 
 title: mayor_intro
 ---
+player: [I walk up to the building near the center of the village. There was no welcome banner or anything, but I could tell this was the Village Hall as the stones were smooth and well traveled. In addition, it was quite larger than any of the other houses surrounding it.]
+player: [I step to the door and give it some raps with my knuckles, only for it to swing open before the third strike.]
+player: [The woman stands across the way, but the door remains open as I step inside, opened by unseen means. The woman has seen many winter storms and definitely plenty of hardship, but her face remained friendly.]
 Mayor: My name is Clarissa Fennel, and I handle the day to day of our lovely village. Apologies for the door, it has a mind of its own at times.
 
 player: Heug Budock, Hunter.
