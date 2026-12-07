@@ -1,7 +1,5 @@
 """OpenGL rendering backend built on ModernGL."""
 
-from __future__ import annotations
-
 import array
 import sys
 from dataclasses import dataclass, field
@@ -9,7 +7,7 @@ from typing import TYPE_CHECKING, Final
 
 import pygame as pg
 
-from my_game import constants
+from my_game.constants import SCREEN_SIZE
 from my_game.core.logger import get_logger
 from my_game.werewolf.assets import Shaders
 
@@ -26,7 +24,7 @@ logger = get_logger(__name__)
 
 def _screen_to_normalised(x: float, y: float) -> tuple[float, float]:
     """Convert internal screen coordinates into normalized shader coordinates."""
-    return x / constants.SCREEN_SIZE[0], y / constants.SCREEN_SIZE[1]
+    return x / SCREEN_SIZE[0], y / SCREEN_SIZE[1]
 
 
 def _unit_direction(x: float, y: float) -> tuple[float, float]:
@@ -47,7 +45,6 @@ _SHADER_SOURCES: Final = {
     _UNLIT_FRAGMENT_SHADER: Shaders.UNLIT_FRAG,
 }
 _MAX_POINT_LIGHTS: Final = 6
-_LOGICAL_RESOLUTION: Final = (480, 270)
 _DEFAULT_LIGHT_POSITION: Final = (0.0, 0.0, 0.0)
 _DEFAULT_POINT_LIGHT_COLOR: Final = (1.0, 0.75, 0.45)
 _DEFAULT_POINT_LIGHT_INTENSITY: Final = 1.0
@@ -113,6 +110,7 @@ class LightingState:
     def reset(self) -> None:
         """Restore all lighting values to the renderer defaults."""
         self.point_lights = [PointLight() for _ in range(_MAX_POINT_LIGHTS)]
+        # TODO: Document the odd hardcoded position for the first point light
         self.point_lights[0].position = (0.5, 0.2, 0.5)
         self.main_light_position = _DEFAULT_LIGHT_POSITION
         self.main_light_directional = False
@@ -162,13 +160,12 @@ class GLRenderer:
         self.mask_surface = self._new_internal_surface()
         self.unlit_surface = self._new_internal_surface()
 
-        self.reset_lit_to_defaults()
         logger.info("Initialised OpenGL renderer")
 
     @staticmethod
     def _new_internal_surface() -> pg.Surface:
         """Create a transparent surface in the game's internal resolution."""
-        return pg.Surface(constants.SCREEN_SIZE, pg.SRCALPHA, 32)
+        return pg.Surface(SCREEN_SIZE, pg.SRCALPHA, 32)
 
     def _load_shaders(self) -> None:
         """Load the shaders used by the renderer."""
@@ -177,9 +174,9 @@ class GLRenderer:
 
     def _create_render_targets(self) -> None:
         """Create the internal textures and framebuffers used by each pass."""
-        self._albedo_texture = self.ctx.texture(constants.SCREEN_SIZE, "rgba8unorm")
-        self._normal_texture = self.ctx.texture(constants.SCREEN_SIZE, "rgba8unorm")
-        self._emission_texture = self.ctx.texture(constants.SCREEN_SIZE, "rgba8unorm")
+        self._albedo_texture = self.ctx.texture(SCREEN_SIZE, "rgba8unorm")
+        self._normal_texture = self.ctx.texture(SCREEN_SIZE, "rgba8unorm")
+        self._emission_texture = self.ctx.texture(SCREEN_SIZE, "rgba8unorm")
 
         self._lit_screen_texture = self.ctx.texture(self._display_size, "rgba8unorm")
         self._screen_texture = self.ctx.texture(self._display_size, "rgba8unorm")
@@ -343,22 +340,6 @@ class GLRenderer:
         self.lighting.main_light_position = (normalized_x, normalized_y, z)
         self.lighting.main_light_directional = directional
 
-    def set_main_light_radius(self, radius: float) -> None:
-        """Set the main light size in normalized screen units."""
-        self.lighting.main_light_radius = radius
-
-    def set_main_light_ignore_distance(self, *, do_ignore: bool) -> None:
-        """Control whether distance affects light intensity."""
-        self.lighting.main_light_ignore_distance = do_ignore
-
-    def set_main_light_pixel_per_sample(self, pixels: float) -> None:
-        """Set the distance between lighting samples."""
-        self.lighting.main_light_pixel_per_sample = pixels
-
-    def set_main_light_sample_count(self, samples: int) -> None:
-        """Set the number of lighting samples per pixel."""
-        self.lighting.main_light_sample_count = samples
-
     def set_point_light_position(self, index: int, x: float, y: float, z: float = 1) -> None:
         """Set a point light's normalized screen position."""
         self.lighting.point_lights[index].position = (x, y, z)
@@ -374,7 +355,7 @@ class GLRenderer:
     def set_point_light_color_intensity(
         self,
         index: int,
-        color: tuple[float, float, float] = _DEFAULT_POINT_LIGHT_COLOR,
+        color: tuple[float, float, float],
         intensity: float = 1,
     ) -> None:
         """Set a point light's color and intensity."""
