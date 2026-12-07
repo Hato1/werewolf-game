@@ -103,7 +103,7 @@ class Renderer:
         self.input_manager.set_screen_scale_factor(self.scale_factor)
 
         self.surface = make_opaque_surface(SCREEN_SIZE)
-        self.gl_renderer = GLRenderer(self) if open_gl else None
+        self.gl_renderer = GLRenderer() if open_gl else None
 
     @property
     def rect(self) -> pg.Rect:
@@ -144,10 +144,8 @@ class Renderer:
         self.screen = self.make_screen()
         self.input_manager.set_screen_scale_factor(scale_factor)
         if self.gl_renderer is not None:
-            # Recreate GLRenderer and set viewport to known size
-            self.gl_renderer = GLRenderer(self)
-            # Explicitly set viewport with calculated dimensions
-            # self.gl_renderer.setup_viewport(scale_factor)
+            # The framebuffer texture size is tied to the display size.
+            self.gl_renderer = GLRenderer()
 
     def fill(self, color: pg.Color | str) -> None:
         self.surface.fill(color)
@@ -164,7 +162,7 @@ class Renderer:
         surf = pg.transform.scale_by(surf, self.scale_factor)
         self.screen.blit(surf, (0, 0))
         if self.gl_renderer:
-            self.gl_renderer.update(self)
+            self.gl_renderer.update()
         else:
             pg.display.update()
         pg.display.flip()
@@ -207,10 +205,6 @@ class Renderer:
             self.gl_renderer.blit_to_unlit(surface, target_rect)
         else:
             self.gl_renderer.blit_to_lit(surface, target_rect)
-        # reminder about drawing to the outlined layer!
-        # use self.gl_renderer.queue_outline_render_object(self.gl_renderer.create_outline_render_object(surface, intensity,z_index, offset, pixel_size))
-        # to draw a surface at a position with outline, z index, and other variables
-        # the queue is cleared every frame so you need to queue the render object each frame!
 
 
 class DummyRenderer(Renderer):
