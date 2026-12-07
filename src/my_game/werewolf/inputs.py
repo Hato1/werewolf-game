@@ -4,6 +4,7 @@ from enum import Enum, auto
 
 import pygame as pg
 
+from my_game import constants
 from my_game.core.input_manager import InputEvent, InputManager
 
 
@@ -52,19 +53,20 @@ input_manager.bind(Action.RIGHT, InputEvent.keyboard(pg.K_d))
 input_manager.bind(Action.RIGHT, InputEvent.keyboard(pg.K_RIGHT))
 
 # Debug Keys, remove in production
-input_manager.bind(Action.DEBUG_ROOM_1, InputEvent.keyboard(pg.K_1))
-input_manager.bind(Action.DEBUG_ROOM_2, InputEvent.keyboard(pg.K_2))
-input_manager.bind(Action.DEBUG_ROOM_3, InputEvent.keyboard(pg.K_3))
-input_manager.bind(Action.DEBUG_ROOM_4, InputEvent.keyboard(pg.K_4))
-input_manager.bind(Action.DEBUG_ROOM_5, InputEvent.keyboard(pg.K_5))
-input_manager.bind(Action.DEBUG_ROOM_6, InputEvent.keyboard(pg.K_6))
-input_manager.bind(Action.DEBUG_ROOM_7, InputEvent.keyboard(pg.K_7))
-input_manager.bind(Action.DEBUG_ROOM_8, InputEvent.keyboard(pg.K_8))
-input_manager.bind(Action.DEBUG_ROOM_9, InputEvent.keyboard(pg.K_9))
-input_manager.bind(Action.DEBUG_ROOM_10, InputEvent.keyboard(pg.K_0))
-input_manager.bind(Action.DEBUG_ROOM_11, InputEvent.keyboard(pg.K_MINUS))
-input_manager.bind(Action.DEBUG_ROOM_12, InputEvent.keyboard(pg.K_EQUALS))
-input_manager.bind(Action.DEBUG_SET_CH2, InputEvent.keyboard(pg.K_F2))
+if constants.DEBUG:
+    input_manager.bind(Action.DEBUG_ROOM_1, InputEvent.keyboard(pg.K_1))
+    input_manager.bind(Action.DEBUG_ROOM_2, InputEvent.keyboard(pg.K_2))
+    input_manager.bind(Action.DEBUG_ROOM_3, InputEvent.keyboard(pg.K_3))
+    input_manager.bind(Action.DEBUG_ROOM_4, InputEvent.keyboard(pg.K_4))
+    input_manager.bind(Action.DEBUG_ROOM_5, InputEvent.keyboard(pg.K_5))
+    input_manager.bind(Action.DEBUG_ROOM_6, InputEvent.keyboard(pg.K_6))
+    input_manager.bind(Action.DEBUG_ROOM_7, InputEvent.keyboard(pg.K_7))
+    input_manager.bind(Action.DEBUG_ROOM_8, InputEvent.keyboard(pg.K_8))
+    input_manager.bind(Action.DEBUG_ROOM_9, InputEvent.keyboard(pg.K_9))
+    input_manager.bind(Action.DEBUG_ROOM_10, InputEvent.keyboard(pg.K_0))
+    input_manager.bind(Action.DEBUG_ROOM_11, InputEvent.keyboard(pg.K_MINUS))
+    input_manager.bind(Action.DEBUG_ROOM_12, InputEvent.keyboard(pg.K_EQUALS))
+    input_manager.bind(Action.DEBUG_SET_CH2, InputEvent.keyboard(pg.K_F2))
 
 input_manager.bind(Action.MOUSE_SCROLL, InputEvent.mouse_button(pg.MOUSEWHEEL))
 
