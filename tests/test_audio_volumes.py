@@ -42,6 +42,17 @@ def test_volume_settings_snap_to_ten_percent_steps(
     assert settings.sound_effects_volume == 30
 
 
+def test_mixer_buffer_differs_between_emscripten_and_desktop() -> None:
+    from my_game.werewolf.controllers import sound
+
+    emscripten = sound.mixer_init_kwargs("emscripten")
+    desktop = sound.mixer_init_kwargs("linux")
+
+    assert emscripten == {"buffer": sound.EMSCRIPTEN_MIXER_BUFFER}
+    assert desktop == {"buffer": sound.DEFAULT_MIXER_BUFFER}
+    assert emscripten["buffer"] != desktop["buffer"]
+
+
 def test_sound_player_reads_music_and_sfx_volumes(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     use_settings_file(monkeypatch, tmp_path)
     Settings(music_volume=30, sound_effects_volume=70).to_persistent_storage()

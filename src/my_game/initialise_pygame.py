@@ -2,8 +2,10 @@ import sys
 
 import pygame as pg
 
-from my_game.constants import SCREEN_SIZE
+from my_game.constants import DEFAULT_MIXER_BUFFER, EMSCRIPTEN_MIXER_BUFFER, SCREEN_SIZE
 
+mixer_buffer = EMSCRIPTEN_MIXER_BUFFER if sys.platform == "emscripten" else DEFAULT_MIXER_BUFFER
+pg.mixer.pre_init(buffer=mixer_buffer)
 pg.init()
 options = 0
 

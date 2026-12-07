@@ -5,6 +5,8 @@ DEBUG = False
 DEFAULT_CAPTION = "The Beast of Temerev"
 SCREEN_SIZE = 1920 // 4, 1080 // 4
 ROOM_SIZE = 480, 209
+DEFAULT_MIXER_BUFFER = 512
+EMSCRIPTEN_MIXER_BUFFER = 4096
 
 # Main and Options menu values
 MENU_FONT_SIZE = 24 // 2

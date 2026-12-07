@@ -1,22 +1,35 @@
 import math
+import sys
 
 import pygame as pg
 
+from my_game.constants import DEFAULT_MIXER_BUFFER, EMSCRIPTEN_MIXER_BUFFER
 from my_game.werewolf.assets import Sounds
 from my_game.werewolf.settings import Settings
+
+
+def mixer_init_kwargs(platform: str) -> dict[str, int]:
+    """Return mixer options for the current platform."""
+    buffer = EMSCRIPTEN_MIXER_BUFFER if platform == "emscripten" else DEFAULT_MIXER_BUFFER
+    return {"buffer": buffer}
 
 
 class _SoundPlayer:
     """Track that is currently playing"""
 
     def __init__(self):
-        pg.mixer.init()
+        if pg.mixer.get_init() is None:
+            mixer_options = mixer_init_kwargs(sys.platform)
+            if "buffer" in mixer_options:
+                pg.mixer.init(buffer=mixer_options["buffer"])
+            else:
+                pg.mixer.init()
         self.current_track: pg.Sound | None = None
 
         # Preload all sounds to cache them before use.
         # Stops glitchy sound playback the first time a sound is played.
-        for sound in Sounds:
-            sound.load()
+        # for sound in Sounds:
+        #     sound.load()
 
     def play_sound(self, sound: Sounds, *, volume: float = 1, loops: int = 0) -> None:
         volume = self.sound_effects_volume * max(0.0, min(1.0, volume))
