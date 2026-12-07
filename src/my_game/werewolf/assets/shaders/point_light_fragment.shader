@@ -7,6 +7,7 @@ uniform sampler2D normals;
 
 uniform bool ignore_mask;
 uniform vec3 main_light_position;
+uniform bool main_light_directional;
 uniform vec2 screen_size;
 uniform float sample_count;
 uniform float px_per_sample;
@@ -70,7 +71,7 @@ vec3 main_light()
 {
 
   vec2 deltaTexCoord = (uvs - main_light_position.rg);
-  if(main_light_position.z <= 0)
+  if(main_light_directional)
     deltaTexCoord = main_light_position.rg;
   float _px = 1.0;
   float _samples = 128;

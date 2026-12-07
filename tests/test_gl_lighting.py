@@ -1,6 +1,20 @@
 """Tests for the CPU-side lighting state used by the OpenGL renderer."""
 
-from my_game.core.gl_renderer import LightingState, PointLight
+import pytest
+
+from my_game.core.gl_renderer import LightingState, PointLight, _screen_to_normalised, _unit_direction
+
+
+def test_screen_coordinates_are_normalised_for_the_main_light() -> None:
+    assert _screen_to_normalised(240, 135) == (0.5, 0.5)
+    assert _screen_to_normalised(480, 270) == (1.0, 1.0)
+
+
+def test_directional_main_light_uses_a_unit_vector() -> None:
+    assert _unit_direction(1, 0) == (1.0, 0.0)
+    assert _unit_direction(0, -1) == (0.0, -1.0)
+    assert _unit_direction(0, 0) == (0.0, 0.0)
+    assert _unit_direction(1, 1) == pytest.approx((2**-0.5, 2**-0.5))
 
 
 def test_point_light_packs_shader_uniforms() -> None:
@@ -13,6 +27,7 @@ def test_point_light_packs_shader_uniforms() -> None:
 def test_lighting_reset_restores_defaults() -> None:
     lighting = LightingState()
     lighting.main_light_intensity = 0.2
+    lighting.main_light_directional = True
     lighting.light_size = 0.3
     lighting.ignore_distance = True
     lighting.pixel_per_sample = 0.4
@@ -23,6 +38,7 @@ def test_lighting_reset_restores_defaults() -> None:
     lighting.reset()
 
     assert lighting.main_light_intensity == 1.0
+    assert not lighting.main_light_directional
     assert lighting.light_size == 1.0
     assert not lighting.ignore_distance
     assert lighting.pixel_per_sample == 1.0

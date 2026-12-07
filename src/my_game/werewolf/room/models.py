@@ -859,9 +859,13 @@ class Room:
                 renderer.gl_renderer.set_light_radius(point.light_index, point.light_radius)
                 renderer.gl_renderer.set_light_flicker_intensity(point.light_index, point.light_flicker_intensity)
             elif point.light_index >= light_limit:
-                norm = point.get_normalised_position()
                 renderer.gl_renderer.set_main_light_intensity(point.light_intensity)
-                renderer.gl_renderer.set_main_light_position(norm[0], norm[1], point.light_z_position)
+                renderer.gl_renderer.set_main_light_position(
+                    point.position[0],
+                    point.position[1],
+                    point.light_z_position,
+                    directional=point.light_z_position < 0,
+                )
 
     def on_exit(self, renderer: Renderer) -> None:
         """Hook for when the player exits the room."""

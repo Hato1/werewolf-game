@@ -23,6 +23,21 @@ elif sys.platform != "emscripten":
 
 logger = get_logger(__name__)
 
+
+def _screen_to_normalised(x: float, y: float) -> tuple[float, float]:
+    """Convert internal screen coordinates into normalized shader coordinates."""
+    return x / constants.SCREEN_SIZE[0], y / constants.SCREEN_SIZE[1]
+
+
+def _unit_direction(x: float, y: float) -> tuple[float, float]:
+    """Return a unit-length screen-space direction."""
+    direction = pg.Vector2(x, y)
+    if direction.length_squared() == 0:
+        return 0.0, 0.0
+    direction.normalize_ip()
+    return direction.x, direction.y
+
+
 _QUAD_VERTEX_SHADER: Final = "quad.vert"
 _LIT_FRAGMENT_SHADER: Final = "lit.frag"
 _UNLIT_FRAGMENT_SHADER: Final = "unlit.frag"
@@ -88,6 +103,7 @@ class LightingState:
 
     lights: list[PointLight] = field(default_factory=lambda: [PointLight() for _ in range(_MAX_POINT_LIGHTS)])
     main_light_position: tuple[float, float, float] = _DEFAULT_POINT_LIGHT_POSITION
+    main_light_directional: bool = False
     main_light_intensity: float = 1.0
     light_size: float = 1.0
     ignore_distance: bool = False
@@ -99,6 +115,7 @@ class LightingState:
         self.lights = [PointLight() for _ in range(_MAX_POINT_LIGHTS)]
         self.lights[0].position = (0.5, 0.2, 0.5)
         self.main_light_position = _DEFAULT_POINT_LIGHT_POSITION
+        self.main_light_directional = False
         self.main_light_intensity = 1.0
         self.light_size = 1.0
         self.ignore_distance = False
@@ -193,6 +210,7 @@ class GLRenderer:
             samplers={"albedo": 0, "mask": 1, "normals": 2},
             uniforms={
                 "main_light_position": "vec3",
+                "main_light_directional": "bool",
                 "screen_size": "vec2",
                 "sample_count": "float",
                 "px_per_sample": "float",
@@ -249,6 +267,7 @@ class GLRenderer:
             1.0 / (self.lit_surface.get_height() * self.LIGHT_SAMPLE_SCALE[1]),
         )
         self._lit_pipeline["main_light_position"] = self.lighting.main_light_position
+        self._lit_pipeline["main_light_directional"] = self.lighting.main_light_directional
         self._lit_pipeline["main_light_intensity"] = self.lighting.main_light_intensity
         self._lit_pipeline["light_size"] = self.lighting.light_size
         self._lit_pipeline["ignore_distance"] = self.lighting.ignore_distance
@@ -298,16 +317,31 @@ class GLRenderer:
         """Set the intensity of the main light."""
         self.lighting.main_light_intensity = intensity
 
-    def set_main_light_position(self, x: float, y: float, z: float = 0) -> None:
-        """Set the main light position, or direction when ``z`` is negative."""
-        if z < 0:
-            x /= 100.0
-            y /= 100.0
-            total = x + y
-            if total:
-                x /= total
-                y /= total
-        self.lighting.main_light_position = (x, y, z)
+    def set_main_light_position(
+        self,
+        x: int,
+        y: int,
+        z: float = 0,
+        *,
+        directional: bool = False,
+    ) -> None:
+        """Set the main light using internal screen coordinates.
+
+        Args:
+            x: Horizontal position in internal screen coordinates.
+            y: Vertical position in internal screen coordinates.
+            z: Main-light depth. ``0`` is at the camera/near plane and ``1`` is
+                the maximum scene depth represented by the normal-map alpha.
+                Values outside the usual ``0..1`` range are supported.
+            directional: Treat ``x``/``y`` as a screen-space direction vector
+                rather than a scene position. ``z`` is ignored in this mode.
+        """
+        if directional:
+            normalized_x, normalized_y = _unit_direction(x, y)
+        else:
+            normalized_x, normalized_y = _screen_to_normalised(x, y)
+        self.lighting.main_light_position = (normalized_x, normalized_y, z)
+        self.lighting.main_light_directional = directional
 
     def set_main_light_size(self, radius: float) -> None:
         """Set the main light size in normalized screen units."""

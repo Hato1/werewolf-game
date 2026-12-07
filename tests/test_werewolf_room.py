@@ -533,6 +533,15 @@ def test_church_cemetary_uses_small_player_variant() -> None:
     assert rooms.CHURCH_CEMETARY.player_variant == "small"
 
 
+def test_main_light_points_use_direction_vectors() -> None:
+    room_definitions = [value for value in vars(rooms).values() if isinstance(value, RoomData)]
+    main_lights = [point for room in room_definitions for point in room.points if point.light_index >= 6]
+
+    assert main_lights
+    assert all(point.position == (3, 16) for point in main_lights)
+    assert all(point.light_z_position < 0 for point in main_lights)
+
+
 def test_player_variant_round_trips_through_room_source() -> None:
     room = RoomData("small room", "A room with a small player.", player_variant="small")
 
