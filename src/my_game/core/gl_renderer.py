@@ -110,8 +110,6 @@ class LightingState:
     def reset(self) -> None:
         """Restore all lighting values to the renderer defaults."""
         self.point_lights = [PointLight() for _ in range(_MAX_POINT_LIGHTS)]
-        # TODO: Document the odd hardcoded position for the first point light
-        self.point_lights[0].position = (0.5, 0.2, 0.5)
         self.main_light_position = _DEFAULT_LIGHT_POSITION
         self.main_light_directional = False
         self.main_light_intensity = 1.0
