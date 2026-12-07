@@ -1,4 +1,5 @@
 import ast
+from dataclasses import replace
 from enum import Enum
 
 import pygame as pg
@@ -12,7 +13,7 @@ from my_game.werewolf.inputs import Action
 from my_game.werewolf.room import props, rooms
 from my_game.werewolf.room.characters import PLAYER, PLAYER_SMALL
 from my_game.werewolf.room.editor_data import update_room_source
-from my_game.werewolf.room.loaders import CharacterData, PropData, RegionData, RoomData
+from my_game.werewolf.room.loaders import CharacterData, NamedPointData, PropData, RegionData, RoomData
 from my_game.werewolf.room.models import Character, Player, Prop, Room
 from my_game.werewolf.state_data import WerewolfState, WerewolfTransitionData
 from my_game.werewolf.states.main_menu import MainMenu
@@ -539,7 +540,23 @@ def test_main_light_points_use_direction_vectors() -> None:
 
     assert main_lights
     assert all(point.position == (3, 16) for point in main_lights)
-    assert all(point.light_z_position < 0 for point in main_lights)
+    assert all(point.light_directional for point in main_lights)
+
+
+def test_directional_light_round_trips_through_room_source() -> None:
+    point = NamedPointData(
+        id="main_light",
+        description="A directional light.",
+        position=(3, 16),
+        light_index=99,
+        light_z_position=0.0,
+        light_directional=True,
+    )
+    room = replace(RoomData(id="directional_light_room", description="A room."), points=(point,))
+
+    updated = update_room_source("ROOM = None\n", {"ROOM": room})
+
+    assert "light_directional=True" in updated
 
 
 def test_player_variant_round_trips_through_room_source() -> None:

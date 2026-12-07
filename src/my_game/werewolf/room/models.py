@@ -734,6 +734,7 @@ class NamedPoint:
     light_intensity: float
     light_flicker_intensity: float
     light_radius: float
+    light_directional: bool = False
 
     @classmethod
     def from_point_data(cls, data: NamedPointData) -> Self:
@@ -864,7 +865,7 @@ class Room:
                     point.position[0],
                     point.position[1],
                     point.light_z_position,
-                    directional=point.light_z_position < 0,
+                    directional=point.light_directional,
                 )
 
     def on_exit(self, renderer: Renderer) -> None:
