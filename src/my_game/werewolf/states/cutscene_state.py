@@ -52,7 +52,10 @@ AWOO = (
     "A growling noise echoes off the back of the church wall for a good moment before I realize: that's coming "
     "from me. As it shifts higher. I catch my breath before... AWOOOOOOOOOOOOO!"
 )
-END = "A howl escapes as the itch stops and I find myself alone in the darkness of the cemetery once more."
+END = (
+    "A howl escapes as the itch stops and I find myself alone in the darkness of the cemetery once more."
+    "Only one route out of this place I can see: towards the woods."
+)
 
 TEXT = [START, CLAWS, SNOUT, FUR, TAIL, LEGS, AWOO, END]
 

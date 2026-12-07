@@ -86,7 +86,7 @@ def make_region_walkable_in_room(room: Room, region_id: str) -> None:
     region.unwalkable_area = False
 
 
-def apply_special_logic_after_dialogue(room_state: RoomState, code: DialogueReturnCode | None) -> None:
+def apply_special_logic_after_dialogue(room_state: RoomState, code: DialogueReturnCode | None) -> None:  # noqa: C901
     """Apply any special logic needed after returning from a dialogue state."""
     match code:
         case DialogueReturnCode.NEW_GAME:
@@ -106,6 +106,9 @@ def apply_special_logic_after_dialogue(room_state: RoomState, code: DialogueRetu
             hide_object_in_room(town_entrance, "peddler stall")
             hide_object_in_room(town_entrance, "oil jug")
             hide_object_in_room(town_entrance, "Peddler")
+            for region in town_entrance.regions:
+                if region.id == "cart_floorspace":
+                    region.unwalkable_area = False
         case DialogueReturnCode.SENT_TO_SHED:
             if room_state.transition_data.flags:
                 room_state.transition_data.flags.set("ch_1", value=False)
@@ -463,8 +466,7 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
             self.done = True
             self.next_state = WerewolfState.CUTSCENE
         elif Action.DEBUG_SET_CH2 in actions:
-            self.set_flag("ch_1", value=False)
-            self.set_flag("ch_2", value=True)
+            apply_special_logic_after_dialogue(self, DialogueReturnCode.FOUND_BODY)
         elif Action.UI_CANCEL in actions:
             self.done = True
             self.next_state = WerewolfState.MAIN_MENU
