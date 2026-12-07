@@ -269,14 +269,14 @@ class GLRenderer:
         self._unlit_pipeline.run()
         self.unlit_surface.fill((0, 0, 0, 0))
 
-    def update(self) -> None:
+    def update(self, dt: float) -> None:
         """Render the current frame and present it to the display."""
         self.ctx.start_frame()
         self._lit_framebuffer.clear()
         self.draw_lit()
         self.draw_unlit()
         self.ctx.present(self._screen_texture)
-        self._time += 0.02
+        self._time += dt
 
     def blit_to_lit(self, surface: pg.Surface, rect: pg.Rect) -> None:
         """Draw a surface into the lit pass."""

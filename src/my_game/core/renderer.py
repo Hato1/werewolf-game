@@ -157,12 +157,13 @@ class Renderer:
             return self.gl_renderer.resize_surface_to_fit(surface)
         return pg.transform.scale(surface, self.surface.get_size())
 
-    def update(self) -> None:
+    def update(self, dt: float) -> None:
+        """Present the current frame."""
         surf = self.surface.copy()
         surf = pg.transform.scale_by(surf, self.scale_factor)
         self.screen.blit(surf, (0, 0))
         if self.gl_renderer:
-            self.gl_renderer.update()
+            self.gl_renderer.update(dt)
         else:
             pg.display.update()
         pg.display.flip()
