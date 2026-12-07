@@ -20,14 +20,14 @@ def test_lighting_reset_restores_defaults() -> None:
     lighting.lights[2].radius = 0.9
     lighting.lights[2].flicker = 0.7
 
-    lighting.reset(light_z=0.6)
+    lighting.reset()
 
     assert lighting.main_light_intensity == 1.0
     assert lighting.light_size == 1.0
     assert not lighting.ignore_distance
     assert lighting.pixel_per_sample == 1.0
     assert lighting.sample_count == 128
-    assert lighting.lights[0].position == (0.5, 0.2, 0.6)
+    assert lighting.lights[0].position == (0.5, 0.2, 0.5)
     assert lighting.lights[2].radius == 0.0
     assert lighting.lights[2].flicker == 0.25
     assert len(lighting.position_radius_values) == 6

@@ -2,7 +2,6 @@ from enum import Enum
 
 import pygame as pg
 
-from my_game.core.gl_renderer import GLRenderer
 from my_game.core.input_manager import InputState
 from my_game.core.renderer import Renderer
 from my_game.core.state_manager import State
@@ -56,7 +55,6 @@ class RenderTest(State[WerewolfState, WerewolfTransitionData]):
         renderer(self.light_mask, self.light_mask.get_rect(), to_mask=True, fit=True)
         renderer(self.normal_map, self.normal_map.get_rect(), to_normal=True, fit=True)
         renderer(self.prompt, self.prompt_rect, unlit=True)
-        GLRenderer.light_z = self.light_z
 
     def handle_event(self, actions: set[Enum], event: pg.Event) -> None:
         if Action.UI_CANCEL in actions:

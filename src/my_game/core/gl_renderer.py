@@ -94,10 +94,10 @@ class LightingState:
     pixel_per_sample: float = 1.0
     sample_count: int = 128
 
-    def reset(self, *, light_z: float) -> None:
+    def reset(self) -> None:
         """Restore all lighting values to the renderer defaults."""
         self.lights = [PointLight() for _ in range(_MAX_POINT_LIGHTS)]
-        self.lights[0].position = (0.5, 0.2, light_z)
+        self.lights[0].position = (0.5, 0.2, 0.5)
         self.main_light_position = _DEFAULT_POINT_LIGHT_POSITION
         self.main_light_intensity = 1.0
         self.light_size = 1.0
@@ -125,7 +125,6 @@ class GLRenderer:
     """Render textured surfaces through the lit and unlit shader passes."""
 
     LIGHT_SAMPLE_SCALE: Final = (4, 4)
-    light_z: float = 0.5
 
     def __init__(self) -> None:
         self.ctx = moderngl.get_context()
@@ -356,4 +355,4 @@ class GLRenderer:
 
     def reset_lit_to_defaults(self) -> None:
         """Reset lit-pass uniforms to their default values."""
-        self.lighting.reset(light_z=self.light_z)
+        self.lighting.reset()
