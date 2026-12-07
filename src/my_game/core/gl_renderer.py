@@ -295,6 +295,10 @@ class GLRenderer:
         self.ctx.present(self._screen_texture)
         self._time += dt
 
+    def release(self) -> None:
+        """Release the OpenGL context and all resources owned by this renderer."""
+        self.ctx.release("context")
+
     def blit_to_lit(self, surface: pg.Surface, rect: pg.Rect) -> None:
         """Draw a surface into the lit pass."""
         self.lit_surface.blit(surface, rect)

@@ -139,12 +139,17 @@ class Renderer:
                 return
 
         self.scale_factor = scale_factor
+        # The window may recreate its OpenGL context when the display mode changes.
+        # Release the old context first so ModernGL cannot reuse stale GPU resources.
+        had_gl_renderer = self.gl_renderer is not None
+        if self.gl_renderer is not None:
+            self.gl_renderer.release()
+            self.gl_renderer = None
         # new_width = SCREEN_SIZE[0] * scale_factor
         # new_height = SCREEN_SIZE[1] * scale_factor
         self.screen = self.make_screen()
         self.input_manager.set_screen_scale_factor(scale_factor)
-        if self.gl_renderer is not None:
-            # The framebuffer texture size is tied to the display size.
+        if had_gl_renderer:
             self.gl_renderer = GLRenderer()
 
     def fill(self, color: pg.Color | str) -> None:
