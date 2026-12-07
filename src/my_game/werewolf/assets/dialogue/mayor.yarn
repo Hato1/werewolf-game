@@ -108,7 +108,7 @@ title: alibi
 ---
 player: With the other things out of the way, I should ask you, where we you the night the tax collector was last seen?
 Mayor: Oh, just in my office. I still had a lot of paperwork to do after the man left. Routine documents and records.
-player:(Thinking) That lines up with what she said earlier.
+player:[That lines up with what she said earlier.]
 player: Would you mind showing me those documents?
 Mayor: Why would you need to see them?
 player: There may be a clue there somewhere.
@@ -119,7 +119,7 @@ player: Yes, of course. Thank you. I'll go through them now.
 player: [I spend a time sifting through the documents, looking for something that could be helpful...]
 player: [Hmm... town occupants... business levies... interest... Everything seems in place.]
 player: [Ah, it says here that the total sum was paid without issue... Hmm... Surely there's something helpful here.]
-player: (Thinking) Date collected, as expected, time collected, 5:40 in the afternoon. And the latest  recorded I could find was 9:30 in the afternoon...
+player: [Date collected, as expected, time collected, 5:40 in the afternoon. And the latest  recorded I could find was 9:30 in the afternoon...]
 player: [I skim through the stack one last time, finding nothing, and hand back the documents, thanking her.]
 player: Do you recall seeing anyone else that night?
 Mayor: Of course! Charlotte dropped off a bit of bread for me at around half past 6. M came by a few minutes later to drop off a desk she fixed up.
@@ -253,7 +253,7 @@ player: [I shake my head.]
 player: While I do believe them to be a shape changer, I do not believe it is entirely connected to the moon, least in the ways spoken of in folklore. And he had died some time ago. Long enough for the murderer to return unnoticed.
 Mayor: [The mayor tilts her head a little.]
 Mayor: Then is it possible that they have moved on?
-player: "It is a possibility I am willing to consider. Perhaps they were from the prior village and wanted revenge. I cannot say for certain. I will pursue inquiry until I am satisfied with the result.
+player: It is a possibility I am willing to consider. Perhaps they were from the prior village and wanted revenge. I cannot say for certain. I will pursue inquiry until I am satisfied with the result.
 Mayor: And I presume you will need to talk with the locals to sate your inquiry?
 player: Yes. Perhaps they saw something they thought nothing of in the moment, but could be crucial to our answer.
 Mayor: [The mayor looks to me, accepting the logic I provided]

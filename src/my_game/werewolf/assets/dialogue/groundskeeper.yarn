@@ -102,6 +102,10 @@ title: default_act_2
 ---
 player: I hope I'm not intruding again, but I have a few more questions I'd like to ask.
 groundskeeper: Alright, make it quick.
+<<jump options_act_2
+===
+title: options_act_2
+---
 -> Alibi
 <<detour alibi>>
 -> Know anything about this pie tin?
@@ -112,7 +116,7 @@ groundskeeper: Alright, make it quick.
 <<detour chain_watdis>>
 -> Exit
 <<jump done_ch2>>
-<<jump default_act_2>>
+<<jump options_act_2>>
 ===
 
 title: alibi
