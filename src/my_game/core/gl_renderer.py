@@ -79,8 +79,8 @@ class PointLight:
 
     position: tuple[float, float, float] = _DEFAULT_LIGHT_POSITION
     radius: float = 0.0
-    color: tuple[float, float, float] = _DEFAULT_POINT_LIGHT_COLOR
     intensity: float = _DEFAULT_POINT_LIGHT_INTENSITY
+    color: tuple[float, float, float] = _DEFAULT_POINT_LIGHT_COLOR
     flicker: float = _DEFAULT_POINT_LIGHT_FLICKER
 
     @property
@@ -95,28 +95,30 @@ class PointLight:
 
 
 @dataclass
+class MainLight(PointLight):
+    """CPU-side state for the shader's main light.
+
+    n.b MainLight does not support color or flicker attributes.
+    """
+
+    radius: float = 1.0
+    directional: bool = False
+    ignore_distance: bool = False
+    pixel_per_sample: float = 1.0
+    sample_count: int = 128
+
+
+@dataclass
 class LightingState:
     """Lighting values uploaded to the lit pipeline each frame."""
 
     point_lights: list[PointLight] = field(default_factory=lambda: [PointLight() for _ in range(_MAX_POINT_LIGHTS)])
-    main_light_position: tuple[float, float, float] = _DEFAULT_LIGHT_POSITION
-    main_light_directional: bool = False
-    main_light_intensity: float = 1.0
-    main_light_radius: float = 1.0
-    main_light_ignore_distance: bool = False
-    main_light_pixel_per_sample: float = 1.0
-    main_light_sample_count: int = 128
+    main_light: MainLight = field(default_factory=MainLight)
 
     def reset(self) -> None:
         """Restore all lighting values to the renderer defaults."""
         self.point_lights = [PointLight() for _ in range(_MAX_POINT_LIGHTS)]
-        self.main_light_position = _DEFAULT_LIGHT_POSITION
-        self.main_light_directional = False
-        self.main_light_intensity = 1.0
-        self.main_light_radius = 1.0
-        self.main_light_ignore_distance = False
-        self.main_light_pixel_per_sample = 1.0
-        self.main_light_sample_count = 128
+        self.main_light = MainLight()
 
     @property
     def point_light_position_radius_values(self) -> list[tuple[float, float, float, float]]:
@@ -261,13 +263,14 @@ class GLRenderer:
             1.0 / (self.lit_surface.get_width() * self.LIGHTING_SCREEN_SCALE[0]),
             1.0 / (self.lit_surface.get_height() * self.LIGHTING_SCREEN_SCALE[1]),
         )
-        self._lit_pipeline["main_light_position"] = self.lighting.main_light_position
-        self._lit_pipeline["main_light_directional"] = self.lighting.main_light_directional
-        self._lit_pipeline["main_light_intensity"] = self.lighting.main_light_intensity
-        self._lit_pipeline["main_light_radius"] = self.lighting.main_light_radius
-        self._lit_pipeline["main_light_ignore_distance"] = self.lighting.main_light_ignore_distance
-        self._lit_pipeline["main_light_pixel_per_sample"] = self.lighting.main_light_pixel_per_sample
-        self._lit_pipeline["main_light_sample_count"] = self.lighting.main_light_sample_count
+        main_light = self.lighting.main_light
+        self._lit_pipeline["main_light_position"] = main_light.position
+        self._lit_pipeline["main_light_directional"] = main_light.directional
+        self._lit_pipeline["main_light_intensity"] = main_light.intensity
+        self._lit_pipeline["main_light_radius"] = main_light.radius
+        self._lit_pipeline["main_light_ignore_distance"] = main_light.ignore_distance
+        self._lit_pipeline["main_light_pixel_per_sample"] = main_light.pixel_per_sample
+        self._lit_pipeline["main_light_sample_count"] = main_light.sample_count
         self._lit_pipeline["point_light_position_radius"] = self.lighting.point_light_position_radius_values
         self._lit_pipeline["point_light_color_intensity"] = self.lighting.point_light_color_intensity_values
         self._lit_pipeline["point_light_flicker_intensity"] = self.lighting.point_light_flicker_values
@@ -310,7 +313,7 @@ class GLRenderer:
 
     def set_main_light_intensity(self, intensity: float = 1) -> None:
         """Set the intensity of the main light."""
-        self.lighting.main_light_intensity = intensity
+        self.lighting.main_light.intensity = intensity
 
     def set_main_light_position(
         self,
@@ -335,8 +338,8 @@ class GLRenderer:
             normalized_x, normalized_y = _unit_direction(x, y)
         else:
             normalized_x, normalized_y = _screen_to_normalised(x, y)
-        self.lighting.main_light_position = (normalized_x, normalized_y, z)
-        self.lighting.main_light_directional = directional
+        self.lighting.main_light.position = (normalized_x, normalized_y, z)
+        self.lighting.main_light.directional = directional
 
     def set_point_light_position(self, index: int, x: float, y: float, z: float = 1) -> None:
         """Set a point light's normalized screen position."""
