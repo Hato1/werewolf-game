@@ -195,7 +195,7 @@ class CutsceneState(State[WerewolfState, WerewolfTransitionData]):
         """Draw previous images, the active image, and any text overlay."""
         phase = self.current_phase
         for index in range(phase.image_index):
-            renderer(self.frames[index], renderer.rect, fit=True, unlit=True)
+            renderer(self.frames[index], renderer.rect, unlit=True)
 
         current = self.frames[phase.image_index]
         if isinstance(phase, _ImagePhase):
@@ -209,7 +209,7 @@ class CutsceneState(State[WerewolfState, WerewolfTransitionData]):
                 (self.OPAQUE_ALPHA, self.OPAQUE_ALPHA, self.OPAQUE_ALPHA, alpha),
                 special_flags=pg.BLEND_RGBA_MULT,
             )
-        renderer(current, renderer.rect, fit=True, unlit=True)
+        renderer(current, renderer.rect, unlit=True)
 
         if isinstance(phase, _TextPhase):
             text_surface = self._text_surface(phase.text, renderer.rect.width)

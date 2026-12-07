@@ -51,9 +51,9 @@ class RenderTest(State[WerewolfState, WerewolfTransitionData]):
         # super().draw(renderer, dt)
         if self.renderer is None:
             self.i_hate_python = renderer
-        renderer(self.background, renderer.rect, fit=True)
-        renderer(self.light_mask, self.light_mask.get_rect(), to_mask=True, fit=True)
-        renderer(self.normal_map, self.normal_map.get_rect(), to_normal=True, fit=True)
+        renderer(self.background, renderer.rect)
+        renderer(self.light_mask, self.light_mask.get_rect(), to_mask=True)
+        renderer(self.normal_map, self.normal_map.get_rect(), to_normal=True)
         renderer(self.prompt, self.prompt_rect, unlit=True)
 
     def handle_event(self, actions: set[Enum], event: pg.Event) -> None:

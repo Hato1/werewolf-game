@@ -424,7 +424,7 @@ class OptionsMenu(State[WerewolfState, WerewolfTransitionData]):
 
     def draw(self, renderer: Renderer, dt: float) -> None:
         renderer.fill(self.background_color)
-        renderer(self.background, renderer.rect, fit=True)
+        renderer(self.background, renderer.rect)
         renderer(self.title_surface, self.title_rect, unlit=True)
 
         for i, button in enumerate(self.buttons):

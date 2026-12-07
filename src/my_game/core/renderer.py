@@ -152,11 +152,6 @@ class Renderer:
         if self.gl_renderer is not None:
             self.gl_renderer.blit_to_lit(self.surface, self.rect)
 
-    def fit(self, surface: pg.Surface) -> pg.Surface:
-        if self.gl_renderer is not None:
-            return self.gl_renderer.resize_surface_to_fit(surface)
-        return pg.transform.scale(surface, self.surface.get_size())
-
     def update(self, dt: float) -> None:
         """Present the current frame."""
         surf = self.surface.copy()
@@ -168,12 +163,11 @@ class Renderer:
             pg.display.update()
         pg.display.flip()
 
-    def __call__(  # noqa: PLR0913
+    def __call__(
         self,
         surface: pg.Surface,
         rect: pg.Rect | None = None,
         *,
-        fit: bool = False,
         unlit: bool = False,
         to_normal: bool = False,
         to_mask: bool = False,
@@ -184,15 +178,12 @@ class Renderer:
             surface (pg.Surface): The surface to draw.
             rect (pg.Rect | None): The target rectangle. If None, uses the surface's rect.
             unlit (bool): If True, draws to the unlit buffer when using GLRenderer.
-            fit (bool): If True, scales the surface to fit the target rectangle.
             to_normal (bool): If True, draws to the normal buffer when using GLRenderer.
             to_mask (bool): If True, draws to the mask buffer when using GLRenderer.
         """
         if sum([to_normal, to_mask, unlit]) > 1:
             raise ValueError("Only one of to_normal, to_mask, or unlit can be True at a time.")
 
-        if fit:
-            surface = self.fit(surface)
         target_rect = rect if rect is not None else surface.get_rect()
 
         if self.gl_renderer is None:

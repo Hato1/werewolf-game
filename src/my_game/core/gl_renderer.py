@@ -294,12 +294,6 @@ class GLRenderer:
         """Draw a surface into the emission mask pass."""
         self.mask_surface.blit(surface, rect)
 
-    def resize_surface_to_fit(self, surface: pg.Surface) -> pg.Surface:
-        """Scale a reference-coordinate surface into the internal resolution."""
-        width = round(surface.get_width() * constants.SCREEN_SIZE[0] / _REFERENCE_SIZE[0])
-        height = round(surface.get_height() * constants.SCREEN_SIZE[1] / _REFERENCE_SIZE[1])
-        return pg.transform.scale(surface, (width, height))
-
     def set_main_light_intensity(self, intensity: float = 1) -> None:
         """Set the intensity of the main light."""
         self.lighting.main_light_intensity = intensity
