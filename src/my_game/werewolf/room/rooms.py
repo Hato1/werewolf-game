@@ -497,7 +497,7 @@ WOODS = RoomData(
         ),
         PropData(
             id="pie tin",
-            description="A pie tin.",
+            description="A pie tin with some scraps of food left on it. A pungent smell comes from it.",
             image=Images.PIE_TIN2,
             normal_image=None,
             position=(237, 137),
@@ -513,7 +513,13 @@ WOODS = RoomData(
             interactions=(
                 InteractionData(
                     verb=Verb.INTERACT,
-                    effects=(WalkTo(), PickUp()),
+                    effects=(
+                        WalkTo(),
+                        PickUp(),
+                        Describe(
+                            text=None,
+                        ),
+                    ),
                     priority=0,
                     conditions=(),
                     once=False,
@@ -562,7 +568,7 @@ WOODS = RoomData(
         ),
         PropData(
             id="box of coins",
-            description="A box",
+            description="Taxman's coffer still here, guess it wasn't for the money",
             image=Images.BOX_COINS,
             normal_image=None,
             position=(133, 152),
@@ -578,7 +584,13 @@ WOODS = RoomData(
             interactions=(
                 InteractionData(
                     verb=Verb.INTERACT,
-                    effects=(WalkTo(), PickUp()),
+                    effects=(
+                        WalkTo(),
+                        PickUp(),
+                        Describe(
+                            text=None,
+                        ),
+                    ),
                     priority=0,
                     conditions=(),
                     once=False,
