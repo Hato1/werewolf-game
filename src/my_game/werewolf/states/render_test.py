@@ -97,10 +97,10 @@ class RenderTest(State[WerewolfState, WerewolfTransitionData]):
             (mouse_x / self.renderer.gl_renderer.lit_surface.size[0]),
             (mouse_y / self.renderer.gl_renderer.lit_surface.size[1]),
         )
-        self.renderer.gl_renderer.set_light_position(
+        self.renderer.gl_renderer.set_point_light_position(
             self.editing_light_index, mouse_position_on_screen[0], mouse_position_on_screen[1], self.light_z
         )
-        self.renderer.gl_renderer.set_light_radius(self.editing_light_index, 0.5)
+        self.renderer.gl_renderer.set_point_light_radius(self.editing_light_index, 0.5)
 
     def update(self, dt: float, input_state: InputState) -> None:
         # move mouse z position

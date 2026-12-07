@@ -9,17 +9,17 @@ uniform bool ignore_mask;
 uniform vec3 main_light_position;
 uniform bool main_light_directional;
 uniform vec2 screen_size;
-uniform float sample_count;
-uniform float px_per_sample;
+uniform float main_light_sample_count;
+uniform float main_light_pixel_per_sample;
 uniform float main_light_intensity;
-uniform float light_size;
-uniform bool ignore_distance;
+uniform float main_light_radius;
+uniform bool main_light_ignore_distance;
 
 
 //you get 6 point lights and you'll like it!
-uniform vec4 light_position_radius[6];
-uniform vec4 light_color_intensity[6];
-uniform float light_flicker_intensity[6];
+uniform vec4 point_light_position_radius[6];
+uniform vec4 point_light_color_intensity[6];
+uniform float point_light_flicker_intensity[6];
 
 uniform vec3 ambient_light;
 
@@ -75,7 +75,7 @@ vec3 main_light()
     deltaTexCoord = main_light_position.rg;
   float _px = 1.0;
   float _samples = 128;
-  deltaTexCoord *= 1.0f / sample_count * px_per_sample;
+  deltaTexCoord *= 1.0f / main_light_sample_count * main_light_pixel_per_sample;
   vec3 c = vec3(0,0,0);
 
   float illuminationDecay = 1.0f;
@@ -83,12 +83,12 @@ vec3 main_light()
     float distance = distance(uvs, main_light_position.rg);
 
   float Weight = 1.0;
-    if(!ignore_distance)
-        Weight = clamp(1 - ((distance)/light_size), 0, 1);
+    if(!main_light_ignore_distance)
+        Weight = clamp(1 - ((distance)/main_light_radius), 0, 1);
   vec2 texCoord = uvs;
 
 
-  for (int i = 0; i < sample_count; i++)
+  for (int i = 0; i < main_light_sample_count; i++)
   {
     texCoord -= deltaTexCoord;
     vec3 sample = texture(mask, texCoord).rgb;
@@ -100,14 +100,14 @@ vec3 main_light()
 }
 
 vec3 process_light(int index, vec2 uvs){
-    if(light_position_radius[index].a <= 0)
+    if(point_light_position_radius[index].a <= 0)
         return vec3(0,0,0);
 
-    vec3 light_pos = light_position_radius[index].rgb;
-    float light_radius = light_position_radius[index].a;
-    vec3 _light_color = light_color_intensity[index].rgb;
-    float light_intensity = light_color_intensity[index].a;
-    float flicker = light_flicker_intensity[index];
+    vec3 light_pos = point_light_position_radius[index].rgb;
+    float light_radius = point_light_position_radius[index].a;
+    vec3 _light_color = point_light_color_intensity[index].rgb;
+    float light_intensity = point_light_color_intensity[index].a;
+    float flicker = point_light_flicker_intensity[index];
 
 
     float aspect = screen_size.y/ screen_size.x;
@@ -145,7 +145,7 @@ void main() {
     vec4 sample_base = texture(albedo,uvs);
     vec3 light_samples = vec3(0,0,0);
     float light_mask = 0;
-    for(int i = 0; i < light_color_intensity.length(); i++){
+    for(int i = 0; i < point_light_color_intensity.length(); i++){
         vec3 light = process_light(i, uvs);
         light_samples += light;
         light_mask += light.x + light.y + light.z;
@@ -153,8 +153,7 @@ void main() {
     vec3 sample_total = sample_base.rgb +
     main_light()+(light_samples);
 
-    bool show_normals = true;
-    if(!ignore_distance){
+    if(!main_light_ignore_distance){
       f_color = vec4(sample_total.r,sample_total.g,sample_total.b, 1.0);
     }
     else{
