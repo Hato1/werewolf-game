@@ -127,7 +127,9 @@ def apply_special_logic_after_dialogue(room_state: RoomState, code: DialogueRetu
             room_state.player.set_appearance(PLAYER_VARIANTS["werewolf"])
         case DialogueReturnCode.ESCAPED_TO_WOODS:
             room_state.done = True
-            room_state.next_state = WerewolfState.GAME_OVER
+            room_state.transition_data.fade_target_state = WerewolfState.GAME_OVER
+            room_state.transition_data.previous_state_reference = room_state
+            room_state.next_state = WerewolfState.FADE_TRANSITION
 
     room_state.transition_data.dialogue_return_code = None
 

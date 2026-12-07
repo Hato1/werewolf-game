@@ -47,10 +47,7 @@ class GameOverState(State[WerewolfState, WerewolfTransitionData]):
 
     def draw(self, renderer: Renderer, dt: float) -> None:
         """Draw black background with centered text."""
-        black_surface = pg.Surface((renderer.rect.width, renderer.rect.height))
-        black_surface.fill(pg.Color("black"))
         renderer(Images.ENDING_IMAGE_0.load())
-        renderer(black_surface, renderer.rect)
         renderer(self.text_surface, self.text_rect)
 
     def _finish(self) -> None:
