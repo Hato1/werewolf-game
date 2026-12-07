@@ -1,10 +1,14 @@
 import ast
 from dataclasses import replace
 from enum import Enum
+from types import SimpleNamespace
+from typing import cast
 
 import pygame as pg
+import pytest
 
 from my_game.constants import ROOM_SIZE
+from my_game.core.gl_renderer import MainLight, PointLight
 from my_game.core.input_manager import InputManager, InputState
 from my_game.core.renderer import Renderer
 from my_game.werewolf.assets import Images
@@ -14,7 +18,7 @@ from my_game.werewolf.room import props, rooms
 from my_game.werewolf.room.characters import PLAYER, PLAYER_SMALL
 from my_game.werewolf.room.editor_data import update_room_source
 from my_game.werewolf.room.loaders import CharacterData, NamedPointData, PropData, RegionData, RoomData
-from my_game.werewolf.room.models import Character, Player, Prop, Room
+from my_game.werewolf.room.models import Character, NamedPoint, Player, Prop, Room
 from my_game.werewolf.state_data import WerewolfState, WerewolfTransitionData
 from my_game.werewolf.states.main_menu import MainMenu
 from my_game.werewolf.states.room_state import RoomState
@@ -541,6 +545,65 @@ def test_main_light_points_use_direction_vectors() -> None:
     assert main_lights
     assert all(point.position == (3, 16) for point in main_lights)
     assert all(point.light_directional for point in main_lights)
+
+
+def test_point_setup_builds_and_passes_light_objects() -> None:
+    point = NamedPoint(
+        id="lamp",
+        description="A lamp.",
+        position=(120, 135),
+        interactions=(),
+        light_index=0,
+        light_z_position=0.3,
+        light_color=(1.0, 0.5, 0.25),
+        light_intensity=0.75,
+        light_flicker_intensity=0.2,
+        light_radius=0.4,
+    )
+    main_point = NamedPoint(
+        id="main_light",
+        description="The main light.",
+        position=(3, 16),
+        interactions=(),
+        light_index=99,
+        light_z_position=0.0,
+        light_color=(0.5, 0.6, 0.7),
+        light_intensity=0.8,
+        light_flicker_intensity=0.1,
+        light_radius=0.9,
+        light_directional=True,
+    )
+
+    class RecordingGLRenderer:
+        def __init__(self) -> None:
+            self.point_lights: dict[int, PointLight] = {}
+            self.main_light: MainLight | None = None
+
+        def set_point_light(self, index: int, light: PointLight) -> None:
+            self.point_lights[index] = light
+
+        def set_main_light(self, light: MainLight) -> None:
+            self.main_light = light
+
+    recorder = RecordingGLRenderer()
+    renderer = cast(Renderer, SimpleNamespace(gl_renderer=recorder))
+    room = Room(id="lights", description="A room.", points=[point, main_point])
+
+    room.point_setup(renderer)
+
+    point_light = recorder.point_lights[0]
+    assert point_light.position == (0.25, 0.5, 0.3)
+    assert point_light.radius == 0.4
+    assert point_light.color == (1.0, 0.5, 0.25)
+    assert point_light.intensity == 0.75
+    assert point_light.flicker == 0.2
+
+    main_light = recorder.main_light
+    assert isinstance(main_light, MainLight)
+    assert main_light.position == pytest.approx((3 / 265**0.5, 16 / 265**0.5, 0.0))
+    assert main_light.radius == 1.0
+    assert main_light.intensity == 0.8
+    assert main_light.directional
 
 
 def test_directional_light_round_trips_through_room_source() -> None:

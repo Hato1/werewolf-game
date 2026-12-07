@@ -8,6 +8,7 @@ from typing import ClassVar, Self
 import pygame as pg
 
 from my_game.constants import SCREEN_SIZE
+from my_game.core.gl_renderer import MainLight, PointLight
 from my_game.core.input_manager import InputState
 from my_game.core.logger import get_logger
 from my_game.core.renderer import Renderer
@@ -750,6 +751,15 @@ class NamedPoint:
         x, y = self.position
         return (x / room_size[0], y / room_size[1])
 
+    def get_light_position(self) -> tuple[float, float, float]:
+        """Return the point's light position in normalized shader coordinates."""
+        if self.light_directional:
+            direction = pg.Vector2(self.position)
+            if direction.length_squared():
+                direction.normalize_ip()
+            return direction.x, direction.y, self.light_z_position
+        return (*self.get_normalised_position(), self.light_z_position)
+
 
 @dataclass
 class Room:
@@ -848,32 +858,31 @@ class Room:
     def point_setup(self, renderer: Renderer) -> None:
         if renderer.gl_renderer is None:
             return
+        light_limit = 6
         for point in self.points:
-            light_limit = 6
-            if point.light_index >= 0 and point.light_index < light_limit:
-                norm = point.get_normalised_position()
-                renderer.gl_renderer.set_point_light_position(
-                    point.light_index, norm[0], norm[1], point.light_z_position
+            light_position = point.get_light_position()
+            if 0 <= point.light_index < light_limit:
+                renderer.gl_renderer.set_point_light(
+                    point.light_index,
+                    PointLight(
+                        position=light_position,
+                        radius=point.light_radius,
+                        color=point.light_color,
+                        intensity=point.light_intensity,
+                        flicker=point.light_flicker_intensity,
+                    ),
                 )
-                renderer.gl_renderer.set_point_light_radius(point.light_index, point.light_radius)
-                renderer.gl_renderer.set_point_light_color_intensity(
-                    point.light_index, point.light_color, point.light_intensity * 1.0
-                )
-                renderer.gl_renderer.set_point_light_radius(point.light_index, point.light_radius)
-                renderer.gl_renderer.set_point_light_flicker_intensity(point.light_index, point.light_flicker_intensity)
             elif point.light_index >= light_limit:
-                renderer.gl_renderer.set_main_light_intensity(point.light_intensity)
-                renderer.gl_renderer.set_main_light_position(
-                    point.position[0],
-                    point.position[1],
-                    point.light_z_position,
-                    directional=point.light_directional,
+                renderer.gl_renderer.set_main_light(
+                    MainLight(
+                        position=light_position,
+                        intensity=point.light_intensity,
+                        directional=point.light_directional,
+                    )
                 )
 
     def on_exit(self, renderer: Renderer) -> None:
         """Hook for when the player exits the room."""
         # clear light data
         if renderer.gl_renderer is not None:
-            for _i in range(6):
-                renderer.gl_renderer.set_point_light_radius(_i, 0)
-            renderer.gl_renderer.set_main_light_intensity(0)
+            renderer.gl_renderer.reset_lit_to_defaults()

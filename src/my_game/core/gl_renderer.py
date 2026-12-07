@@ -311,6 +311,10 @@ class GLRenderer:
         """Draw a surface into the emission mask pass."""
         self.mask_surface.blit(surface, rect)
 
+    def set_main_light(self, light: MainLight) -> None:
+        """Replace the main light."""
+        self.lighting.main_light = light
+
     def set_main_light_intensity(self, intensity: float = 1) -> None:
         """Set the intensity of the main light."""
         self.lighting.main_light.intensity = intensity
@@ -341,27 +345,9 @@ class GLRenderer:
         self.lighting.main_light.position = (normalized_x, normalized_y, z)
         self.lighting.main_light.directional = directional
 
-    def set_point_light_position(self, index: int, x: float, y: float, z: float = 1) -> None:
-        """Set a point light's normalized screen position."""
-        self.lighting.point_lights[index].position = (x, y, z)
-
-    def set_point_light_radius(self, index: int, radius: float) -> None:
-        """Set a point light's radius. Zero disables the light."""
-        self.lighting.point_lights[index].radius = radius
-
-    def set_point_light_flicker_intensity(self, index: int, flicker: float = _DEFAULT_POINT_LIGHT_FLICKER) -> None:
-        """Set how strongly a point light flickers."""
-        self.lighting.point_lights[index].flicker = flicker
-
-    def set_point_light_color_intensity(
-        self,
-        index: int,
-        color: tuple[float, float, float],
-        intensity: float = 1,
-    ) -> None:
-        """Set a point light's color and intensity."""
-        self.lighting.point_lights[index].color = color
-        self.lighting.point_lights[index].intensity = intensity
+    def set_point_light(self, index: int, light: PointLight) -> None:
+        """Replace a point light."""
+        self.lighting.point_lights[index] = light
 
     def reset_lit_to_defaults(self) -> None:
         """Reset lit-pass uniforms to their default values."""
