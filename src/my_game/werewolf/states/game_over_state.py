@@ -16,7 +16,6 @@ from my_game.werewolf.state_data import WerewolfState, WerewolfTransitionData
 class GameOverState(State[WerewolfState, WerewolfTransitionData]):
     """Display "to be continued..." on a black screen, then return to main menu."""
 
-    DISPLAY_DURATION = 5.0
     TEXT_FONT_SIZE = 48
 
     def __init__(self) -> None:
@@ -35,6 +34,9 @@ class GameOverState(State[WerewolfState, WerewolfTransitionData]):
         """Allow skipping by pressing the cancel button."""
         if Action.UI_CANCEL in actions:
             self._finish()
+        seconds_to_block_leaving = 4
+        if Action.UI_SELECT in actions and self.elapsed_time > seconds_to_block_leaving:
+            self._finish()
 
     def update(self, dt: float, input_state: InputState) -> None:
         """Track elapsed time and auto-transition after the display duration."""
@@ -42,8 +44,6 @@ class GameOverState(State[WerewolfState, WerewolfTransitionData]):
             return
 
         self.elapsed_time += dt
-        if self.elapsed_time >= self.DISPLAY_DURATION:
-            self._finish()
 
     def draw(self, renderer: Renderer, dt: float) -> None:
         """Draw black background with centered text."""
@@ -53,4 +53,6 @@ class GameOverState(State[WerewolfState, WerewolfTransitionData]):
     def _finish(self) -> None:
         """Return to the main menu."""
         self.done = True
-        self.next_state = WerewolfState.MAIN_MENU
+        self.transition_data.fade_target_state = WerewolfState.CREDITS
+        self.transition_data.previous_state_reference = self
+        self.next_state = WerewolfState.FADE_TRANSITION
