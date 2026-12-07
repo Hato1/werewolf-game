@@ -292,6 +292,10 @@ class GLRenderer:
         self._lit_framebuffer.clear()
         self.draw_lit()
         self.draw_unlit()
+        # Bind the window framebuffer explicitly before presenting. ModernGL 6 does not
+        # reliably restore it after the offscreen passes, which leaves the window black
+        # on macOS even though the screen texture contains the rendered frame.
+        self.ctx.screen.use()
         self.ctx.present(self._screen_texture)
         self._time += dt
 

@@ -26,7 +26,7 @@ uniform vec3 ambient_light;
 uniform float Time;
 
 in vec2 uvs;
-out vec4 f_color;
+layout (location = 0) out vec4 f_color;
 
 float remap(float value, float min1, float max1, float min2, float max2) {
   return min2 + (value - min1) * (max2 - min2) / (max1 - min1);

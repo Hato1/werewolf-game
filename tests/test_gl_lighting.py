@@ -1,5 +1,7 @@
 """Tests for the CPU-side lighting state used by the OpenGL renderer."""
 
+import re
+
 import pytest
 
 from my_game.core.gl_renderer import (
@@ -9,6 +11,7 @@ from my_game.core.gl_renderer import (
     _screen_to_normalised,
     _unit_direction,
 )
+from my_game.werewolf.assets import Shaders
 
 
 def test_screen_coordinates_are_normalised_for_the_main_light() -> None:
@@ -65,3 +68,30 @@ def test_lighting_reset_restores_defaults() -> None:
     assert lighting.point_lights[2].radius == 0.0
     assert lighting.point_lights[2].flicker == 0.25
     assert len(lighting.point_light_position_radius_values) == 6
+
+
+def _shader_declarations(source: str, keyword: str) -> list[str]:
+    return re.findall(rf"^\s*(?:layout\s*\([^)]*\)\s*)?{keyword}\s+\w+[^;]*;", source, re.MULTILINE)
+
+
+@pytest.mark.parametrize("shader", [Shaders.STANDARD_VERT, Shaders.OUTLINE_VERT])
+def test_vertex_shader_attributes_have_explicit_locations(shader: Shaders) -> None:
+    """ModernGL 6 matches vertex data by explicit layout location, not by name."""
+    declarations = _shader_declarations(shader.load(), "in")
+
+    assert declarations
+    for declaration in declarations:
+        assert "layout" in declaration, f"{shader.value} is missing an explicit attribute location: {declaration!r}"
+
+
+@pytest.mark.parametrize(
+    "shader",
+    [Shaders.POINT_LIGHTS_FRAG, Shaders.UNLIT_FRAG, Shaders.LIT_FRAG, Shaders.OUTLINE_FRAG],
+)
+def test_fragment_shader_outputs_have_explicit_locations(shader: Shaders) -> None:
+    """ModernGL 6 matches fragment outputs by explicit layout location."""
+    declarations = _shader_declarations(shader.load(), "out")
+
+    assert declarations
+    for declaration in declarations:
+        assert "layout" in declaration, f"{shader.value} is missing an explicit output location: {declaration!r}"
