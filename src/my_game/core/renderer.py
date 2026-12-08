@@ -88,6 +88,7 @@ class Renderer:
         self.scale_factor = scale_factor
         self.input_manager = input_manager
         self.fullscreen = fullscreen
+        self.icon = icon
 
         pg.init()
 
@@ -114,6 +115,25 @@ class Renderer:
         screen = pg.display.set_mode(scaled_screen_size, self.options)
         return screen
 
+    def _recreate_display(self, *, open_gl: bool) -> None:
+        """Recreate the window and its renderer with the current options."""
+        if self.gl_renderer is not None:
+            self.gl_renderer.release()
+            self.gl_renderer = None
+
+        # OpenGL attributes only reliably apply to a fresh display. Recreating the
+        # display also avoids leaving stale drawables behind when switching modes.
+        pg.display.quit()
+        pg.display.init()
+        if open_gl:
+            set_opengl_flags()
+        if self.icon:
+            pg.display.set_icon(self.icon)
+
+        self.screen = self.make_screen()
+        if open_gl:
+            self.gl_renderer = GLRenderer()
+
     def toggle_fullscreen(self) -> None:
         """Toggle fullscreen mode."""
         self.fullscreen = not self.fullscreen
@@ -139,18 +159,23 @@ class Renderer:
                 return
 
         self.scale_factor = scale_factor
-        # The window may recreate its OpenGL context when the display mode changes.
-        # Release the old context first so ModernGL cannot reuse stale GPU resources.
         had_gl_renderer = self.gl_renderer is not None
-        if self.gl_renderer is not None:
-            self.gl_renderer.release()
-            self.gl_renderer = None
-        # new_width = SCREEN_SIZE[0] * scale_factor
-        # new_height = SCREEN_SIZE[1] * scale_factor
-        self.screen = self.make_screen()
+        self._recreate_display(open_gl=had_gl_renderer)
         self.input_manager.set_screen_scale_factor(scale_factor)
-        if had_gl_renderer:
-            self.gl_renderer = GLRenderer()
+
+    def set_lighting(self, *, enabled: bool) -> None:
+        """Switch between the OpenGL and software renderers without restarting."""
+        if sys.platform == "emscripten":
+            return
+        if (self.gl_renderer is not None) == enabled:
+            return
+
+        if enabled:
+            self.options |= pg.OPENGL | pg.DOUBLEBUF
+        else:
+            self.options &= ~(pg.OPENGL | pg.DOUBLEBUF)
+
+        self._recreate_display(open_gl=enabled)
 
     def fill(self, color: pg.Color | str) -> None:
         self.surface.fill(color)
@@ -159,13 +184,15 @@ class Renderer:
 
     def update(self, dt: float) -> None:
         """Present the current frame."""
+        if self.gl_renderer:
+            self.gl_renderer.update(dt)
+            pg.display.flip()
+            return
+
         surf = self.surface.copy()
         surf = pg.transform.scale_by(surf, self.scale_factor)
         self.screen.blit(surf, (0, 0))
-        if self.gl_renderer:
-            self.gl_renderer.update(dt)
-        else:
-            pg.display.update()
+        pg.display.update()
         pg.display.flip()
 
     def __call__(

@@ -28,13 +28,53 @@ def test_set_scale_factor_releases_and_recreates_gl_renderer(monkeypatch) -> Non
         events.append("screen")
         return pg.Surface((960, 540))
 
+    monkeypatch.setattr(pg.display, "quit", lambda: events.append("quit"))
+    monkeypatch.setattr(pg.display, "init", lambda: events.append("init"))
     monkeypatch.setattr(renderer, "make_screen", make_screen)
     monkeypatch.setattr("my_game.core.renderer.GLRenderer", ReplacementGLRenderer)
 
     renderer.set_scale_factor(2)
 
-    assert events == ["release", "screen", "create"]
+    assert events == ["release", "quit", "init", "screen", "create"]
     assert isinstance(renderer.gl_renderer, ReplacementGLRenderer)
+
+
+def test_set_lighting_switches_renderers_without_restart(monkeypatch) -> None:
+    renderer = Renderer(input_manager=InputManager(Enum), open_gl=False, scale_factor=1, fullscreen=False)
+    events: list[str] = []
+
+    class ReplacementGLRenderer:
+        def __init__(self) -> None:
+            events.append("create")
+
+        def release(self) -> None:
+            events.append("release")
+
+    def make_screen() -> pg.Surface:
+        events.append("screen")
+        return pg.Surface((480, 270))
+
+    def set_opengl_flags() -> None:
+        events.append("flags")
+
+    monkeypatch.setattr(pg.display, "quit", lambda: events.append("quit"))
+    monkeypatch.setattr(pg.display, "init", lambda: events.append("init"))
+    monkeypatch.setattr(renderer, "make_screen", make_screen)
+    monkeypatch.setattr("my_game.core.renderer.set_opengl_flags", set_opengl_flags)
+    monkeypatch.setattr("my_game.core.renderer.GLRenderer", ReplacementGLRenderer)
+
+    renderer.set_lighting(enabled=True)
+
+    assert events == ["quit", "init", "flags", "screen", "create"]
+    assert renderer.gl_renderer is not None
+    assert renderer.options & pg.OPENGL
+
+    events.clear()
+    renderer.set_lighting(enabled=False)
+
+    assert events == ["release", "quit", "init", "screen"]
+    assert renderer.gl_renderer is None
+    assert not renderer.options & pg.OPENGL
 
 
 def test_gl_renderer_binds_screen_before_presenting() -> None:

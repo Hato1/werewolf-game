@@ -146,6 +146,9 @@ class GLRenderer:
         self.ctx.blend("src_alpha", "one_minus_src_alpha")
 
         self._display_size = pg.display.get_window_size()
+        # The default framebuffer size cannot be queried and may retain the size
+        # from the initial window if the display mode was recreated.
+        self.ctx.screen.size = self._display_size
         self._time = 0.0
         self.lighting = LightingState()
 
