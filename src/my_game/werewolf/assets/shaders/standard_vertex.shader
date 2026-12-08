@@ -1,7 +1,7 @@
 #version 330 core
 
-in vec2 vert;
-in vec2 texcoord;
+layout (location = 0) in vec2 vert;
+layout (location = 1) in vec2 texcoord;
 out vec2 uvs;
 
 void main() {

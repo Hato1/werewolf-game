@@ -272,7 +272,7 @@ class StateManager[StateKey: Hashable, Payload: TransitionData]:
             dt = self.clock.tick(self.fps) / 1000.0
             self.handle_events()
             self.update(dt)
-            self.renderer.update()
+            self.renderer.update(dt)
             await asyncio.sleep(0)
 
             if self.show_fps:

@@ -277,7 +277,11 @@ class MainMenu(State[WerewolfState, WerewolfTransitionData]):
             moon_depth = 4.0
             if depth == moon_depth:
                 if renderer.gl_renderer is not None:
-                    renderer.gl_renderer.set_main_light_position(0.66, 0.1, 1)
+                    renderer.gl_renderer.set_main_light_position(
+                        int(SCREEN_SIZE[0] * 0.66),
+                        int(SCREEN_SIZE[1] * 0.1),
+                        1,
+                    )
                     renderer.gl_renderer.set_main_light_intensity(0.01)
 
         renderer(self.clouds, self.clouds_rect)

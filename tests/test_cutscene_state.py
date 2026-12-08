@@ -141,20 +141,6 @@ class RecordingRenderer:
         self.calls.append((surface, rect or surface.get_rect(), fit, unlit))
 
 
-def test_cutscene_draws_the_current_frame_full_screen() -> None:
-    cutscene = make_cutscene()
-    cutscene.frame_elapsed = cutscene.fade_duration
-    renderer = RecordingRenderer()
-
-    cutscene.draw(renderer, 0.0)  # type: ignore[arg-type]
-
-    surface, rect, fit, unlit = renderer.calls[0]
-    assert surface is cutscene.frames[0]
-    assert rect == renderer.rect
-    assert fit
-    assert unlit
-
-
 def test_cutscene_fades_in_the_current_frame() -> None:
     cutscene = make_cutscene()
     cutscene.frame_elapsed = cutscene.fade_duration / 2

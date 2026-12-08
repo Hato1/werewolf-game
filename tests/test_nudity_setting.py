@@ -89,7 +89,7 @@ def test_options_menu_exposes_nudity_switch_and_persists_it(
 
     assert button.value == "on"
 
-    button.cycle_next(menu.need_restart)
+    button.cycle_next()
 
     assert button.value == "off"
     assert menu.settings.nudity is False

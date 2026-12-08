@@ -97,6 +97,8 @@ class NamedPointData:
     light_intensity: float = 1  # color multiplier
     light_flicker_intensity: float = 0.1  # from 0 - 1. higher flickers more strongly
     light_radius: float = 0.5  # radius of the 3d sphere of the light's influence.
+    # Treat the main light's position as a direction vector instead of a location.
+    light_directional: bool = False
 
 
 @dataclass(frozen=True)

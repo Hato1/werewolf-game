@@ -13,7 +13,7 @@ uniform bool static_direction;
 uniform bool ignore_distance;
 
 in vec2 uvs;
-out vec4 f_color;
+layout (location = 0) out vec4 f_color;
 
 void main() {
     vec2 sample_dir = vec2(-screen_size.y, -screen_size.y);

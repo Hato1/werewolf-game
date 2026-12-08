@@ -1,31 +1,32 @@
 #version 330 core
 
-uniform sampler2D tex;
+uniform sampler2D albedo;
 uniform sampler2D mask;
 uniform sampler2D normals;
 
 
 uniform bool ignore_mask;
 uniform vec3 main_light_position;
+uniform bool main_light_directional;
 uniform vec2 screen_size;
-uniform float sample_count;
-uniform float px_per_sample;
+uniform float main_light_sample_count;
+uniform float main_light_pixel_per_sample;
 uniform float main_light_intensity;
-uniform float light_size;
-uniform bool ignore_distance;
+uniform float main_light_radius;
+uniform bool main_light_ignore_distance;
 
 
 //you get 6 point lights and you'll like it!
-uniform vec4 light_position_radius[6];
-uniform vec4 light_color_intensity[6];
-uniform float light_flicker_intensity[6];
+uniform vec4 point_light_position_radius[6];
+uniform vec4 point_light_color_intensity[6];
+uniform float point_light_flicker_intensity[6];
 
 uniform vec3 ambient_light;
 
 uniform float Time;
 
 in vec2 uvs;
-out vec4 f_color;
+layout (location = 0) out vec4 f_color;
 
 float remap(float value, float min1, float max1, float min2, float max2) {
   return min2 + (value - min1) * (max2 - min2) / (max1 - min1);
@@ -68,42 +69,45 @@ float evaluate_flicker(float light_intensity, float flicker_amount, int index){
 
 vec3 main_light()
 {
-  vec2 deltaTexCoord = (uvs - main_light_position.xy);
-  if(main_light_position.z <= 0)
-    deltaTexCoord = main_light_position.xy;
-  deltaTexCoord *= 1.0f / sample_count * px_per_sample;
-  vec3 color = vec3(0,0,0);
+
+  vec2 deltaTexCoord = (uvs - main_light_position.rg);
+  if(main_light_directional)
+    deltaTexCoord = main_light_position.rg;
+  float _px = 1.0;
+  float _samples = 128;
+  deltaTexCoord *= 1.0f / main_light_sample_count * main_light_pixel_per_sample;
+  vec3 c = vec3(0,0,0);
 
   float illuminationDecay = 1.0f;
   float Decay = 0.99;
-    float distance = distance(uvs, main_light_position.xy);
+    float distance = distance(uvs, main_light_position.rg);
 
   float Weight = 1.0;
-    if(!ignore_distance)
-        Weight = clamp(1 - ((distance)/light_size), 0, 1);
+    if(!main_light_ignore_distance)
+        Weight = clamp(1 - ((distance)/main_light_radius), 0, 1);
   vec2 texCoord = uvs;
 
 
-  for (int i = 0; i < sample_count; i++)
+  for (int i = 0; i < main_light_sample_count; i++)
   {
     texCoord -= deltaTexCoord;
-    vec3 sample = texture(mask, texCoord).xyz;
+    vec3 sample = texture(mask, texCoord).rgb;
     sample *= illuminationDecay * Weight;
-    color += sample;
+    c += sample;
     illuminationDecay *= Decay;
   }
-  return (color * main_light_intensity);
+  return (c * main_light_intensity);
 }
 
 vec3 process_light(int index, vec2 uvs){
-    if(light_position_radius[index].a <= 0)
+    if(point_light_position_radius[index].a <= 0)
         return vec3(0,0,0);
 
-    vec3 light_pos = light_position_radius[index].rgb;
-    float light_radius = light_position_radius[index].a;
-    vec3 _light_color = light_color_intensity[index].rgb;
-    float light_intensity = light_color_intensity[index].a;
-    float flicker = light_flicker_intensity[index];
+    vec3 light_pos = point_light_position_radius[index].rgb;
+    float light_radius = point_light_position_radius[index].a;
+    vec3 _light_color = point_light_color_intensity[index].rgb;
+    float light_intensity = point_light_color_intensity[index].a;
+    float flicker = point_light_flicker_intensity[index];
 
 
     float aspect = screen_size.y/ screen_size.x;
@@ -138,18 +142,21 @@ vec3 process_light(int index, vec2 uvs){
 
 void main() {
     vec3 light_color = vec3(1, 0.75, 0.45);
-    vec3 sample_base = texture(tex,uvs).rgb;
+    vec4 sample_base = texture(albedo,uvs);
     vec3 light_samples = vec3(0,0,0);
     float light_mask = 0;
-    for(int i = 0; i < light_color_intensity.length(); i++){
+    for(int i = 0; i < point_light_color_intensity.length(); i++){
         vec3 light = process_light(i, uvs);
         light_samples += light;
         light_mask += light.x + light.y + light.z;
     }
-    vec3 sample_total = sample_base + (light_samples) + main_light();
+    vec3 sample_total = sample_base.rgb +
+    main_light()+(light_samples);
 
-    bool show_normals = true;
-    //if(!ignore_distance)
-    //  sample_total = texture(normals,uvs).rgb;
-    f_color = vec4(sample_total.r , sample_total.g , sample_total.b , 1.0);
+    if(!main_light_ignore_distance){
+      f_color = vec4(sample_total.r,sample_total.g,sample_total.b, 1.0);
+    }
+    else{
+      f_color = vec4(sample_total.r , sample_total.g , sample_total.b , 1.0);
+    }
 }

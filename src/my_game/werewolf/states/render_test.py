@@ -2,7 +2,6 @@ from enum import Enum
 
 import pygame as pg
 
-from my_game.core.gl_renderer import GLRenderer
 from my_game.core.input_manager import InputState
 from my_game.core.renderer import Renderer
 from my_game.core.state_manager import State
@@ -52,11 +51,10 @@ class RenderTest(State[WerewolfState, WerewolfTransitionData]):
         # super().draw(renderer, dt)
         if self.renderer is None:
             self.i_hate_python = renderer
-        renderer(self.background, renderer.rect, fit=True)
-        renderer(self.light_mask, self.light_mask.get_rect(), to_mask=True, fit=True)
-        renderer(self.normal_map, self.normal_map.get_rect(), to_normal=True, fit=True)
+        renderer(self.background, renderer.rect)
+        renderer(self.light_mask, self.light_mask.get_rect(), to_mask=True)
+        renderer(self.normal_map, self.normal_map.get_rect(), to_normal=True)
         renderer(self.prompt, self.prompt_rect, unlit=True)
-        GLRenderer.light_z = self.light_z
 
     def handle_event(self, actions: set[Enum], event: pg.Event) -> None:
         if Action.UI_CANCEL in actions:
@@ -99,10 +97,9 @@ class RenderTest(State[WerewolfState, WerewolfTransitionData]):
             (mouse_x / self.renderer.gl_renderer.lit_surface.size[0]),
             (mouse_y / self.renderer.gl_renderer.lit_surface.size[1]),
         )
-        self.renderer.gl_renderer.set_light_position(
-            self.editing_light_index, mouse_position_on_screen[0], mouse_position_on_screen[1], self.light_z
-        )
-        self.renderer.gl_renderer.set_light_radius(self.editing_light_index, 0.5)
+        light = self.renderer.gl_renderer.lighting.point_lights[self.editing_light_index]
+        light.position = (mouse_position_on_screen[0], mouse_position_on_screen[1], self.light_z)
+        light.radius = 0.5
 
     def update(self, dt: float, input_state: InputState) -> None:
         # move mouse z position

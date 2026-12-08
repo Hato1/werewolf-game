@@ -88,6 +88,7 @@ class Renderer:
         self.scale_factor = scale_factor
         self.input_manager = input_manager
         self.fullscreen = fullscreen
+        self.icon = icon
 
         pg.init()
 
@@ -114,6 +115,25 @@ class Renderer:
         screen = pg.display.set_mode(scaled_screen_size, self.options)
         return screen
 
+    def _recreate_display(self, *, open_gl: bool) -> None:
+        """Recreate the window and its renderer with the current options."""
+        if self.gl_renderer is not None:
+            self.gl_renderer.release()
+            self.gl_renderer = None
+
+        # OpenGL attributes only reliably apply to a fresh display. Recreating the
+        # display also avoids leaving stale drawables behind when switching modes.
+        pg.display.quit()
+        pg.display.init()
+        if open_gl:
+            set_opengl_flags()
+        if self.icon:
+            pg.display.set_icon(self.icon)
+
+        self.screen = self.make_screen()
+        if open_gl:
+            self.gl_renderer = GLRenderer()
+
     def toggle_fullscreen(self) -> None:
         """Toggle fullscreen mode."""
         self.fullscreen = not self.fullscreen
@@ -139,42 +159,47 @@ class Renderer:
                 return
 
         self.scale_factor = scale_factor
-        new_width = SCREEN_SIZE[0] * scale_factor
-        new_height = SCREEN_SIZE[1] * scale_factor
-        self.screen = self.make_screen()
+        had_gl_renderer = self.gl_renderer is not None
+        self._recreate_display(open_gl=had_gl_renderer)
         self.input_manager.set_screen_scale_factor(scale_factor)
-        if self.gl_renderer is not None:
-            # Recreate GLRenderer and set viewport to known size
-            self.gl_renderer = GLRenderer()
-            # Explicitly set viewport with calculated dimensions
-            self.gl_renderer.ctx.viewport = (0, 0, new_width, new_height)
+
+    def set_lighting(self, *, enabled: bool) -> None:
+        """Switch between the OpenGL and software renderers without restarting."""
+        if sys.platform == "emscripten":
+            return
+        if (self.gl_renderer is not None) == enabled:
+            return
+
+        if enabled:
+            self.options |= pg.OPENGL | pg.DOUBLEBUF
+        else:
+            self.options &= ~(pg.OPENGL | pg.DOUBLEBUF)
+
+        self._recreate_display(open_gl=enabled)
 
     def fill(self, color: pg.Color | str) -> None:
         self.surface.fill(color)
         if self.gl_renderer is not None:
             self.gl_renderer.blit_to_lit(self.surface, self.rect)
 
-    def fit(self, surface: pg.Surface) -> pg.Surface:
-        if self.gl_renderer is not None:
-            return self.gl_renderer.resize_surface_to_fit(surface)
-        return pg.transform.scale(surface, self.surface.get_size())
+    def update(self, dt: float) -> None:
+        """Present the current frame."""
+        if self.gl_renderer:
+            self.gl_renderer.update(dt)
+            pg.display.flip()
+            return
 
-    def update(self) -> None:
         surf = self.surface.copy()
         surf = pg.transform.scale_by(surf, self.scale_factor)
         self.screen.blit(surf, (0, 0))
-        if self.gl_renderer:
-            self.gl_renderer.update()
-        else:
-            pg.display.update()
+        pg.display.update()
         pg.display.flip()
 
-    def __call__(  # noqa: PLR0913
+    def __call__(
         self,
         surface: pg.Surface,
         rect: pg.Rect | None = None,
         *,
-        fit: bool = False,
         unlit: bool = False,
         to_normal: bool = False,
         to_mask: bool = False,
@@ -185,15 +210,12 @@ class Renderer:
             surface (pg.Surface): The surface to draw.
             rect (pg.Rect | None): The target rectangle. If None, uses the surface's rect.
             unlit (bool): If True, draws to the unlit buffer when using GLRenderer.
-            fit (bool): If True, scales the surface to fit the target rectangle.
             to_normal (bool): If True, draws to the normal buffer when using GLRenderer.
             to_mask (bool): If True, draws to the mask buffer when using GLRenderer.
         """
         if sum([to_normal, to_mask, unlit]) > 1:
             raise ValueError("Only one of to_normal, to_mask, or unlit can be True at a time.")
 
-        if fit:
-            surface = self.fit(surface)
         target_rect = rect if rect is not None else surface.get_rect()
 
         if self.gl_renderer is None:
@@ -207,10 +229,6 @@ class Renderer:
             self.gl_renderer.blit_to_unlit(surface, target_rect)
         else:
             self.gl_renderer.blit_to_lit(surface, target_rect)
-        # reminder about drawing to the outlined layer!
-        # use self.gl_renderer.queue_outline_render_object(self.gl_renderer.create_outline_render_object(surface, intensity,z_index, offset, pixel_size))
-        # to draw a surface at a position with outline, z index, and other variables
-        # the queue is cleared every frame so you need to queue the render object each frame!
 
 
 class DummyRenderer(Renderer):

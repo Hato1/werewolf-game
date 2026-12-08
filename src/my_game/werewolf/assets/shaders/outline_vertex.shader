@@ -1,10 +1,10 @@
 #version 330 core
 
-in vec2 vert;
-in vec2 offset;
-in vec2 scale;
-in vec2 texcoord;
-in float outline_amount;
+layout (location = 0) in vec2 vert;
+layout (location = 1) in vec2 offset;
+layout (location = 2) in vec2 scale;
+layout (location = 3) in vec2 texcoord;
+layout (location = 4) in float outline_amount;
 out vec2 uvs;
 out float outline_intensity;
 
