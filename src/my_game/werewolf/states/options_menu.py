@@ -72,11 +72,13 @@ class SelectorButton:
         options: Sequence[str | int],
         callback: Callable | None = None,
         value_suffix: str = "",
+        settings_key: str | None = None,
     ):
         self.pos_key = (0, 0)
         self.pos_value = (self.MENU_BUTTON_OPTION_X, 0)
 
         self.name = name
+        self.settings_key = settings_key or name.replace(" ", "_")
         self.options = options
         self.selected_index: int = 0
         self.callback = callback
@@ -180,7 +182,11 @@ class OptionsMenu(State[WerewolfState, WerewolfTransitionData]):
             self.add_button("fullscreen", callback=self._on_fullscreen_change)
             self.add_button("resolution scale", get_available_scales(), callback=self._on_resolution_scale_change)
 
-        self.add_button("lighting", callback=self._on_lighting_change)
+        self.add_button(
+            "fancy lighting",
+            callback=self._on_lighting_change,
+            settings_key="lighting",
+        )
         self.buttons.append(ExitButton())
 
         self.highlighted_button_index = 0
@@ -230,12 +236,14 @@ class OptionsMenu(State[WerewolfState, WerewolfTransitionData]):
         *,
         callback: Callable | None = None,
         value_suffix: str = "",
+        settings_key: str | None = None,
     ) -> None:
         button = SelectorButton(
             text,
             options=options,
             callback=callback,
             value_suffix=value_suffix,
+            settings_key=settings_key,
         )
         self.buttons.append(button)
 
@@ -258,7 +266,7 @@ class OptionsMenu(State[WerewolfState, WerewolfTransitionData]):
                     value = True
                 elif value == "off":
                     value = False
-                setattr(self.settings, button.name.replace(" ", "_"), value)
+                setattr(self.settings, button.settings_key, value)
 
         self.settings.to_persistent_storage()
 
@@ -268,7 +276,7 @@ class OptionsMenu(State[WerewolfState, WerewolfTransitionData]):
 
         for button in self.buttons:
             if isinstance(button, SelectorButton):
-                value = getattr(self.settings, button.name.replace(" ", "_"), None)
+                value = getattr(self.settings, button.settings_key, None)
                 if value is not None:
                     if isinstance(value, bool):
                         value = "on" if value else "off"

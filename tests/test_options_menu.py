@@ -27,7 +27,9 @@ def test_lighting_option_switches_renderer_without_restart(
     from my_game.werewolf.states.options_menu import OptionsMenu, SelectorButton
 
     menu = OptionsMenu()
-    button = next(button for button in menu.buttons if isinstance(button, SelectorButton) and button.name == "lighting")
+    button = next(
+        button for button in menu.buttons if isinstance(button, SelectorButton) and button.settings_key == "lighting"
+    )
 
     class FakeRenderer:
         def __init__(self) -> None:
