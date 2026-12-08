@@ -171,6 +171,10 @@ class StateManager[StateKey: Hashable, Payload: TransitionData]:
             fullscreen=settings.fullscreen,
             icon=Images.TEMEREV_ICON.load(),
         )
+        if sys.platform == "emscripten" and self.renderer.gl_renderer is not None:
+            # WebGL is required for presentation; the setting only controls
+            # whether the expensive lit pass runs.
+            self.renderer.set_lighting(enabled=settings.lighting)
         self._fade_surface = pg.Surface(self.renderer.rect.size, pg.SRCALPHA)
         self._fade_in_duration = 0.0
         self._fade_in_elapsed = 0.0

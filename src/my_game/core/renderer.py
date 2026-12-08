@@ -180,6 +180,10 @@ class Renderer:
     def set_lighting(self, *, enabled: bool) -> None:
         """Switch between the OpenGL and software renderers without restarting."""
         if sys.platform == "emscripten":
+            # The browser always needs WebGL for presentation, but the expensive
+            # lit pass can still be disabled independently.
+            if self.gl_renderer is not None:
+                self.gl_renderer.set_lighting_enabled(enabled=enabled)
             return
         if (self.gl_renderer is not None) == enabled:
             return

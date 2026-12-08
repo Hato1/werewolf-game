@@ -25,7 +25,7 @@ def _normalise_volume(value: Any) -> int:
 class Settings:
     """Represents the overall settings for the options menu."""
 
-    lighting: bool = field(default_factory=lambda: sys.platform != "emscripten")
+    lighting: bool = True
     fullscreen: bool = False
     resolution_scale: int = field(default_factory=suggest_resolution_scale)
     sound_effects_volume: int = 100

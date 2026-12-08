@@ -81,6 +81,23 @@ def test_set_lighting_switches_renderers_without_restart(monkeypatch) -> None:
     assert not renderer.options & pg.OPENGL
 
 
+def test_web_set_lighting_toggles_the_lit_pass(monkeypatch: pytest.MonkeyPatch) -> None:
+    renderer = Renderer(input_manager=InputManager(Enum), open_gl=False, scale_factor=1, fullscreen=False)
+    calls: list[bool] = []
+
+    class FakeGLRenderer:
+        def set_lighting_enabled(self, *, enabled: bool) -> None:
+            calls.append(enabled)
+
+    renderer.gl_renderer = cast(GLRenderer, FakeGLRenderer())
+    monkeypatch.setattr(renderer_module.sys, "platform", "emscripten")
+
+    renderer.set_lighting(enabled=False)
+    renderer.set_lighting(enabled=True)
+
+    assert calls == [False, True]
+
+
 def test_gl_renderer_draws_directly_to_the_window_framebuffer() -> None:
     """The unlit pass renders to the window, then the frame is ended."""
     events: list[str] = []
