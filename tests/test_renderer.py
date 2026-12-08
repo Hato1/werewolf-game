@@ -14,35 +14,6 @@ from my_game.core.input_manager import InputManager
 from my_game.core.renderer import Renderer
 
 
-def test_set_scale_factor_can_recreate_the_window(monkeypatch) -> None:
-    renderer = Renderer(input_manager=InputManager(Enum), open_gl=False, scale_factor=1, fullscreen=False)
-    events: list[str] = []
-
-    class FakeGLRenderer:
-        def release(self) -> None:
-            events.append("release")
-
-    class ReplacementGLRenderer:
-        def __init__(self) -> None:
-            events.append("create")
-
-    renderer.gl_renderer = cast(GLRenderer, FakeGLRenderer())
-
-    def make_screen() -> pg.Surface:
-        events.append("screen")
-        return pg.Surface((960, 540))
-
-    monkeypatch.setattr(pg.display, "quit", lambda: events.append("quit"))
-    monkeypatch.setattr(pg.display, "init", lambda: events.append("init"))
-    monkeypatch.setattr(renderer, "make_screen", make_screen)
-    monkeypatch.setattr("my_game.core.renderer.GLRenderer", ReplacementGLRenderer)
-
-    renderer.set_scale_factor(2, recreate_window=True)
-
-    assert events == ["release", "quit", "init", "screen", "create"]
-    assert isinstance(renderer.gl_renderer, ReplacementGLRenderer)
-
-
 def test_set_scale_factor_resizes_without_recreating_the_window(monkeypatch) -> None:
     renderer = Renderer(input_manager=InputManager(Enum), open_gl=False, scale_factor=1, fullscreen=False)
     events: list[object] = []
@@ -51,8 +22,12 @@ def test_set_scale_factor_resizes_without_recreating_the_window(monkeypatch) -> 
         def has_current_context(self) -> bool:
             return True
 
-        def resize_display(self, size: tuple[int, int]) -> None:
-            events.append(("resize", size))
+        def release(self) -> None:
+            events.append("release")
+
+    class ReplacementGLRenderer:
+        def __init__(self) -> None:
+            events.append("create")
 
     def make_screen() -> pg.Surface:
         events.append("screen")
@@ -60,14 +35,48 @@ def test_set_scale_factor_resizes_without_recreating_the_window(monkeypatch) -> 
 
     renderer.gl_renderer = cast(GLRenderer, FakeGLRenderer())
     monkeypatch.setattr(renderer, "make_screen", make_screen)
-    monkeypatch.setattr(pg.display, "get_window_size", lambda: (960, 540))
+    monkeypatch.setattr("my_game.core.renderer.GLRenderer", ReplacementGLRenderer)
     monkeypatch.setattr(pg.display, "quit", lambda: pytest.fail("The window must stay open."))
     monkeypatch.setattr(pg.display, "init", lambda: pytest.fail("The window must stay open."))
     monkeypatch.setattr(renderer.input_manager, "refresh_mouse_scale", lambda: events.append("scale"))
 
     renderer.set_scale_factor(2)
 
-    assert events == ["screen", ("resize", (960, 540)), "scale"]
+    assert events == ["screen", "release", "create", "scale"]
+
+
+def test_toggle_fullscreen_resizes_without_recreating_the_window(monkeypatch) -> None:
+    renderer = Renderer(input_manager=InputManager(Enum), open_gl=False, scale_factor=1, fullscreen=False)
+    events: list[object] = []
+
+    class FakeGLRenderer:
+        def has_current_context(self) -> bool:
+            return True
+
+        def release(self) -> None:
+            events.append("release")
+
+    class ReplacementGLRenderer:
+        def __init__(self) -> None:
+            events.append("create")
+
+    def make_screen() -> pg.Surface:
+        events.append("screen")
+        return pg.Surface((960, 540))
+
+    renderer.gl_renderer = cast(GLRenderer, FakeGLRenderer())
+    monkeypatch.setattr(renderer_module, "get_available_scales", lambda: [1, 2])
+    monkeypatch.setattr(renderer, "make_screen", make_screen)
+    monkeypatch.setattr("my_game.core.renderer.GLRenderer", ReplacementGLRenderer)
+    monkeypatch.setattr(pg.display, "quit", lambda: pytest.fail("The window must stay open."))
+    monkeypatch.setattr(pg.display, "init", lambda: pytest.fail("The window must stay open."))
+    monkeypatch.setattr(renderer.input_manager, "refresh_mouse_scale", lambda: events.append("scale"))
+
+    renderer.toggle_fullscreen()
+
+    assert events == ["screen", "release", "create", "scale"]
+    assert renderer.fullscreen
+    assert renderer.scale_factor == 2
 
 
 def test_set_lighting_switches_renderers_without_restart(monkeypatch) -> None:

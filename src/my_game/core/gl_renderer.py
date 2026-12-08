@@ -301,30 +301,6 @@ class GLRenderer:
         """Return whether this renderer's context is still the current one."""
         return moderngl.get_context() is self.ctx
 
-    def resize_display(self, size: tuple[int, int]) -> None:
-        """Resize the display-sized resources without recreating the window."""
-        if size == self._display_size:
-            return
-
-        self.ctx.release(self._lit_pipeline)
-        self.ctx.release(self._unlit_pipeline)
-        self.ctx.release(self._lit_screen_sampler)
-        self.ctx.release(self._lit_framebuffer)
-        self.ctx.release(self._lit_screen_texture)
-
-        self._display_size = size
-        self.ctx.screen.size = size
-
-        self._lit_screen_texture = self.ctx.texture(size, "rgba8unorm")
-        self._lit_framebuffer = self.ctx.framebuffer([self._lit_screen_texture])
-        self._lit_framebuffer.clear_color = (0.0, 0.0, 0.0, 1.0)
-        self._lit_screen_sampler = self.ctx.sampler(
-            self._lit_screen_texture,
-            min_filter="nearest",
-            mag_filter="nearest",
-        )
-        self._create_pipelines()
-
     def blit_to_lit(self, surface: pg.Surface, rect: pg.Rect) -> None:
         """Draw a surface into the lit pass."""
         self.lit_surface.blit(surface, rect)
