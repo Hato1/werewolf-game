@@ -8,6 +8,7 @@ import pytest
 
 from my_game.core.renderer import Renderer
 from my_game.werewolf import settings as settings_module
+from my_game.werewolf.inputs import Action
 from my_game.werewolf.settings import Settings
 
 
@@ -49,3 +50,42 @@ def test_lighting_option_switches_renderer_without_restart(
     assert button.value == "Off"
     assert menu.settings.lighting is False
     assert Settings.from_persistent_storage().lighting is False
+
+
+def test_mouse_hover_and_selection_box_click(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    use_settings_file(monkeypatch, tmp_path)
+    pg.init()
+    pg.display.set_mode((1, 1))
+
+    from my_game.werewolf.states.options_menu import OptionsMenu, SelectorButton
+
+    menu = OptionsMenu()
+
+    class FakeRenderer:
+        gl_renderer = None
+
+        def __call__(self, surface: pg.Surface, rect: pg.Rect | None = None, **kwargs: object) -> None:
+            pass
+
+    menu.draw(cast(Renderer, FakeRenderer()), 0.0)
+    button = next(
+        button
+        for button in menu.buttons
+        if isinstance(button, SelectorButton) and button.settings_key == "sound_effects_volume"
+    )
+    button_index = menu.buttons.index(button)
+
+    menu.handle_event(set(), pg.event.Event(pg.MOUSEMOTION, pos=button.value_rect.center))
+    assert menu.highlighted_button_index == button_index
+
+    initial_value = button.value
+    box = menu._selection_box_rect(button)
+    menu.handle_event(
+        {Action.MOUSE_SELECT},
+        pg.event.Event(pg.MOUSEBUTTONDOWN, pos=(box.left + 2, box.centery)),
+    )
+
+    assert button.value != initial_value

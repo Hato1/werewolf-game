@@ -21,6 +21,7 @@ from my_game.werewolf.states.menu_background import ParallaxBackground
 logger = get_logger(__name__)
 VOLUME_OPTIONS = tuple(range(0, 101, 10))
 SELECTED_INDENT = 25
+SELECTION_BOX_INFLATE = (12, 6)
 
 
 def play_menu_sound() -> None:
@@ -59,9 +60,6 @@ class ExitButton:
 
     def set_pos(self, pos) -> None:
         self.pos = pos
-
-    def collidepoint(self, pos) -> bool:
-        return self.rect.collidepoint(pos)
 
 
 class SelectorButton:
@@ -145,9 +143,6 @@ class SelectorButton:
     def set_pos(self, pos) -> None:
         self.pos_key = pos
         self.pos_value = (pos[0] + self.MENU_BUTTON_OPTION_X, pos[1])
-
-    def collidepoint(self, pos) -> bool:
-        return self.key_rect.collidepoint(pos) or self.value_rect.collidepoint(pos)
 
 
 class OptionsMenu(State[WerewolfState, WerewolfTransitionData]):
@@ -329,17 +324,24 @@ class OptionsMenu(State[WerewolfState, WerewolfTransitionData]):
                 button.cycle_next()
 
     def handle_mouse(self, actions: set[Enum], event: pg.Event) -> None:
+        if event.type == pg.MOUSEMOTION:
+            hovered_index = self._button_index_at(event.pos)
+            if hovered_index is not None:
+                self.highlighted_button_index = hovered_index
+
         if Action.MOUSE_SELECT in actions:
-            for i, button in enumerate(self.buttons):
-                if button.collidepoint(event.pos):
-                    self.highlighted_button_index = i
-                    if isinstance(button, SelectorButton):
-                        button.cycle_next()
-                    if isinstance(button, ExitButton):
-                        self.done = True
-                        self.next_state = WerewolfState.MAIN_MENU
-                        self.save()
-        # TODO: Handle mouse hover to update highlighted_button_index
+            clicked_index = self._button_index_at(event.pos)
+            if clicked_index is None:
+                return
+
+            self.highlighted_button_index = clicked_index
+            button = self.buttons[clicked_index]
+            if isinstance(button, SelectorButton):
+                button.cycle_next()
+            if isinstance(button, ExitButton):
+                self.done = True
+                self.next_state = WerewolfState.MAIN_MENU
+                self.save()
 
     def handle_event(self, actions: set[Enum], event: pg.Event) -> None:
         if event.type == pg.MOUSEMOTION:
@@ -362,9 +364,20 @@ class OptionsMenu(State[WerewolfState, WerewolfTransitionData]):
 
         self._draw_selection_box(renderer)
 
+    def _selection_box_rect(self, button: SelectorButton | ExitButton) -> pg.Rect:
+        """Return the interactive/visual box for a menu row."""
+        return button.bounds.inflate(*SELECTION_BOX_INFLATE)
+
+    def _button_index_at(self, pos: tuple[int, int]) -> int | None:
+        """Return the row whose selection box contains ``pos``."""
+        for index, button in enumerate(self.buttons):
+            if self._selection_box_rect(button).collidepoint(pos):
+                return index
+        return None
+
     def _draw_selection_box(self, renderer: Renderer) -> None:
         """Draw an outline around the highlighted menu option."""
-        bounds = self.highlighted_button.bounds.inflate(12, 6)
+        bounds = self._selection_box_rect(self.highlighted_button)
         if bounds.width <= 0 or bounds.height <= 0:
             return
         box = pg.Surface(bounds.size, pg.SRCALPHA)
