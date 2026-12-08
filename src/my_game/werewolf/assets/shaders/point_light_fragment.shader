@@ -9,7 +9,7 @@ uniform bool ignore_mask;
 uniform vec3 main_light_position;
 uniform bool main_light_directional;
 uniform vec2 screen_size;
-uniform float main_light_sample_count;
+uniform int main_light_sample_count;
 uniform float main_light_pixel_per_sample;
 uniform float main_light_intensity;
 uniform float main_light_radius;
@@ -64,44 +64,41 @@ float snoise(vec2 v){
 //end public code used
 
 float evaluate_flicker(float light_intensity, float flicker_amount, int index){
-    return mix(light_intensity,light_intensity * remap(snoise(vec2(Time,index * 16.0)), -1, 1, 0, 1), flicker_amount); //
+    float noise = snoise(vec2(Time, float(index) * 16.0));
+    return mix(light_intensity, light_intensity * remap(noise, -1.0, 1.0, 0.0, 1.0), flicker_amount);
 }
 
 vec3 main_light()
 {
-
   vec2 deltaTexCoord = (uvs - main_light_position.rg);
   if(main_light_directional)
     deltaTexCoord = main_light_position.rg;
-  float _px = 1.0;
-  float _samples = 128;
-  deltaTexCoord *= 1.0f / main_light_sample_count * main_light_pixel_per_sample;
-  vec3 c = vec3(0,0,0);
+  deltaTexCoord *= 1.0 / float(main_light_sample_count) * main_light_pixel_per_sample;
+  vec3 c = vec3(0.0);
 
-  float illuminationDecay = 1.0f;
+  float illuminationDecay = 1.0;
   float Decay = 0.99;
-    float distance = distance(uvs, main_light_position.rg);
+  float light_distance = distance(uvs, main_light_position.rg);
 
   float Weight = 1.0;
-    if(!main_light_ignore_distance)
-        Weight = clamp(1 - ((distance)/main_light_radius), 0, 1);
+  if(!main_light_ignore_distance)
+    Weight = clamp(1.0 - (light_distance / main_light_radius), 0.0, 1.0);
   vec2 texCoord = uvs;
-
 
   for (int i = 0; i < main_light_sample_count; i++)
   {
     texCoord -= deltaTexCoord;
-    vec3 sample = texture(mask, texCoord).rgb;
-    sample *= illuminationDecay * Weight;
-    c += sample;
+    vec3 light_sample = texture(mask, texCoord).rgb;
+    light_sample *= illuminationDecay * Weight;
+    c += light_sample;
     illuminationDecay *= Decay;
   }
   return (c * main_light_intensity);
 }
 
 vec3 process_light(int index, vec2 uvs){
-    if(point_light_position_radius[index].a <= 0)
-        return vec3(0,0,0);
+    if(point_light_position_radius[index].a <= 0.0)
+        return vec3(0.0);
 
     vec3 light_pos = point_light_position_radius[index].rgb;
     float light_radius = point_light_position_radius[index].a;
@@ -117,7 +114,11 @@ vec3 process_light(int index, vec2 uvs){
     corrected_uvs.x -= (light_pos.x * (aspect - 1.0));
 
     vec4 normal_sample = texture(normals, uvs);
-    vec3 sample_normals = vec3(remap(normal_sample.r, 0, 1, -1, 1), -remap(normal_sample.g, 0, 1, -1, 1), -remap(normal_sample.b, 0, 1, -1, 1));
+    vec3 sample_normals = vec3(
+        remap(normal_sample.r, 0.0, 1.0, -1.0, 1.0),
+        -remap(normal_sample.g, 0.0, 1.0, -1.0, 1.0),
+        -remap(normal_sample.b, 0.0, 1.0, -1.0, 1.0)
+    );
 
 
     vec3 world_position = vec3(
@@ -126,25 +127,24 @@ vec3 process_light(int index, vec2 uvs){
         normal_sample.a);
 
     float start_distance = distance(light_pos, world_position);
-    vec3 sample_bonus = vec3(0,0,0);
-    float weight = 1;
+    vec3 sample_bonus = vec3(0.0);
+    float weight = 1.0;
     vec3 sample_dir_to_light = normalize(light_pos - world_position);
-    float normal_influence = clamp(dot(sample_normals, sample_dir_to_light), 0, 1);
+    float normal_influence = clamp(dot(sample_normals, sample_dir_to_light), 0.0, 1.0);
 
-    if(normal_sample == vec4(0,0,0,0)){
-        normal_influence = 1;
+    if(normal_sample == vec4(0.0)){
+        normal_influence = 1.0;
         start_distance = distance(light_pos.xy, world_position.xy);
     }
 
-    float dist_weight = clamp(1 - ((start_distance)/light_radius), 0, 1);
+    float dist_weight = clamp(1.0 - (start_distance / light_radius), 0.0, 1.0);
     return _light_color * ((dist_weight * normal_influence) * evaluate_flicker(light_intensity, flicker, index));
 }
 
 void main() {
-    vec3 light_color = vec3(1, 0.75, 0.45);
     vec4 sample_base = texture(albedo,uvs);
-    vec3 light_samples = vec3(0,0,0);
-    float light_mask = 0;
+    vec3 light_samples = vec3(0.0);
+    float light_mask = 0.0;
     for(int i = 0; i < point_light_color_intensity.length(); i++){
         vec3 light = process_light(i, uvs);
         light_samples += light;

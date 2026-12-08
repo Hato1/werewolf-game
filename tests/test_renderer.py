@@ -1,10 +1,14 @@
 """Tests for renderer lifecycle management."""
 
+import platform as platform_module
 from enum import Enum
+from types import SimpleNamespace
 from typing import Any, cast
 
 import pygame as pg
+import pytest
 
+import my_game.core.renderer as renderer_module
 from my_game.core.gl_renderer import GLRenderer
 from my_game.core.input_manager import InputManager
 from my_game.core.renderer import Renderer
@@ -77,22 +81,35 @@ def test_set_lighting_switches_renderers_without_restart(monkeypatch) -> None:
     assert not renderer.options & pg.OPENGL
 
 
-def test_gl_renderer_binds_screen_before_presenting() -> None:
-    """The window framebuffer must be active when the frame is presented."""
+def test_web_set_lighting_toggles_the_lit_pass(monkeypatch: pytest.MonkeyPatch) -> None:
+    renderer = Renderer(input_manager=InputManager(Enum), open_gl=False, scale_factor=1, fullscreen=False)
+    calls: list[bool] = []
+
+    class FakeGLRenderer:
+        def set_lighting_enabled(self, *, enabled: bool) -> None:
+            calls.append(enabled)
+
+    renderer.gl_renderer = cast(GLRenderer, FakeGLRenderer())
+    monkeypatch.setattr(renderer_module.sys, "platform", "emscripten")
+
+    renderer.set_lighting(enabled=False)
+    renderer.set_lighting(enabled=True)
+
+    assert calls == [False, True]
+
+
+def test_gl_renderer_draws_directly_to_the_window_framebuffer() -> None:
+    """The unlit pass renders to the window, then the frame is ended."""
     events: list[str] = []
 
-    class FakeScreen:
-        def use(self) -> None:
-            events.append("screen.use")
-
     class FakeContext:
-        screen = FakeScreen()
+        screen = object()
 
         def start_frame(self) -> None:
             events.append("start_frame")
 
-        def present(self, texture: object) -> None:
-            events.append("present")
+        def end_frame(self) -> None:
+            events.append("end_frame")
 
     class FakeFramebuffer:
         def clear(self) -> None:
@@ -102,7 +119,6 @@ def test_gl_renderer_binds_screen_before_presenting() -> None:
         def __init__(self) -> None:
             self.ctx = cast(Any, FakeContext())
             self._lit_framebuffer = cast(Any, FakeFramebuffer())
-            self._screen_texture = cast(Any, object())
             self._time = 0.0
 
         def draw_lit(self) -> None:
@@ -114,5 +130,72 @@ def test_gl_renderer_binds_screen_before_presenting() -> None:
     renderer = FakeGLRenderer()
     renderer.update(0.016)
 
-    assert events == ["start_frame", "clear", "draw_lit", "draw_unlit", "screen.use", "present"]
+    assert events == ["start_frame", "clear", "draw_lit", "draw_unlit", "end_frame"]
     assert renderer._time == 0.016
+
+
+def test_set_opengl_flags_uses_gles_on_emscripten(monkeypatch: pytest.MonkeyPatch) -> None:
+    attributes: list[tuple[int, int]] = []
+    monkeypatch.setattr(renderer_module.sys, "platform", "emscripten")
+    monkeypatch.setattr(
+        renderer_module.pg.display,
+        "gl_set_attribute",
+        lambda attribute, value: attributes.append((attribute, value)),
+    )
+
+    renderer_module.set_opengl_flags()
+
+    assert attributes == [
+        (pg.GL_CONTEXT_MAJOR_VERSION, 3),
+        (pg.GL_CONTEXT_MINOR_VERSION, 0),
+        (pg.GL_CONTEXT_PROFILE_MASK, pg.GL_CONTEXT_PROFILE_ES),
+    ]
+
+
+def test_web_renderer_reuses_the_bootstrapped_gl_display(monkeypatch: pytest.MonkeyPatch) -> None:
+    display = pg.Surface((480, 270))
+    created: list[object] = []
+
+    class FakeCanvas:
+        width = 480
+        height = 270
+
+        @staticmethod
+        def getBoundingClientRect() -> Any:  # noqa: N802
+            return SimpleNamespace(width=800.0, height=450.0)
+
+    class FakeWindow:
+        canvas = FakeCanvas()
+
+    def create_fake_gl_renderer() -> object:
+        gl_renderer = object()
+        created.append(gl_renderer)
+        return gl_renderer
+
+    monkeypatch.setattr(renderer_module.sys, "platform", "emscripten")
+    monkeypatch.setattr(platform_module, "window", FakeWindow(), raising=False)
+    monkeypatch.setattr(renderer_module.pg.display, "get_surface", lambda: display)
+    monkeypatch.setattr(
+        renderer_module.pg.display,
+        "set_mode",
+        lambda *args, **kwargs: pytest.fail("The web renderer must reuse the bootstrapped display."),
+    )
+    monkeypatch.setattr(
+        renderer_module.pg.display,
+        "set_icon",
+        lambda icon: pytest.fail("Window icons are not supported with the WebGL display."),
+    )
+    monkeypatch.setattr(renderer_module, "GLRenderer", create_fake_gl_renderer)
+
+    renderer = renderer_module.Renderer(
+        input_manager=InputManager(Enum),
+        open_gl=True,
+        scale_factor=1,
+        fullscreen=False,
+        icon=pg.Surface((16, 16)),
+    )
+
+    assert renderer.screen is display
+    assert renderer.gl_renderer is created[-1]
+    assert renderer.input_manager.mouse_scale_x == pytest.approx(0.6)
+    assert renderer.input_manager.mouse_scale_y == pytest.approx(0.6)

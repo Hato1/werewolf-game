@@ -135,3 +135,13 @@ def test_action_strength_is_full_for_held_buttons() -> None:
     assert manager.get_action_strength(Action.SELECT) == 0.0
     manager.process_pygame_event(pg.event.Event(pg.KEYDOWN, key=pg.K_RETURN))
     assert manager.get_action_strength(Action.SELECT) == 1.0
+
+
+def test_mouse_coordinates_use_independent_display_scales() -> None:
+    manager = InputManager(Action)
+    manager.set_mouse_scale(2.0, 3.0)
+    event = pg.event.Event(pg.MOUSEBUTTONDOWN, button=1, pos=(640, 540))
+
+    fixed = manager.fix_mouse_coordinates(event)
+
+    assert fixed.pos == (320, 180)

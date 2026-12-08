@@ -1,23 +1,15 @@
 """OpenGL rendering backend built on ModernGL."""
 
 import array
-import sys
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Final
+from typing import Final
 
+import moderngl
 import pygame as pg
 
 from my_game.constants import SCREEN_SIZE
 from my_game.core.logger import get_logger
 from my_game.werewolf.assets import Shaders
-
-# Pygbag does not support ModernGL, so it is only imported on desktop platforms.
-if TYPE_CHECKING:
-    import moderngl
-elif sys.platform != "emscripten":
-    import importlib
-
-    moderngl = importlib.import_module("moderngl")
 
 logger = get_logger(__name__)
 
@@ -151,6 +143,7 @@ class GLRenderer:
         self.ctx.screen.size = self._display_size
         self._time = 0.0
         self.lighting = LightingState()
+        self.lighting_enabled = True
 
         self._load_shaders()
         self._create_render_targets()
@@ -182,11 +175,9 @@ class GLRenderer:
         self._emission_texture = self.ctx.texture(SCREEN_SIZE, "rgba8unorm")
 
         self._lit_screen_texture = self.ctx.texture(self._display_size, "rgba8unorm")
-        self._screen_texture = self.ctx.texture(self._display_size, "rgba8unorm")
 
         self._lit_framebuffer = self.ctx.framebuffer([self._lit_screen_texture])
         self._lit_framebuffer.clear_color = (0.0, 0.0, 0.0, 1.0)
-        self._unlit_framebuffer = self.ctx.framebuffer([self._screen_texture])
 
     def _create_samplers(self) -> None:
         """Create the nearest-neighbour samplers shared by the pipelines."""
@@ -212,7 +203,7 @@ class GLRenderer:
                 "main_light_position": "vec3",
                 "main_light_directional": "bool",
                 "screen_size": "vec2",
-                "main_light_sample_count": "float",
+                "main_light_sample_count": "int",
                 "main_light_pixel_per_sample": "float",
                 "main_light_intensity": "float",
                 "main_light_radius": "float",
@@ -238,15 +229,17 @@ class GLRenderer:
         self._unlit_pipeline = self.ctx.pipeline(
             _QUAD_VERTEX_SHADER,
             _UNLIT_FRAGMENT_SHADER,
-            samplers={"tex": 0, "lit_layer": 1},
+            samplers={"tex": 0, "lit_layer": 1, "albedo": 2},
+            uniforms={"lighting": "bool"},
             vertex_array=self._quad_vertex_array,
             resources=self.ctx.resources(
                 samplers={
                     0: self._emission_sampler,
                     1: self._lit_screen_sampler,
+                    2: self._albedo_sampler,
                 }
             ),
-            framebuffer=self._unlit_framebuffer,
+            framebuffer=self.ctx.screen,
             mode="triangle_strip",
             vertices=4,
         )
@@ -259,26 +252,27 @@ class GLRenderer:
     def draw_lit(self) -> None:
         """Composite the lit scene into the lit-screen texture."""
         self._upload_surface(self._albedo_texture, self.lit_surface)
-        self._upload_surface(self._emission_texture, self.mask_surface)
-        self._upload_surface(self._normal_texture, self.normal_surface)
+        if self.lighting_enabled:
+            self._upload_surface(self._emission_texture, self.mask_surface)
+            self._upload_surface(self._normal_texture, self.normal_surface)
 
-        self._lit_pipeline["screen_size"] = (
-            1.0 / (self.lit_surface.get_width() * self.LIGHTING_SCREEN_SCALE[0]),
-            1.0 / (self.lit_surface.get_height() * self.LIGHTING_SCREEN_SCALE[1]),
-        )
-        main_light = self.lighting.main_light
-        self._lit_pipeline["main_light_position"] = main_light.position
-        self._lit_pipeline["main_light_directional"] = main_light.directional
-        self._lit_pipeline["main_light_intensity"] = main_light.intensity
-        self._lit_pipeline["main_light_radius"] = main_light.radius
-        self._lit_pipeline["main_light_ignore_distance"] = main_light.ignore_distance
-        self._lit_pipeline["main_light_pixel_per_sample"] = main_light.pixel_per_sample
-        self._lit_pipeline["main_light_sample_count"] = main_light.sample_count
-        self._lit_pipeline["point_light_position_radius"] = self.lighting.point_light_position_radius_values
-        self._lit_pipeline["point_light_color_intensity"] = self.lighting.point_light_color_intensity_values
-        self._lit_pipeline["point_light_flicker_intensity"] = self.lighting.point_light_flicker_values
-        self._lit_pipeline["Time"] = self._time
-        self._lit_pipeline.run()
+            self._lit_pipeline["screen_size"] = (
+                1.0 / (self.lit_surface.get_width() * self.LIGHTING_SCREEN_SCALE[0]),
+                1.0 / (self.lit_surface.get_height() * self.LIGHTING_SCREEN_SCALE[1]),
+            )
+            main_light = self.lighting.main_light
+            self._lit_pipeline["main_light_position"] = main_light.position
+            self._lit_pipeline["main_light_directional"] = main_light.directional
+            self._lit_pipeline["main_light_intensity"] = main_light.intensity
+            self._lit_pipeline["main_light_radius"] = main_light.radius
+            self._lit_pipeline["main_light_ignore_distance"] = main_light.ignore_distance
+            self._lit_pipeline["main_light_pixel_per_sample"] = main_light.pixel_per_sample
+            self._lit_pipeline["main_light_sample_count"] = main_light.sample_count
+            self._lit_pipeline["point_light_position_radius"] = self.lighting.point_light_position_radius_values
+            self._lit_pipeline["point_light_color_intensity"] = self.lighting.point_light_color_intensity_values
+            self._lit_pipeline["point_light_flicker_intensity"] = self.lighting.point_light_flicker_values
+            self._lit_pipeline["Time"] = self._time
+            self._lit_pipeline.run()
 
         self.normal_surface.fill((0, 0, 0, 0))
         self.mask_surface.fill((0, 0, 0, 0))
@@ -286,6 +280,7 @@ class GLRenderer:
     def draw_unlit(self) -> None:
         """Composite the unlit overlay into the final screen texture."""
         self._upload_surface(self._emission_texture, self.unlit_surface)
+        self._unlit_pipeline["lighting"] = self.lighting_enabled
         self._unlit_pipeline.run()
         self.unlit_surface.fill((0, 0, 0, 0))
 
@@ -295,11 +290,7 @@ class GLRenderer:
         self._lit_framebuffer.clear()
         self.draw_lit()
         self.draw_unlit()
-        # Bind the window framebuffer explicitly before presenting. ModernGL 6 does not
-        # reliably restore it after the offscreen passes, which leaves the window black
-        # on macOS even though the screen texture contains the rendered frame.
-        self.ctx.screen.use()
-        self.ctx.present(self._screen_texture)
+        self.ctx.end_frame()
         self._time += dt
 
     def release(self) -> None:
@@ -325,6 +316,10 @@ class GLRenderer:
     def set_main_light(self, light: MainLight) -> None:
         """Replace the main light."""
         self.lighting.main_light = light
+
+    def set_lighting_enabled(self, *, enabled: bool) -> None:
+        """Enable or disable the lit pass while keeping the GL renderer active."""
+        self.lighting_enabled = enabled
 
     def set_main_light_intensity(self, intensity: float = 1) -> None:
         """Set the intensity of the main light."""

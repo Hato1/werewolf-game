@@ -6,6 +6,7 @@ Pygame event types can be found here:
 https://pyga.me/docs/ref/event.html
 """
 
+import importlib
 import sys
 from collections import defaultdict
 from collections.abc import Mapping
@@ -16,13 +17,13 @@ from typing import TYPE_CHECKING, NamedTuple
 
 import pygame as pg
 
+from my_game.constants import SCREEN_SIZE
+
 # Pygbag (web) does not include the pygame._sdl2.controller module, but tries to import it anyway.
 # https://pygame-web.github.io/wiki/pygbag/#adding-modules
 if TYPE_CHECKING:
     from pygame._sdl2.controller import Controller
 elif sys.platform != "emscripten":
-    import importlib
-
     Controller = importlib.import_module("pygame._sdl2.controller").Controller
 else:
 
@@ -122,7 +123,7 @@ class InputManager[Action: Enum]:
 
     AXIS_DEADZONE = 0.2
 
-    def __init__(self, actions: type[Action], *, screen_scale_factor: int = 1) -> None:
+    def __init__(self, actions: type[Action]) -> None:
         """Initialize the InputManager with a set of actions.
 
         The actions arg is not used, but it is included for type checking and documentation purposes.
@@ -130,8 +131,10 @@ class InputManager[Action: Enum]:
         Args:
             actions (type[Action]): The Enum of possible actions that can be bound to inputs.
         """
-        # This is used to scale mouse input coordinates according to the screen resolution.
-        self.screen_scale_factor = screen_scale_factor
+        # Mouse event positions are in display pixels; these factors convert
+        # them back to the game's fixed internal resolution.
+        self.mouse_scale_x = 1.0
+        self.mouse_scale_y = 1.0
         self.bindings: defaultdict[InputEvent, set[Action]] = defaultdict(set)
         self.held_inputs: set[InputEvent] = set()
         self.axis_values: dict[int, float] = {}
@@ -139,9 +142,48 @@ class InputManager[Action: Enum]:
         # for all connected controllers at start of program.
         self.controllers: dict[int, Controller] = {}
 
-    def set_screen_scale_factor(self, scale_factor: int) -> None:
-        """Set the screen scale factor for mouse input."""
-        self.screen_scale_factor = scale_factor
+    def set_mouse_scale(self, scale_x: float, scale_y: float) -> None:
+        """Set the display-to-internal mouse coordinate scale factors."""
+        self.mouse_scale_x = scale_x
+        self.mouse_scale_y = scale_y
+
+    def refresh_mouse_scale(self) -> None:
+        """Refresh the display-to-internal mouse coordinate scale.
+
+        On desktop the window is simply SCREEN_SIZE multiplied by the display
+        scale, so the ratio between the window size and SCREEN_SIZE is enough.
+
+        In pygbag the canvas has its own pixel buffer (``canvas.width``) that is
+        displayed at a CSS size (``getBoundingClientRect()``). SDL already
+        scales browser mouse positions by ``canvas.width / rect.width``, and the
+        Emscripten pygame path applies that CSS scaling again. The resulting
+        event positions are therefore internal pixels multiplied by the same
+        ratio, so it is also the divisor used here. The rect is re-read because
+        pygbag can resize the canvas after startup.
+        """
+        if sys.platform == "emscripten":
+            try:
+                canvas = importlib.import_module("platform").window.canvas
+            except AttributeError, ImportError:
+                return
+
+            rect = canvas.getBoundingClientRect()
+            if rect.width and rect.height:
+                self.set_mouse_scale(
+                    canvas.width / rect.width,
+                    canvas.height / rect.height,
+                )
+            return
+
+        if not pg.display.get_init():
+            return
+        width, height = pg.display.get_window_size()
+        if width <= 0 or height <= 0:
+            return
+        self.set_mouse_scale(
+            width / SCREEN_SIZE[0],
+            height / SCREEN_SIZE[1],
+        )
 
     def bind(
         self,
@@ -285,7 +327,13 @@ class InputManager[Action: Enum]:
         return self.get_bound_actions(input_event) if input_event else set()
 
     def fix_mouse_coordinates(self, event: pg.Event) -> pg.Event:
-        """Scale mouse coordinates according to the screen resolution."""
+        """Scale mouse coordinates to the game's internal coordinate space."""
         if event.type in (pg.MOUSEMOTION, pg.MOUSEBUTTONDOWN, pg.MOUSEBUTTONUP):
-            event.pos = (event.pos[0] // self.screen_scale_factor, event.pos[1] // self.screen_scale_factor)
+            if sys.platform == "emscripten":
+                # The browser can resize the canvas at any time.
+                self.refresh_mouse_scale()
+            event.pos = (
+                round(event.pos[0] / self.mouse_scale_x),
+                round(event.pos[1] / self.mouse_scale_y),
+            )
         return event
