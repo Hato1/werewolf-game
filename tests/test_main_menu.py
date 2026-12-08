@@ -10,6 +10,7 @@ from my_game.core.input_manager import InputState
 from my_game.core.renderer import Renderer
 from my_game.werewolf.assets import Images
 from my_game.werewolf.states.main_menu import MainMenu
+from my_game.werewolf.states.menu_background import ParallaxBackground
 
 
 @pytest.fixture(autouse=True)
@@ -38,15 +39,15 @@ def _draw_calls(menu: MainMenu) -> list[tuple[pg.Surface, pg.Rect, dict[str, Any
 
 def test_mouse_position_sets_parallax_target() -> None:
     menu = MainMenu()
-    assert menu.parallax == pg.Vector2(0, 0)
+    assert menu.background.parallax == pg.Vector2(0, 0)
 
     right_event = pg.event.Event(pg.MOUSEMOTION, pos=(SCREEN_SIZE[0], SCREEN_SIZE[1] // 2))
     menu.handle_event(set(), right_event)
-    assert menu.parallax_target == pg.Vector2(-1.0, 0.0)
+    assert menu.background.parallax_target == pg.Vector2(-1.0, 0.0)
 
     left_event = pg.event.Event(pg.MOUSEMOTION, pos=(0, 0))
     menu.handle_event(set(), left_event)
-    assert menu.parallax_target == pg.Vector2(1.0, 1.0)
+    assert menu.background.parallax_target == pg.Vector2(1.0, 1.0)
 
 
 def test_parallax_eases_towards_target() -> None:
@@ -55,17 +56,17 @@ def test_parallax_eases_towards_target() -> None:
 
     menu.update(0.1, _input_state())
 
-    assert menu.parallax.x == pytest.approx(-0.6)
-    assert menu.parallax.y == pytest.approx(0.0)
+    assert menu.background.parallax.x == pytest.approx(-0.6)
+    assert menu.background.parallax.y == pytest.approx(0.0)
 
 
 def test_layers_shift_by_their_depth() -> None:
     menu = MainMenu()
-    menu.parallax.update(-1.0, 0.0)
+    menu.background.parallax.update(-1.0, 0.0)
     calls = _draw_calls(menu)
 
-    for image, depth in MainMenu.PARALLAX_LAYERS:
-        rect = next(rect for surface, rect, _ in calls if surface is menu.parallax_surfaces[image])
+    for image, depth in ParallaxBackground.PARALLAX_LAYERS:
+        rect = next(rect for surface, rect, _ in calls if surface is menu.background.parallax_surfaces[image])
         assert rect.centerx == pytest.approx(SCREEN_SIZE[0] / 2 - depth, abs=1)
 
 
@@ -74,9 +75,9 @@ def test_parallax_layers_cover_screen_at_every_extreme() -> None:
     screen = pg.Rect((0, 0), SCREEN_SIZE)
 
     for x, y in ((-1.0, -1.0), (-1.0, 1.0), (1.0, -1.0), (1.0, 1.0)):
-        menu.parallax.update(x, y)
-        for image, depth in MainMenu.PARALLAX_LAYERS:
-            rect = menu._parallax_rect(menu.parallax_surfaces[image], depth)
+        menu.background.parallax.update(x, y)
+        for image, depth in ParallaxBackground.PARALLAX_LAYERS:
+            rect = menu.background._parallax_rect(menu.background.parallax_surfaces[image], depth)
             assert rect.contains(screen)
 
 
@@ -85,23 +86,30 @@ def test_clouds_use_parallax_and_still_cover_screen() -> None:
     screen = pg.Rect((0, 0), SCREEN_SIZE)
 
     for x, y in ((-1.0, -1.0), (-1.0, 1.0), (1.0, -1.0), (1.0, 1.0)):
-        menu.parallax.update(x, y)
+        menu.background.parallax.update(x, y)
         menu.update(0.0, _input_state())
-        cloud_rects = [rect for surface, rect, _ in _draw_calls(menu) if surface is menu.clouds]
+        cloud_rects = [rect for surface, rect, _ in _draw_calls(menu) if surface is menu.background.clouds]
 
         assert len(cloud_rects) == 2
         assert cloud_rects[0].union(cloud_rects[1]).contains(screen)
-        assert cloud_rects[0].y == round(y * MainMenu.CLOUD_PARALLAX - menu.cloud_margin)
+        assert cloud_rects[0].y == round(y * ParallaxBackground.CLOUD_PARALLAX - menu.background.cloud_margin)
 
 
 def test_clouds_stay_between_moon_and_mountains() -> None:
     menu = MainMenu()
     surfaces = [surface for surface, _, _ in _draw_calls(menu)]
 
-    moon_index = surfaces.index(menu.parallax_surfaces[Images.BACKGROUND_FULLMOON])
-    clouds_index = surfaces.index(menu.clouds)
-    mountains_index = surfaces.index(menu.parallax_surfaces[Images.BG_GEO2])
+    moon_index = surfaces.index(menu.background.parallax_surfaces[Images.BACKGROUND_FULLMOON])
+    clouds_index = surfaces.index(menu.background.clouds)
+    mountains_index = surfaces.index(menu.background.parallax_surfaces[Images.BG_GEO2])
     assert moon_index < clouds_index < mountains_index
+
+
+def test_moon_feeds_the_main_light_mask() -> None:
+    menu = MainMenu()
+    moon_surface = menu.background.parallax_surfaces[Images.BACKGROUND_FULLMOON]
+
+    assert any(surface is moon_surface and kwargs.get("to_mask") for surface, _rect, kwargs in _draw_calls(menu))
 
 
 def test_button_hitbox_is_smallest_rect_containing_mask() -> None:
@@ -146,7 +154,7 @@ def test_mouseover_uses_expanded_button_hitbox() -> None:
 
 def test_plaque_and_buttons_move_together() -> None:
     menu = MainMenu()
-    menu.parallax.update(1.0, -1.0)
+    menu.background.parallax.update(1.0, -1.0)
     calls = _draw_calls(menu)
 
     plaque_rect = next(rect for surface, rect, _ in calls if surface is menu.plaque)

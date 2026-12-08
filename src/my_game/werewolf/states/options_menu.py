@@ -16,6 +16,7 @@ from my_game.werewolf.controllers.sound import SoundPlayer
 from my_game.werewolf.inputs import Action
 from my_game.werewolf.settings import Settings
 from my_game.werewolf.state_data import WerewolfState, WerewolfTransitionData
+from my_game.werewolf.states.menu_background import ParallaxBackground
 
 logger = get_logger(__name__)
 VOLUME_OPTIONS = tuple(range(0, 101, 10))
@@ -155,15 +156,12 @@ class OptionsMenu(State[WerewolfState, WerewolfTransitionData]):
     TITLE_COLOR = pg.Color("white")
     TITLE_OFFSET = (25, 25)
 
-    BACKGROUND_COLOR = pg.Color("gray20")
     MENU_BUTTON_OFFSET_Y = 75
 
     def __init__(self) -> None:
         super().__init__()
 
-        # background
-        self.background_color = self.BACKGROUND_COLOR
-        self.background = Images.BACKGROUNDTEST2.load()
+        self.background = ParallaxBackground()
 
         # title
         self.title_surface = self.TITLE_FONT.render(self.TITLE, MENU_ANTI_ALIAS, self.TITLE_COLOR)
@@ -208,6 +206,7 @@ class OptionsMenu(State[WerewolfState, WerewolfTransitionData]):
         self.renderer = renderer
         self.load()
         self.highlighted_button_index = 0
+        self.background.reset()
 
     def _on_fullscreen_change(self, value) -> None:
         """Toggle fullscreen mode immediately."""
@@ -343,15 +342,16 @@ class OptionsMenu(State[WerewolfState, WerewolfTransitionData]):
         # TODO: Handle mouse hover to update highlighted_button_index
 
     def handle_event(self, actions: set[Enum], event: pg.Event) -> None:
+        if event.type == pg.MOUSEMOTION:
+            self.background.set_mouse_position(event.pos)
         self.handle_keyboard(actions)
         self.handle_mouse(actions, event)
 
     def update(self, dt: float, input_state: InputState) -> None:
-        pass
+        self.background.update(dt)
 
     def draw(self, renderer: Renderer, dt: float) -> None:
-        renderer.fill(self.background_color)
-        renderer(self.background, renderer.rect)
+        self.background.draw(renderer)
         renderer(self.title_surface, self.title_rect, unlit=True)
 
         for i, button in enumerate(self.buttons):
