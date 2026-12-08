@@ -14,11 +14,14 @@ from my_game.core.input_manager import InputManager
 from my_game.core.renderer import Renderer
 
 
-def test_set_scale_factor_releases_and_recreates_gl_renderer(monkeypatch) -> None:
+def test_set_scale_factor_resizes_without_recreating_the_window(monkeypatch) -> None:
     renderer = Renderer(input_manager=InputManager(Enum), open_gl=False, scale_factor=1, fullscreen=False)
-    events: list[str] = []
+    events: list[object] = []
 
     class FakeGLRenderer:
+        def has_current_context(self) -> bool:
+            return True
+
         def release(self) -> None:
             events.append("release")
 
@@ -26,62 +29,63 @@ def test_set_scale_factor_releases_and_recreates_gl_renderer(monkeypatch) -> Non
         def __init__(self) -> None:
             events.append("create")
 
-    renderer.gl_renderer = cast(GLRenderer, FakeGLRenderer())
+        def set_lighting_enabled(self, *, enabled: bool) -> None:
+            pass
 
     def make_screen() -> pg.Surface:
         events.append("screen")
         return pg.Surface((960, 540))
 
-    monkeypatch.setattr(pg.display, "quit", lambda: events.append("quit"))
-    monkeypatch.setattr(pg.display, "init", lambda: events.append("init"))
+    renderer.gl_renderer = cast(GLRenderer, FakeGLRenderer())
     monkeypatch.setattr(renderer, "make_screen", make_screen)
     monkeypatch.setattr("my_game.core.renderer.GLRenderer", ReplacementGLRenderer)
+    monkeypatch.setattr(pg.display, "quit", lambda: pytest.fail("The window must stay open."))
+    monkeypatch.setattr(pg.display, "init", lambda: pytest.fail("The window must stay open."))
+    monkeypatch.setattr(renderer.input_manager, "refresh_mouse_scale", lambda: events.append("scale"))
 
     renderer.set_scale_factor(2)
 
-    assert events == ["release", "quit", "init", "screen", "create"]
-    assert isinstance(renderer.gl_renderer, ReplacementGLRenderer)
+    assert events == ["screen", "release", "create", "scale"]
 
 
-def test_set_lighting_switches_renderers_without_restart(monkeypatch) -> None:
+def test_toggle_fullscreen_resizes_without_recreating_the_window(monkeypatch) -> None:
     renderer = Renderer(input_manager=InputManager(Enum), open_gl=False, scale_factor=1, fullscreen=False)
-    events: list[str] = []
+    events: list[object] = []
+
+    class FakeGLRenderer:
+        def has_current_context(self) -> bool:
+            return True
+
+        def release(self) -> None:
+            events.append("release")
 
     class ReplacementGLRenderer:
         def __init__(self) -> None:
             events.append("create")
 
-        def release(self) -> None:
-            events.append("release")
+        def set_lighting_enabled(self, *, enabled: bool) -> None:
+            pass
 
     def make_screen() -> pg.Surface:
         events.append("screen")
-        return pg.Surface((480, 270))
+        return pg.Surface((960, 540))
 
-    def set_opengl_flags() -> None:
-        events.append("flags")
-
-    monkeypatch.setattr(pg.display, "quit", lambda: events.append("quit"))
-    monkeypatch.setattr(pg.display, "init", lambda: events.append("init"))
+    renderer.gl_renderer = cast(GLRenderer, FakeGLRenderer())
+    monkeypatch.setattr(renderer_module, "get_available_scales", lambda: [1, 2])
     monkeypatch.setattr(renderer, "make_screen", make_screen)
-    monkeypatch.setattr("my_game.core.renderer.set_opengl_flags", set_opengl_flags)
     monkeypatch.setattr("my_game.core.renderer.GLRenderer", ReplacementGLRenderer)
+    monkeypatch.setattr(pg.display, "quit", lambda: pytest.fail("The window must stay open."))
+    monkeypatch.setattr(pg.display, "init", lambda: pytest.fail("The window must stay open."))
+    monkeypatch.setattr(renderer.input_manager, "refresh_mouse_scale", lambda: events.append("scale"))
 
-    renderer.set_lighting(enabled=True)
+    renderer.toggle_fullscreen()
 
-    assert events == ["quit", "init", "flags", "screen", "create"]
-    assert renderer.gl_renderer is not None
-    assert renderer.options & pg.OPENGL
-
-    events.clear()
-    renderer.set_lighting(enabled=False)
-
-    assert events == ["release", "quit", "init", "screen"]
-    assert renderer.gl_renderer is None
-    assert not renderer.options & pg.OPENGL
+    assert events == ["screen", "release", "create", "scale"]
+    assert renderer.fullscreen
+    assert renderer.scale_factor == 2
 
 
-def test_web_set_lighting_toggles_the_lit_pass(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_set_lighting_toggles_the_lit_pass_without_changing_renderers() -> None:
     renderer = Renderer(input_manager=InputManager(Enum), open_gl=False, scale_factor=1, fullscreen=False)
     calls: list[bool] = []
 
@@ -90,12 +94,38 @@ def test_web_set_lighting_toggles_the_lit_pass(monkeypatch: pytest.MonkeyPatch) 
             calls.append(enabled)
 
     renderer.gl_renderer = cast(GLRenderer, FakeGLRenderer())
-    monkeypatch.setattr(renderer_module.sys, "platform", "emscripten")
 
     renderer.set_lighting(enabled=False)
     renderer.set_lighting(enabled=True)
 
     assert calls == [False, True]
+
+
+def test_set_backend_switches_between_gl_and_software(monkeypatch) -> None:
+    renderer = Renderer(input_manager=InputManager(Enum), open_gl=False, scale_factor=1, fullscreen=False)
+    events: list[bool] = []
+
+    class FakeGLRenderer:
+        pass
+
+    def recreate_display(*, open_gl: bool) -> None:
+        events.append(open_gl)
+        renderer.gl_renderer = cast(GLRenderer, FakeGLRenderer()) if open_gl else None
+
+    renderer.gl_renderer = cast(GLRenderer, FakeGLRenderer())
+    monkeypatch.setattr(renderer, "_recreate_display", recreate_display)
+
+    renderer.set_backend(open_gl=False)
+
+    assert events == [False]
+    assert renderer.gl_renderer is None
+    assert not renderer.options & pg.OPENGL
+
+    renderer.set_backend(open_gl=True)
+
+    assert events == [False, True]
+    assert renderer.gl_renderer is not None
+    assert renderer.options & pg.OPENGL
 
 
 def test_gl_renderer_draws_directly_to_the_window_framebuffer() -> None:
@@ -167,8 +197,12 @@ def test_web_renderer_reuses_the_bootstrapped_gl_display(monkeypatch: pytest.Mon
     class FakeWindow:
         canvas = FakeCanvas()
 
+    class FakeGLRenderer:
+        def set_lighting_enabled(self, *, enabled: bool) -> None:
+            pass
+
     def create_fake_gl_renderer() -> object:
-        gl_renderer = object()
+        gl_renderer = FakeGLRenderer()
         created.append(gl_renderer)
         return gl_renderer
 

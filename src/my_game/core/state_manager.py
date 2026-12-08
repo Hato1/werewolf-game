@@ -166,14 +166,12 @@ class StateManager[StateKey: Hashable, Payload: TransitionData]:
         self.transition_data_factory = registry.transition_data_factory
         self.renderer = Renderer(
             input_manager=self.input_manager,
-            open_gl=(settings.lighting and not force_cpu_renderer) or sys.platform == "emscripten",
+            open_gl=sys.platform == "emscripten" or (not force_cpu_renderer and settings.graphics_backend == "OpenGL"),
             scale_factor=settings.resolution_scale,
             fullscreen=settings.fullscreen,
             icon=Images.TEMEREV_ICON.load(),
         )
-        if sys.platform == "emscripten" and self.renderer.gl_renderer is not None:
-            # WebGL is required for presentation; the setting only controls
-            # whether the expensive lit pass runs.
+        if self.renderer.gl_renderer is not None:
             self.renderer.set_lighting(enabled=settings.lighting)
         self._fade_surface = pg.Surface(self.renderer.rect.size, pg.SRCALPHA)
         self._fade_in_duration = 0.0

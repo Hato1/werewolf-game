@@ -297,6 +297,10 @@ class GLRenderer:
         """Release the OpenGL context and all resources owned by this renderer."""
         self.ctx.release("context")
 
+    def has_current_context(self) -> bool:
+        """Return whether this renderer's context is still the current one."""
+        return moderngl.get_context() is self.ctx
+
     def blit_to_lit(self, surface: pg.Surface, rect: pg.Rect) -> None:
         """Draw a surface into the lit pass."""
         self.lit_surface.blit(surface, rect)

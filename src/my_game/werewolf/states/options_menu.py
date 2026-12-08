@@ -183,6 +183,12 @@ class OptionsMenu(State[WerewolfState, WerewolfTransitionData]):
         if sys.platform != "emscripten":
             self.add_button("Fullscreen", callback=self._on_fullscreen_change)
             self.add_button("Resolution scale", get_available_scales(), callback=self._on_resolution_scale_change)
+            self.add_button(
+                "Graphics backend",
+                options=("OpenGL", "Software"),
+                callback=self._on_backend_change,
+                settings_key="graphics_backend",
+            )
 
         self.add_button(
             "Fancy lighting",
@@ -217,6 +223,12 @@ class OptionsMenu(State[WerewolfState, WerewolfTransitionData]):
         self.save()
         if self.renderer is not None:
             self.renderer.set_lighting(enabled=value == "On")
+
+    def _on_backend_change(self, value: Literal["OpenGL", "Software"]) -> None:
+        """Persist and switch the graphics backend immediately."""
+        self.save()
+        if self.renderer is not None:
+            self.renderer.set_backend(open_gl=value == "OpenGL")
 
     def _on_music_volume_change(self, value: int) -> None:
         """Persist and apply the music volume immediately."""
