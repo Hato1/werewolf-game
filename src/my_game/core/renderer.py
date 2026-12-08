@@ -149,6 +149,16 @@ class Renderer:
         if open_gl:
             self.gl_renderer = GLRenderer()
 
+    def _resize_display(self, *, open_gl: bool) -> None:
+        """Resize the existing window and rebuild only the GPU display resources."""
+        self.screen = self.make_screen()
+        if open_gl:
+            if self.gl_renderer is None or not self.gl_renderer.has_current_context():
+                self.gl_renderer = GLRenderer()
+            else:
+                self.gl_renderer.resize_display(pg.display.get_window_size())
+        self.input_manager.refresh_mouse_scale()
+
     def toggle_fullscreen(self) -> None:
         """Toggle fullscreen mode."""
         self.fullscreen = not self.fullscreen
@@ -158,13 +168,21 @@ class Renderer:
         else:
             self.options &= ~pg.FULLSCREEN
             new_scale_factor = self.windowed_scale_factor
-        self.set_scale_factor(new_scale_factor, entering_fullscreen=self.fullscreen)
+        self.set_scale_factor(new_scale_factor, entering_fullscreen=self.fullscreen, recreate_window=True)
 
-    def set_scale_factor(self, scale_factor: int, *, entering_fullscreen: bool = False) -> None:
-        """Change the resolution scale and recreate the screen.
+    def set_scale_factor(
+        self,
+        scale_factor: int,
+        *,
+        entering_fullscreen: bool = False,
+        recreate_window: bool = False,
+    ) -> None:
+        """Change the resolution scale while keeping the window alive.
 
         Args:
             scale_factor: New scale factor for resolution.
+            entering_fullscreen: Whether this change is part of entering fullscreen.
+            recreate_window: Fully recreate the display, used for fullscreen changes.
         """
         if not entering_fullscreen:
             self.windowed_scale_factor = scale_factor
@@ -175,7 +193,10 @@ class Renderer:
 
         self.scale_factor = scale_factor
         had_gl_renderer = self.gl_renderer is not None
-        self._recreate_display(open_gl=had_gl_renderer)
+        if recreate_window:
+            self._recreate_display(open_gl=had_gl_renderer)
+        else:
+            self._resize_display(open_gl=had_gl_renderer)
 
     def set_lighting(self, *, enabled: bool) -> None:
         """Switch between the OpenGL and software renderers without restarting."""
