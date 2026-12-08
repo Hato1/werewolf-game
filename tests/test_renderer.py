@@ -1,6 +1,8 @@
 """Tests for renderer lifecycle management."""
 
+import platform as platform_module
 from enum import Enum
+from types import SimpleNamespace
 from typing import Any, cast
 
 import pygame as pg
@@ -137,12 +139,24 @@ def test_web_renderer_reuses_the_bootstrapped_gl_display(monkeypatch: pytest.Mon
     display = pg.Surface((480, 270))
     created: list[object] = []
 
+    class FakeCanvas:
+        width = 480
+        height = 270
+
+        @staticmethod
+        def getBoundingClientRect() -> Any:  # noqa: N802
+            return SimpleNamespace(width=800.0, height=450.0)
+
+    class FakeWindow:
+        canvas = FakeCanvas()
+
     def create_fake_gl_renderer() -> object:
         gl_renderer = object()
         created.append(gl_renderer)
         return gl_renderer
 
     monkeypatch.setattr(renderer_module.sys, "platform", "emscripten")
+    monkeypatch.setattr(platform_module, "window", FakeWindow(), raising=False)
     monkeypatch.setattr(renderer_module.pg.display, "get_surface", lambda: display)
     monkeypatch.setattr(
         renderer_module.pg.display,
@@ -166,3 +180,5 @@ def test_web_renderer_reuses_the_bootstrapped_gl_display(monkeypatch: pytest.Mon
 
     assert renderer.screen is display
     assert renderer.gl_renderer is created[-1]
+    assert renderer.input_manager.mouse_scale_x == pytest.approx(0.6)
+    assert renderer.input_manager.mouse_scale_y == pytest.approx(0.6)

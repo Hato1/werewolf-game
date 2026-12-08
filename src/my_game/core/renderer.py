@@ -115,7 +115,7 @@ class Renderer:
         if icon and sys.platform != "emscripten":
             pg.display.set_icon(icon)
         self.screen = existing_gl_surface if existing_gl_surface is not None else self.make_screen()
-        self.input_manager.set_screen_scale_factor(self.scale_factor)
+        self.input_manager.refresh_mouse_scale()
 
         self.surface = make_opaque_surface(SCREEN_SIZE)
         self.gl_renderer = GLRenderer() if open_gl else None
@@ -145,6 +145,7 @@ class Renderer:
             pg.display.set_icon(self.icon)
 
         self.screen = self.make_screen()
+        self.input_manager.refresh_mouse_scale()
         if open_gl:
             self.gl_renderer = GLRenderer()
 
@@ -175,7 +176,6 @@ class Renderer:
         self.scale_factor = scale_factor
         had_gl_renderer = self.gl_renderer is not None
         self._recreate_display(open_gl=had_gl_renderer)
-        self.input_manager.set_screen_scale_factor(scale_factor)
 
     def set_lighting(self, *, enabled: bool) -> None:
         """Switch between the OpenGL and software renderers without restarting."""
