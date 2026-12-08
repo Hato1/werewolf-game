@@ -20,7 +20,7 @@ from my_game.werewolf.states.menu_background import ParallaxBackground
 
 logger = get_logger(__name__)
 VOLUME_OPTIONS = tuple(range(0, 101, 10))
-SELECTED_INDENT = 25
+SELECTED_PREFIX = "> "
 SELECTION_BOX_INFLATE = (12, 6)
 
 
@@ -49,9 +49,9 @@ class ExitButton:
 
     def draw(self, renderer: Renderer, *, selected: bool) -> None:
         color = pg.Color("yellow") if selected else pg.Color("white")
-        draw_pos = (self.pos[0] + SELECTED_INDENT, self.pos[1]) if selected else self.pos
-        surf = self.FONT.render(self.text, MENU_ANTI_ALIAS, color)
-        self.rect = surf.get_rect(topleft=draw_pos)
+        text = f"{SELECTED_PREFIX}{self.text}" if selected else self.text
+        surf = self.FONT.render(text, MENU_ANTI_ALIAS, color)
+        self.rect = surf.get_rect(topleft=self.pos)
         renderer(surf, self.rect, unlit=True)
 
     @property
@@ -117,12 +117,11 @@ class SelectorButton:
         self.cycle(-1)
 
     def draw_key(self, renderer: Renderer, *, color: pg.Color) -> None:
-        draw_pos = self.pos_key
-        if color == self.FONT_HIGHLIGHT_COLOR:
-            draw_pos = self.pos_key[0] + SELECTED_INDENT, self.pos_key[1]
+        selected = color == self.FONT_HIGHLIGHT_COLOR
+        text = f"{SELECTED_PREFIX}{self.name}" if selected else self.name
 
-        surf = self.FONT.render(self.name, MENU_ANTI_ALIAS, color)
-        self.key_rect = surf.get_rect(topleft=(draw_pos))
+        surf = self.FONT.render(text, MENU_ANTI_ALIAS, color)
+        self.key_rect = surf.get_rect(topleft=self.pos_key)
 
         renderer(surf, self.key_rect, unlit=True)
 
