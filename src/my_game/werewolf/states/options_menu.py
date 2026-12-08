@@ -19,6 +19,7 @@ from my_game.werewolf.state_data import WerewolfState, WerewolfTransitionData
 
 logger = get_logger(__name__)
 VOLUME_OPTIONS = tuple(range(0, 101, 10))
+SELECTED_INDENT = 25
 
 
 def play_menu_sound() -> None:
@@ -35,9 +36,9 @@ def play_menu_sound() -> None:
 class ExitButton:
     """Represents an exit button in the options menu."""
 
-    FONT = Fonts.PICO8.load(MENU_FONT_SIZE)
+    FONT = Fonts.m5x7.load(MENU_FONT_SIZE)
 
-    def __init__(self, text: str = "back"):
+    def __init__(self, text: str = "Back"):
         self.text = text
         self.pos = (0, 0)
 
@@ -46,9 +47,14 @@ class ExitButton:
 
     def draw(self, renderer: Renderer, *, selected: bool) -> None:
         color = pg.Color("yellow") if selected else pg.Color("white")
+        draw_pos = (self.pos[0] + SELECTED_INDENT, self.pos[1]) if selected else self.pos
         surf = self.FONT.render(self.text, MENU_ANTI_ALIAS, color)
-        self.rect = surf.get_rect(topleft=self.pos)
+        self.rect = surf.get_rect(topleft=draw_pos)
         renderer(surf, self.rect, unlit=True)
+
+    @property
+    def bounds(self) -> pg.Rect:
+        return self.rect
 
     def set_pos(self, pos) -> None:
         self.pos = pos
@@ -60,8 +66,8 @@ class ExitButton:
 class SelectorButton:
     """Represents a button that cycles through multiple options."""
 
-    FONT = Fonts.PICO8.load(MENU_FONT_SIZE)
-    MENU_BUTTON_OPTION_X = 400 // 2
+    FONT = Fonts.m5x7.load(MENU_FONT_SIZE)
+    MENU_BUTTON_OPTION_X = 260
     FONT_COLOR = pg.Color("white")
     FONT_HIGHLIGHT_COLOR = pg.Color("yellow")
 
@@ -78,7 +84,7 @@ class SelectorButton:
         self.pos_value = (self.MENU_BUTTON_OPTION_X, 0)
 
         self.name = name
-        self.settings_key = settings_key or name.replace(" ", "_")
+        self.settings_key = settings_key or name.replace(" ", "_").lower()
         self.options = options
         self.selected_index: int = 0
         self.callback = callback
@@ -114,7 +120,7 @@ class SelectorButton:
     def draw_key(self, renderer: Renderer, *, color: pg.Color) -> None:
         draw_pos = self.pos_key
         if color == self.FONT_HIGHLIGHT_COLOR:
-            draw_pos = self.pos_key[0] + 25, self.pos_key[1]
+            draw_pos = self.pos_key[0] + SELECTED_INDENT, self.pos_key[1]
 
         surf = self.FONT.render(self.name, MENU_ANTI_ALIAS, color)
         self.key_rect = surf.get_rect(topleft=(draw_pos))
@@ -131,6 +137,10 @@ class SelectorButton:
         self.draw_key(renderer, color=color)
         self.draw_value(renderer, color=color)
 
+    @property
+    def bounds(self) -> pg.Rect:
+        return self.key_rect.union(self.value_rect)
+
     def set_pos(self, pos) -> None:
         self.pos_key = pos
         self.pos_value = (pos[0] + self.MENU_BUTTON_OPTION_X, pos[1])
@@ -140,8 +150,8 @@ class SelectorButton:
 
 
 class OptionsMenu(State[WerewolfState, WerewolfTransitionData]):
-    TITLE_FONT = Fonts.PICO8.load(18)
-    TITLE = "options"
+    TITLE_FONT = Fonts.m5x7.load(48)
+    TITLE = "Options"
     TITLE_COLOR = pg.Color("white")
     TITLE_OFFSET = (25, 25)
 
@@ -166,24 +176,24 @@ class OptionsMenu(State[WerewolfState, WerewolfTransitionData]):
         # buttons
         self.buttons: list[SelectorButton | ExitButton] = []
         self.add_button(
-            "music volume",
+            "Music volume",
             options=VOLUME_OPTIONS,
             callback=self._on_music_volume_change,
             value_suffix="%",
         )
         self.add_button(
-            "sound effects volume",
+            "Sound effects volume",
             options=VOLUME_OPTIONS,
             callback=self._on_sound_effects_volume_change,
             value_suffix="%",
         )
-        self.add_button("nudity", callback=self._on_nudity_change)
+        self.add_button("Nudity", callback=self._on_nudity_change)
         if sys.platform != "emscripten":
-            self.add_button("fullscreen", callback=self._on_fullscreen_change)
-            self.add_button("resolution scale", get_available_scales(), callback=self._on_resolution_scale_change)
+            self.add_button("Fullscreen", callback=self._on_fullscreen_change)
+            self.add_button("Resolution scale", get_available_scales(), callback=self._on_resolution_scale_change)
 
         self.add_button(
-            "fancy lighting",
+            "Fancy lighting",
             callback=self._on_lighting_change,
             settings_key="lighting",
         )
@@ -209,11 +219,11 @@ class OptionsMenu(State[WerewolfState, WerewolfTransitionData]):
         if self.renderer is not None:
             self.renderer.set_scale_factor(value)
 
-    def _on_lighting_change(self, value: Literal["on", "off"]) -> None:
+    def _on_lighting_change(self, value: Literal["Off", "On"]) -> None:
         """Persist and switch the renderer immediately."""
         self.save()
         if self.renderer is not None:
-            self.renderer.set_lighting(enabled=value == "on")
+            self.renderer.set_lighting(enabled=value == "On")
 
     def _on_music_volume_change(self, value: int) -> None:
         """Persist and apply the music volume immediately."""
@@ -224,7 +234,7 @@ class OptionsMenu(State[WerewolfState, WerewolfTransitionData]):
         """Persist the sound-effects volume immediately."""
         self.save()
 
-    def _on_nudity_change(self, _value: Literal["on", "off"]) -> None:
+    def _on_nudity_change(self, _value: Literal["Off", "On"]) -> None:
         """Persist the setting and reload images using the selected variants."""
         self.save()
         Images.load.cache_clear()
@@ -232,7 +242,7 @@ class OptionsMenu(State[WerewolfState, WerewolfTransitionData]):
     def add_button(
         self,
         text: str,
-        options: Sequence[str | int] = ("off", "on"),
+        options: Sequence[str | int] = ("Off", "On"),
         *,
         callback: Callable | None = None,
         value_suffix: str = "",
@@ -262,9 +272,9 @@ class OptionsMenu(State[WerewolfState, WerewolfTransitionData]):
         for button in self.buttons:
             if isinstance(button, SelectorButton):
                 value = button.options[button.selected_index]
-                if value == "on":
+                if value == "On":
                     value = True
-                elif value == "off":
+                elif value == "Off":
                     value = False
                 setattr(self.settings, button.settings_key, value)
 
@@ -279,7 +289,7 @@ class OptionsMenu(State[WerewolfState, WerewolfTransitionData]):
                 value = getattr(self.settings, button.settings_key, None)
                 if value is not None:
                     if isinstance(value, bool):
-                        value = "on" if value else "off"
+                        value = "On" if value else "Off"
                     try:
                         button.selected_index = button.options.index(value)
                     except ValueError:
@@ -349,3 +359,14 @@ class OptionsMenu(State[WerewolfState, WerewolfTransitionData]):
             y = self.MENU_BUTTON_OFFSET_Y + (i * MENU_BUTTON_SPACING_Y)
             button.set_pos((x, y))
             button.draw(renderer, selected=self.highlighted_button_index == i)
+
+        self._draw_selection_box(renderer)
+
+    def _draw_selection_box(self, renderer: Renderer) -> None:
+        """Draw an outline around the highlighted menu option."""
+        bounds = self.highlighted_button.bounds.inflate(12, 6)
+        if bounds.width <= 0 or bounds.height <= 0:
+            return
+        box = pg.Surface(bounds.size, pg.SRCALPHA)
+        pg.draw.rect(box, pg.Color("yellow"), box.get_rect(), width=1)
+        renderer(box, bounds, unlit=True)

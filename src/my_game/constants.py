@@ -9,9 +9,9 @@ DEFAULT_MIXER_BUFFER = 512
 EMSCRIPTEN_MIXER_BUFFER = 2048
 
 # Main and Options menu values
-MENU_FONT_SIZE = 24 // 2
+MENU_FONT_SIZE = 16
 MENU_BUTTON_OFFSET_X = 75 // 2
-MENU_BUTTON_SPACING_Y = 50 // 2  # Distance between buttons
+MENU_BUTTON_SPACING_Y = 20  # Distance between buttons
 MENU_ANTI_ALIAS = True
 
 DIALOGUE_FONT_SIZE = 16

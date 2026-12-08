@@ -75,12 +75,12 @@ def test_options_menu_exposes_volume_controls_in_ten_percent_steps(
 
     menu = OptionsMenu()
     music = next(
-        button for button in menu.buttons if isinstance(button, SelectorButton) and button.name == "music volume"
+        button for button in menu.buttons if isinstance(button, SelectorButton) and button.name == "Music volume"
     )
     sound = next(
         button
         for button in menu.buttons
-        if isinstance(button, SelectorButton) and button.name == "sound effects volume"
+        if isinstance(button, SelectorButton) and button.name == "Sound effects volume"
     )
 
     assert music.options == VOLUME_OPTIONS == tuple(range(0, 101, 10))

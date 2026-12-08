@@ -41,11 +41,11 @@ def test_lighting_option_switches_renderer_without_restart(
     fake_renderer = FakeRenderer()
     menu.renderer = cast(Renderer, fake_renderer)
 
-    assert button.value == "on"
+    assert button.value == "On"
 
     button.cycle_next()
 
     assert fake_renderer.calls == [False]
-    assert button.value == "off"
+    assert button.value == "Off"
     assert menu.settings.lighting is False
     assert Settings.from_persistent_storage().lighting is False

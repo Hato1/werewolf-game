@@ -85,12 +85,12 @@ def test_options_menu_exposes_nudity_switch_and_persists_it(
     from my_game.werewolf.states.options_menu import OptionsMenu, SelectorButton
 
     menu = OptionsMenu()
-    button = next(button for button in menu.buttons if isinstance(button, SelectorButton) and button.name == "nudity")
+    button = next(button for button in menu.buttons if isinstance(button, SelectorButton) and button.name == "Nudity")
 
-    assert button.value == "on"
+    assert button.value == "On"
 
     button.cycle_next()
 
-    assert button.value == "off"
+    assert button.value == "Off"
     assert menu.settings.nudity is False
     assert Settings.from_persistent_storage().nudity is False
