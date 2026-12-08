@@ -202,7 +202,7 @@ class GLRenderer:
                 "main_light_position": "vec3",
                 "main_light_directional": "bool",
                 "screen_size": "vec2",
-                "main_light_sample_count": "float",
+                "main_light_sample_count": "int",
                 "main_light_pixel_per_sample": "float",
                 "main_light_intensity": "float",
                 "main_light_radius": "float",
