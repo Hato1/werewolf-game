@@ -50,6 +50,15 @@ def test_mouse_position_sets_parallax_target() -> None:
     assert menu.background.parallax_target == pg.Vector2(1.0, 1.0)
 
 
+def test_reset_starts_parallax_at_the_mouse_position() -> None:
+    background = ParallaxBackground()
+
+    background.reset((SCREEN_SIZE[0], SCREEN_SIZE[1] // 2))
+
+    assert background.parallax_target == pg.Vector2(-1.0, 0.0)
+    assert background.parallax == background.parallax_target
+
+
 def test_parallax_eases_towards_target() -> None:
     menu = MainMenu()
     menu.handle_event(set(), pg.event.Event(pg.MOUSEMOTION, pos=(SCREEN_SIZE[0], SCREEN_SIZE[1] // 2)))

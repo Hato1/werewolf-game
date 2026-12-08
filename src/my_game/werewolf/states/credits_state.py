@@ -64,7 +64,7 @@ class CreditsState(State[WerewolfState, WerewolfTransitionData]):
     def enter(self, transition_data: WerewolfTransitionData, renderer: Renderer) -> None:
         """Reset transient scroll and hover state when the credits reopen."""
         super().enter(transition_data, renderer)
-        self.background.reset()
+        self.background.reset(renderer.input_manager.mouse_position)
         self.leave_button_hover = False
 
     def leave_state(self) -> None:

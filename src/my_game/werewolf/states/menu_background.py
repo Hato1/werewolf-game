@@ -88,13 +88,16 @@ class ParallaxBackground:
         }
         self.reset()
 
-    def reset(self) -> None:
-        """Restore the background to its initial scroll and parallax state."""
-        self.mouse_pos = (SCREEN_SIZE[0] / 2, SCREEN_SIZE[1] / 2)
-        self.parallax.update(0, 0)
-        self.parallax_target.update(0, 0)
-        self.clouds_rect.topleft = (0, -self.cloud_margin)
+    def reset(self, mouse_pos: tuple[float, float] | None = None) -> None:
+        """Restore the initial scroll state and align parallax with the cursor."""
         self.total_dt = 0.0
+        self.clouds_rect.topleft = (0, -self.cloud_margin)
+
+        if mouse_pos is None:
+            mouse_pos = (SCREEN_SIZE[0] / 2, SCREEN_SIZE[1] / 2)
+        self.set_mouse_position(mouse_pos)
+        # Start at the target instead of easing in from the centre when a menu opens.
+        self.parallax.update(self.parallax_target)
 
     def set_mouse_position(self, mouse_pos: tuple[float, float]) -> None:
         """Convert a screen position into a normalized parallax target."""

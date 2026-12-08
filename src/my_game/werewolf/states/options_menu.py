@@ -206,7 +206,7 @@ class OptionsMenu(State[WerewolfState, WerewolfTransitionData]):
         self.renderer = renderer
         self.load()
         self.highlighted_button_index = 0
-        self.background.reset()
+        self.background.reset(renderer.input_manager.mouse_position)
 
     def _on_fullscreen_change(self, value) -> None:
         """Toggle fullscreen mode immediately."""

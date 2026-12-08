@@ -135,6 +135,7 @@ class InputManager[Action: Enum]:
         # them back to the game's fixed internal resolution.
         self.mouse_scale_x = 1.0
         self.mouse_scale_y = 1.0
+        self.mouse_position = (SCREEN_SIZE[0] // 2, SCREEN_SIZE[1] // 2)
         self.bindings: defaultdict[InputEvent, set[Action]] = defaultdict(set)
         self.held_inputs: set[InputEvent] = set()
         self.axis_values: dict[int, float] = {}
@@ -336,4 +337,5 @@ class InputManager[Action: Enum]:
                 round(event.pos[0] / self.mouse_scale_x),
                 round(event.pos[1] / self.mouse_scale_y),
             )
+            self.mouse_position = event.pos
         return event

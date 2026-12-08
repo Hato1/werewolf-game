@@ -86,7 +86,7 @@ class MainMenu(State[WerewolfState, WerewolfTransitionData]):
         """Start the menu music and reset transient menu state."""
         super().enter(transition_data, renderer)
         SoundPlayer.play_music(Sounds.MUSIC_MAIN_MENU)
-        self.background.reset()
+        self.background.reset(renderer.input_manager.mouse_position)
         self.button_index = 0
 
     def press_button(self) -> None:

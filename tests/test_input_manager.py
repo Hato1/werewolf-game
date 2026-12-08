@@ -145,3 +145,4 @@ def test_mouse_coordinates_use_independent_display_scales() -> None:
     fixed = manager.fix_mouse_coordinates(event)
 
     assert fixed.pos == (320, 180)
+    assert manager.mouse_position == (320, 180)
