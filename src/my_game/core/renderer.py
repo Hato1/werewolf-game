@@ -28,6 +28,12 @@ def set_opengl_flags():
     # Without this the OpenGL context may not be created with the desired version and profile.
     # And on some platforms, failing to set these attributes may result in an incompatible OpenGL context.
     pg.display.gl_set_attribute(pg.GL_CONTEXT_MAJOR_VERSION, 3)
+    if sys.platform == "emscripten":
+        # WebGL2 is OpenGL ES 3.0.
+        pg.display.gl_set_attribute(pg.GL_CONTEXT_MINOR_VERSION, 0)
+        pg.display.gl_set_attribute(pg.GL_CONTEXT_PROFILE_MASK, pg.GL_CONTEXT_PROFILE_ES)
+        return
+
     pg.display.gl_set_attribute(pg.GL_CONTEXT_MINOR_VERSION, 3)
     pg.display.gl_set_attribute(pg.GL_CONTEXT_PROFILE_MASK, pg.GL_CONTEXT_PROFILE_CORE)
     pg.display.gl_set_attribute(pg.GL_CONTEXT_FORWARD_COMPATIBLE_FLAG, 1)
@@ -92,15 +98,23 @@ class Renderer:
 
         pg.init()
 
-        if open_gl and sys.platform != "emscripten":
-            set_opengl_flags()
+        existing_gl_surface = None
+        if open_gl and sys.platform == "emscripten":
+            # The pygbag bootstrap creates the WebGL window before compiling
+            # ModernGL. Reuse it so the canvas keeps the context the bridge
+            # was installed against.
+            existing_gl_surface = pg.display.get_surface()
+
+        if open_gl:
             self.options |= pg.OPENGL | pg.DOUBLEBUF
+            if existing_gl_surface is None:
+                set_opengl_flags()
         if self.fullscreen and sys.platform != "emscripten":
             self.options |= pg.FULLSCREEN
             self.scale_factor = get_available_scales()[-1]
-        if icon:
+        if icon and sys.platform != "emscripten":
             pg.display.set_icon(icon)
-        self.screen = self.make_screen()
+        self.screen = existing_gl_surface if existing_gl_surface is not None else self.make_screen()
         self.input_manager.set_screen_scale_factor(self.scale_factor)
 
         self.surface = make_opaque_surface(SCREEN_SIZE)
@@ -127,7 +141,7 @@ class Renderer:
         pg.display.init()
         if open_gl:
             set_opengl_flags()
-        if self.icon:
+        if self.icon and sys.platform != "emscripten":
             pg.display.set_icon(self.icon)
 
         self.screen = self.make_screen()

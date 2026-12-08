@@ -179,7 +179,8 @@ class OptionsMenu(State[WerewolfState, WerewolfTransitionData]):
         if sys.platform != "emscripten":
             self.add_button("fullscreen", callback=self._on_fullscreen_change)
             self.add_button("resolution scale", get_available_scales(), callback=self._on_resolution_scale_change)
-            self.add_button("lighting", callback=self._on_lighting_change)
+
+        self.add_button("lighting", callback=self._on_lighting_change)
         self.buttons.append(ExitButton())
 
         self.highlighted_button_index = 0

@@ -1,23 +1,15 @@
 """OpenGL rendering backend built on ModernGL."""
 
 import array
-import sys
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Final
+from typing import Final
 
+import moderngl
 import pygame as pg
 
 from my_game.constants import SCREEN_SIZE
 from my_game.core.logger import get_logger
 from my_game.werewolf.assets import Shaders
-
-# Pygbag does not support ModernGL, so it is only imported on desktop platforms.
-if TYPE_CHECKING:
-    import moderngl
-elif sys.platform != "emscripten":
-    import importlib
-
-    moderngl = importlib.import_module("moderngl")
 
 logger = get_logger(__name__)
 
@@ -182,11 +174,9 @@ class GLRenderer:
         self._emission_texture = self.ctx.texture(SCREEN_SIZE, "rgba8unorm")
 
         self._lit_screen_texture = self.ctx.texture(self._display_size, "rgba8unorm")
-        self._screen_texture = self.ctx.texture(self._display_size, "rgba8unorm")
 
         self._lit_framebuffer = self.ctx.framebuffer([self._lit_screen_texture])
         self._lit_framebuffer.clear_color = (0.0, 0.0, 0.0, 1.0)
-        self._unlit_framebuffer = self.ctx.framebuffer([self._screen_texture])
 
     def _create_samplers(self) -> None:
         """Create the nearest-neighbour samplers shared by the pipelines."""
@@ -246,7 +236,7 @@ class GLRenderer:
                     1: self._lit_screen_sampler,
                 }
             ),
-            framebuffer=self._unlit_framebuffer,
+            framebuffer=self.ctx.screen,
             mode="triangle_strip",
             vertices=4,
         )
@@ -295,11 +285,7 @@ class GLRenderer:
         self._lit_framebuffer.clear()
         self.draw_lit()
         self.draw_unlit()
-        # Bind the window framebuffer explicitly before presenting. ModernGL 6 does not
-        # reliably restore it after the offscreen passes, which leaves the window black
-        # on macOS even though the screen texture contains the rendered frame.
-        self.ctx.screen.use()
-        self.ctx.present(self._screen_texture)
+        self.ctx.end_frame()
         self._time += dt
 
     def release(self) -> None:
