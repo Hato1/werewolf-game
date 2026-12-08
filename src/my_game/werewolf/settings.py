@@ -2,7 +2,7 @@ import json
 import sys
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Any, Self
+from typing import Any, Literal, Self
 
 if __import__("sys").platform == "emscripten":
     from platform import window  # type: ignore[attr-defined]
@@ -26,6 +26,7 @@ class Settings:
     """Represents the overall settings for the options menu."""
 
     lighting: bool = True
+    graphics_backend: Literal["OpenGL", "Software"] = "OpenGL"
     fullscreen: bool = False
     resolution_scale: int = field(default_factory=suggest_resolution_scale)
     sound_effects_volume: int = 100

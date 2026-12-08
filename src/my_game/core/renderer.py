@@ -95,6 +95,7 @@ class Renderer:
         self.input_manager = input_manager
         self.fullscreen = fullscreen
         self.icon = icon
+        self.lighting_enabled = True
 
         pg.init()
 
@@ -118,7 +119,18 @@ class Renderer:
         self.input_manager.refresh_mouse_scale()
 
         self.surface = make_opaque_surface(SCREEN_SIZE)
-        self.gl_renderer = GLRenderer() if open_gl else None
+        if not open_gl:
+            self.gl_renderer = None
+        elif sys.platform == "emscripten":
+            self.gl_renderer = self._create_gl_renderer()
+        else:
+            self.gl_renderer = None
+            try:
+                self.gl_renderer = self._create_gl_renderer()
+            except Exception:
+                logger.exception("OpenGL renderer failed; falling back to software rendering.")
+                self.options &= ~(pg.OPENGL | pg.DOUBLEBUF)
+                self._recreate_display(open_gl=False)
 
     @property
     def rect(self) -> pg.Rect:
@@ -128,6 +140,12 @@ class Renderer:
         scaled_screen_size = (SCREEN_SIZE[0] * self.scale_factor, SCREEN_SIZE[1] * self.scale_factor)
         screen = pg.display.set_mode(scaled_screen_size, self.options)
         return screen
+
+    def _create_gl_renderer(self) -> GLRenderer:
+        """Create a GL renderer carrying over the current lighting setting."""
+        renderer = GLRenderer()
+        renderer.set_lighting_enabled(enabled=self.lighting_enabled)
+        return renderer
 
     def _recreate_display(self, *, open_gl: bool) -> None:
         """Recreate the window and its renderer with the current options."""
@@ -147,7 +165,7 @@ class Renderer:
         self.screen = self.make_screen()
         self.input_manager.refresh_mouse_scale()
         if open_gl:
-            self.gl_renderer = GLRenderer()
+            self.gl_renderer = self._create_gl_renderer()
 
     def _resize_display(self, *, open_gl: bool) -> None:
         """Resize the existing window and rebuild the GL context if needed."""
@@ -155,7 +173,7 @@ class Renderer:
         if open_gl:
             if self.gl_renderer is not None and self.gl_renderer.has_current_context():
                 self.gl_renderer.release()
-            self.gl_renderer = GLRenderer()
+            self.gl_renderer = self._create_gl_renderer()
         self.input_manager.refresh_mouse_scale()
 
     def toggle_fullscreen(self) -> None:
@@ -193,22 +211,25 @@ class Renderer:
         self._resize_display(open_gl=had_gl_renderer)
 
     def set_lighting(self, *, enabled: bool) -> None:
-        """Switch between the OpenGL and software renderers without restarting."""
-        if sys.platform == "emscripten":
-            # The browser always needs WebGL for presentation, but the expensive
-            # lit pass can still be disabled independently.
-            if self.gl_renderer is not None:
-                self.gl_renderer.set_lighting_enabled(enabled=enabled)
+        """Enable or disable the expensive lit pass without changing renderers."""
+        self.lighting_enabled = enabled
+        if self.gl_renderer is None:
             return
-        if (self.gl_renderer is not None) == enabled:
+        self.gl_renderer.set_lighting_enabled(enabled=enabled)
+
+    def set_backend(self, *, open_gl: bool) -> None:
+        """Switch between the OpenGL and software rendering backends."""
+        if sys.platform == "emscripten":
+            return
+        if (self.gl_renderer is not None) == open_gl:
             return
 
-        if enabled:
+        if open_gl:
             self.options |= pg.OPENGL | pg.DOUBLEBUF
         else:
             self.options &= ~(pg.OPENGL | pg.DOUBLEBUF)
 
-        self._recreate_display(open_gl=enabled)
+        self._recreate_display(open_gl=open_gl)
 
     def fill(self, color: pg.Color | str) -> None:
         self.surface.fill(color)

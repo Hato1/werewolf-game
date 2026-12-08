@@ -89,3 +89,40 @@ def test_mouse_hover_and_selection_box_click(
     )
 
     assert button.value != initial_value
+
+
+def test_backend_option_switches_the_renderer(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    use_settings_file(monkeypatch, tmp_path)
+    Settings(graphics_backend="OpenGL").to_persistent_storage()
+    pg.init()
+    pg.display.set_mode((1, 1))
+
+    from my_game.werewolf.states.options_menu import OptionsMenu, SelectorButton
+
+    menu = OptionsMenu()
+    button = next(
+        button
+        for button in menu.buttons
+        if isinstance(button, SelectorButton) and button.settings_key == "graphics_backend"
+    )
+
+    class FakeRenderer:
+        def __init__(self) -> None:
+            self.calls: list[bool] = []
+
+        def set_backend(self, *, open_gl: bool) -> None:
+            self.calls.append(open_gl)
+
+    fake_renderer = FakeRenderer()
+    menu.renderer = cast(Renderer, fake_renderer)
+
+    assert button.value == "OpenGL"
+
+    button.cycle_next()
+
+    assert fake_renderer.calls == [False]
+    assert button.value == "Software"
+    assert Settings.from_persistent_storage().graphics_backend == "Software"
