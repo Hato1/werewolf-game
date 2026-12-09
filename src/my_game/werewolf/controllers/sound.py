@@ -4,8 +4,11 @@ import sys
 import pygame as pg
 
 from my_game.constants import DEFAULT_MIXER_BUFFER, EMSCRIPTEN_MIXER_BUFFER
+from my_game.core.logger import get_logger
 from my_game.werewolf.assets import Sounds
 from my_game.werewolf.settings import Settings
+
+logger = get_logger(__name__)
 
 
 def mixer_init_kwargs(platform: str) -> dict[str, int]:
@@ -32,14 +35,21 @@ class _SoundPlayer:
             if sound.name.startswith("MUSIC"):
                 sound.load()
 
-    def play_sound(self, sound: Sounds, *, volume: float = 1, loops: int = 0) -> None:
-        volume = self.sound_effects_volume * max(0.0, min(1.0, volume))
-        if volume <= 0:
-            return
+    def play_sound(self, sound: Sounds | None, *, volume: float = 1, loops: int = 0) -> None:
+        # Protect against edge cases for player walk sfx. This is why play_sound takes Sounds | None now
+        if sound is not None:
+            logger.info(f"Playing {sound.name}")
+            volume = self.sound_effects_volume * max(0.0, min(1.0, volume))
+            if volume <= 0:
+                return
+            sound_surface = sound.load()
+            sound_surface.set_volume(volume)
+            sound_surface.play(loops=loops)
 
-        sound_surface = sound.load()
-        sound_surface.set_volume(volume)
-        sound_surface.play(loops=loops)
+    def stop_sound(self, sound: Sounds | None):
+        if sound is not None:
+            cur_sound = sound.load()
+            cur_sound.stop()
 
     def play_dialogue_sound(self, sound: Sounds, length: int) -> None:
         dialogue_cadence = 15

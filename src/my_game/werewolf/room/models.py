@@ -13,6 +13,7 @@ from my_game.core.input_manager import InputState
 from my_game.core.logger import get_logger
 from my_game.core.renderer import Renderer
 from my_game.werewolf.assets import Images, Sounds
+from my_game.werewolf.controllers.sound import SoundPlayer
 from my_game.werewolf.inputs import Action
 from my_game.werewolf.interactions.definitions import InteractionData, WalkDirection
 from my_game.werewolf.room.geometry import Point, Polygon, point_in_polygon
@@ -268,6 +269,7 @@ class Character:
     feet_horizontal_offset: float = 0.5
     feet_vertical_offset: float = 0.925
     movement_controller: MovementController = field(init=False, repr=False)
+    walk_sound: Sounds | None = None  # set by the room
 
     def __post_init__(self) -> None:
         """Initialize movement controller after dataclass initialization."""
@@ -498,6 +500,10 @@ class Character:
             # Clamp the unrounded feet point so slow diagonal movement is not lost to rounding.
             if keep_in_bounds:
                 self.movement_controller.clamp_to_screen_bounds()
+                logger.info(f"character walk sound: {self.walk_sound}")
+                SoundPlayer.play_sound(self.walk_sound)
+        elif not self.walking:
+            SoundPlayer.stop_sound(self.walk_sound)
 
         self.frame_time += dt
         while self.frame_time >= self.FRAME_DURATION:
@@ -788,6 +794,7 @@ class Room:
     walkable_areas: list[Polygon] = field(default_factory=list)
     player_variant: PlayerVariant = "default"
     music: Sounds | None = None
+    walk_sound: Sounds | None = None
 
     @classmethod
     def from_room_data(cls, data: RoomData, *, overwrite=False) -> Self:
@@ -803,6 +810,7 @@ class Room:
             walkable_areas=list(data.walkable_areas),
             player_variant=data.player_variant,
             music=data.music,
+            walk_sound=data.walk_sound,
         )
         cls.registry[data] = room
         return room
