@@ -39,6 +39,7 @@ class CharacterData:
     # Use None to apply character-type defaults.
     collision_margin_horizontal: int | None = None
     collision_margin_vertical: int | None = None
+    walk_sound: Sounds | None = None
 
 
 @dataclass(frozen=True)
@@ -112,3 +113,4 @@ class RoomData:
     walkable_areas: tuple[Polygon, ...] = field(default_factory=tuple)
     player_variant: PlayerVariant = "default"
     music: Sounds | None = None
+    walk_sound: Sounds | None = None
