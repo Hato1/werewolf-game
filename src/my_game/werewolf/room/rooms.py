@@ -147,6 +147,7 @@ TEST_ROOM = RoomData(
     walkable_areas=(),
     player_variant="default",
     music=None,
+    walk_sound=None,
 )
 
 TOWN_ENTRANCE = RoomData(
@@ -369,6 +370,7 @@ TOWN_ENTRANCE = RoomData(
             ),
             collision_margin_horizontal=None,
             collision_margin_vertical=None,
+            walk_sound=None,
         ),
     ),
     regions=(
@@ -473,6 +475,7 @@ TOWN_ENTRANCE = RoomData(
     walkable_areas=(),
     player_variant="small",
     music=None,
+    walk_sound=Sounds.SFX_WALK_INDOORS,
 )
 
 WOODS = RoomData(
@@ -808,6 +811,7 @@ WOODS = RoomData(
     walkable_areas=(),
     player_variant="small",
     music=Sounds.MUSIC_TOWN_HALL_POST,
+    walk_sound=Sounds.SFX_WALK_GRASS,
 )
 
 INN_INTERIOR = RoomData(
@@ -961,6 +965,7 @@ INN_INTERIOR = RoomData(
             ),
             collision_margin_horizontal=None,
             collision_margin_vertical=None,
+            walk_sound=None,
         ),
     ),
     regions=(
@@ -1114,6 +1119,7 @@ INN_INTERIOR = RoomData(
     walkable_areas=(),
     player_variant="default",
     music=Sounds.MUSIC_TAVERN,
+    walk_sound=Sounds.SFX_WALK_INDOORS,
 )
 
 INN_EXTERIOR = RoomData(
@@ -1574,6 +1580,7 @@ INN_EXTERIOR = RoomData(
     walkable_areas=(),
     player_variant="small",
     music=None,
+    walk_sound=Sounds.SFX_WALK_INDOORS,
 )
 
 TOWN_HALL_INTERIOR = RoomData(
@@ -1739,6 +1746,7 @@ TOWN_HALL_INTERIOR = RoomData(
             ),
             collision_margin_horizontal=None,
             collision_margin_vertical=None,
+            walk_sound=None,
         ),
     ),
     regions=(
@@ -1860,6 +1868,7 @@ TOWN_HALL_INTERIOR = RoomData(
     walkable_areas=(),
     player_variant="default",
     music=Sounds.MUSIC_TOWN_HALL_PRE,
+    walk_sound=Sounds.SFX_WALK_INDOORS,
 )
 
 TOWN_HALL_EXTERIOR = RoomData(
@@ -2260,6 +2269,7 @@ TOWN_HALL_EXTERIOR = RoomData(
     walkable_areas=(),
     player_variant="small",
     music=None,
+    walk_sound=Sounds.SFX_WALK_INDOORS,
 )
 
 CHURCH_INTERIOR = RoomData(
@@ -2545,6 +2555,7 @@ CHURCH_INTERIOR = RoomData(
     walkable_areas=(),
     player_variant="default",
     music=Sounds.MUSIC_CHURCH,
+    walk_sound=Sounds.SFX_WALK_CONCRETE,
 )
 
 CHURCH_EXTERIOR = RoomData(
@@ -2898,6 +2909,7 @@ CHURCH_EXTERIOR = RoomData(
     walkable_areas=(),
     player_variant="small",
     music=None,
+    walk_sound=Sounds.SFX_WALK_INDOORS,
 )
 
 CHURCH_CEMETARY = RoomData(
@@ -3070,6 +3082,7 @@ CHURCH_CEMETARY = RoomData(
             ),
             collision_margin_horizontal=None,
             collision_margin_vertical=None,
+            walk_sound=None,
         ),
     ),
     regions=(
@@ -3204,6 +3217,7 @@ CHURCH_CEMETARY = RoomData(
     walkable_areas=(),
     player_variant="small",
     music=None,
+    walk_sound=Sounds.SFX_WALK_GRASS,
 )
 
 CHURCH_SHED = RoomData(
@@ -3519,6 +3533,7 @@ CHURCH_SHED = RoomData(
     walkable_areas=(),
     player_variant="default",
     music=None,
+    walk_sound=Sounds.SFX_WALK_INDOORS,
 )
 
 CHURCH_INTERIOR_2 = RoomData(
@@ -3651,6 +3666,7 @@ CHURCH_INTERIOR_2 = RoomData(
             ),
             collision_margin_horizontal=None,
             collision_margin_vertical=None,
+            walk_sound=None,
         ),
     ),
     regions=(
@@ -3766,4 +3782,5 @@ CHURCH_INTERIOR_2 = RoomData(
     walkable_areas=(),
     player_variant="default",
     music=Sounds.MUSIC_CHURCH,
+    walk_sound=Sounds.SFX_WALK_CONCRETE,
 )
