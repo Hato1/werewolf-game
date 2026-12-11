@@ -161,8 +161,6 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
         self.active_region_ids: set[str] = set()
         self._apply_player_variant()
         self._reset_proximity_state()
-        self.player.walk_sound = self.room.walk_sound
-        logger.info(f"Room walk: {self.room.walk_sound} | Player walk: {self.player.walk_sound}")
 
     def _apply_player_variant(self) -> None:
         """Match the player's sprites to the active room's requested variant."""
@@ -205,7 +203,6 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
         self._apply_player_variant()
         self.room.on_enter(renderer)
         self._reset_proximity_state()
-        self.player.walk_sound = self.room.walk_sound
         if self.room.music:
             SoundPlayer.play_music(self.room.music)
 
@@ -251,7 +248,6 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
         self._reset_proximity_state()
         if self.room.music:
             SoundPlayer.play_music(self.room.music)
-        self.player.walk_sound = self.room.walk_sound
 
     def _reset_proximity_state(self) -> None:
         """Forget transient proximity state, treating points at the player's feet as occupied."""
@@ -294,7 +290,7 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
         """Stop any lingering audio from the previous room/state."""
 
         # stop player walk sfx
-        SoundPlayer.stop_sound(self.player.walk_sound)
+        SoundPlayer.stop_sound(self.room.walk_sound)
 
     def enter_dialogue_state(
         self, dialogue: DialogueFile, dialogue_entry_point: str | None, *, fade_in: int | None = None

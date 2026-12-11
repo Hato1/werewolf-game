@@ -269,7 +269,6 @@ class Character:
     feet_horizontal_offset: float = 0.5
     feet_vertical_offset: float = 0.925
     movement_controller: MovementController = field(init=False, repr=False)
-    walk_sound: Sounds | None = None  # set by the room
 
     def __post_init__(self) -> None:
         """Initialize movement controller after dataclass initialization."""
@@ -500,10 +499,9 @@ class Character:
             # Clamp the unrounded feet point so slow diagonal movement is not lost to rounding.
             if keep_in_bounds:
                 self.movement_controller.clamp_to_screen_bounds()
-                logger.info(f"character walk sound: {self.walk_sound}")
-                SoundPlayer.play_sound(self.walk_sound)
+                SoundPlayer.play_sound(room.walk_sound)
         elif not self.walking:
-            SoundPlayer.stop_sound(self.walk_sound)
+            SoundPlayer.stop_sound(room.walk_sound)
 
         self.frame_time += dt
         while self.frame_time >= self.FRAME_DURATION:

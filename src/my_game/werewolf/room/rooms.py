@@ -370,7 +370,6 @@ TOWN_ENTRANCE = RoomData(
             ),
             collision_margin_horizontal=None,
             collision_margin_vertical=None,
-            walk_sound=None,
         ),
     ),
     regions=(
@@ -965,7 +964,6 @@ INN_INTERIOR = RoomData(
             ),
             collision_margin_horizontal=None,
             collision_margin_vertical=None,
-            walk_sound=None,
         ),
     ),
     regions=(
@@ -1746,7 +1744,6 @@ TOWN_HALL_INTERIOR = RoomData(
             ),
             collision_margin_horizontal=None,
             collision_margin_vertical=None,
-            walk_sound=None,
         ),
     ),
     regions=(
@@ -3082,7 +3079,6 @@ CHURCH_CEMETARY = RoomData(
             ),
             collision_margin_horizontal=None,
             collision_margin_vertical=None,
-            walk_sound=None,
         ),
     ),
     regions=(
@@ -3666,7 +3662,6 @@ CHURCH_INTERIOR_2 = RoomData(
             ),
             collision_margin_horizontal=None,
             collision_margin_vertical=None,
-            walk_sound=None,
         ),
     ),
     regions=(
