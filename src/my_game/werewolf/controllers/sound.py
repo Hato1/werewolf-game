@@ -44,7 +44,7 @@ class _SoundPlayer:
             sound_surface: pg.Sound = sound.load()
             # Don't: allow most sounds (walk sfx, enter/exit riff) to overlap
             # Do: allow certain sounds (player clicks a bell, etc.) to overlap
-            if sound_surface.get_num_channels() == allowed_overlaps:
+            if sound_surface.get_num_channels() <= allowed_overlaps:
                 sound_surface.set_volume(volume)
                 sound_surface.play(loops=loops)
 
