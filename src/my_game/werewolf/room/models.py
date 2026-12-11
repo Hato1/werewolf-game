@@ -892,3 +892,10 @@ class Room:
         # clear light data
         if renderer.gl_renderer is not None:
             renderer.gl_renderer.reset_lit_to_defaults()
+        # clear sound data
+        self.cleanup_previous_audio()
+
+    def cleanup_previous_audio(self):
+        """Stop any lingering audio from the previous room/state."""
+        # stop player walk sfx
+        SoundPlayer.stop_sound(self.walk_sound)

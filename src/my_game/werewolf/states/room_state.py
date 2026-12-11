@@ -236,7 +236,6 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
             self.player.feet_position = point.position
 
     def change_room(self, room: RoomData, *, entry_point: str | Point | None = None) -> None:
-        self.cleanup_previous_audio()
         self.player.cancel_walk()
         if not entry_point:
             entry_point = self.guess_entry_point(room)
@@ -286,18 +285,9 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
             return
         self.active_region_ids = current_regions
 
-    def cleanup_previous_audio(self):
-        """Stop any lingering audio from the previous room/state."""
-
-        # stop player walk sfx
-        SoundPlayer.stop_sound(self.room.walk_sound)
-
     def enter_dialogue_state(
         self, dialogue: DialogueFile, dialogue_entry_point: str | None, *, fade_in: int | None = None
     ) -> None:
-        """Enter a dialogue state with the given dialogue."""
-        self.cleanup_previous_audio()
-
         # Add to transition data here.
         self.transition_data.dialogue = dialogue
         self.transition_data.dialogue_entry_point = dialogue_entry_point
@@ -308,8 +298,6 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
         self.done = True
 
     def enter_cutscene_state(self) -> None:
-        self.cleanup_previous_audio()
-
         """Enter the cutscene state."""
         self.next_state = WerewolfState.CUTSCENE
         self.done = True
