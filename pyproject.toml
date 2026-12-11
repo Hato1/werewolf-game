@@ -8,6 +8,7 @@ requires-python = "==3.14.*"
 dependencies = [
     "customtkinter>=6.0.0",
     "moderngl>=6.0.1b5",
+    "protobuf>=7.0.0",
     "pygame-ce>=2.5.8",
     "pygame-gui>=0.6.14",
 ]
@@ -23,6 +24,7 @@ dev = [
     "pillow>=12.3.0", # Required for Pyinstaller PNG icon conversion.
     "pylint>=4.0.9",  # Linter.
     "pygbag>=0.9.3",  # For building web versions of the game. 0.9.3 doesn't support python3.15
+    "grpcio-tools>=1.70.0",  # Generates yarn_spinner_pb2.py from yarn_spinner.proto.
 ]
 
 [project.scripts]
@@ -34,8 +36,12 @@ room-editor = "my_game.werewolf.room_editor:run"
 requires = ["uv_build>=0.9"]
 build-backend = "uv_build"
 
+[tool.uv.build-backend]
+module-name = ["my_game", "YarnParser"]
+
 [tool.ruff]
 line-length = 120
+extend-exclude = ["src/YarnParser/yarn_spinner_pb2.py"]
 
 [tool.ruff.lint]
 extend-select = [
@@ -88,6 +94,7 @@ unfixable = [
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["PLR2004"] # Allow magic values used in comparisons for tests.
+"src/YarnParser/*" = ["N999"] # The package name was requested verbatim.
 
 [tool.pytest.ini_options]
 # importlib is best practice
