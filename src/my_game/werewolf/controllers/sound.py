@@ -35,16 +35,18 @@ class _SoundPlayer:
             if sound.name.startswith("MUSIC"):
                 sound.load()
 
-    def play_sound(self, sound: Sounds | None, *, volume: float = 1, loops: int = 0) -> None:
-        # Protect against edge cases for player walk sfx. This is why play_sound takes Sounds | None now
+    def play_sound(self, sound: Sounds, *, volume: float = 1, loops: int = 0, allowed_overlaps: int = 0) -> None:
+        volume = self.sound_effects_volume * max(0.0, min(1.0, volume))
+        if volume <= 0:
+            return
+
         if sound is not None:
-            logger.info(f"Playing {sound.name}")
-            volume = self.sound_effects_volume * max(0.0, min(1.0, volume))
-            if volume <= 0:
-                return
-            sound_surface = sound.load()
-            sound_surface.set_volume(volume)
-            sound_surface.play(loops=loops)
+            sound_surface: pg.Sound = sound.load()
+            # Don't: allow most sounds (walk sfx, enter/exit riff) to overlap
+            # Do: allow certain sounds (player clicks a bell, etc.) to overlap
+            if sound_surface.get_num_channels() == allowed_overlaps:
+                sound_surface.set_volume(volume)
+                sound_surface.play(loops=loops)
 
     def stop_sound(self, sound: Sounds | None):
         if sound is not None:
