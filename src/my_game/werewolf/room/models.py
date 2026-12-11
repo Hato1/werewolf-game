@@ -500,8 +500,6 @@ class Character:
             if keep_in_bounds:
                 self.movement_controller.clamp_to_screen_bounds()
                 SoundPlayer.play_sound(room.walk_sound)
-        elif not self.walking:
-            SoundPlayer.stop_sound(room.walk_sound)
 
         self.frame_time += dt
         while self.frame_time >= self.FRAME_DURATION:
@@ -673,6 +671,9 @@ class Player(Character):
             if on_arrive is not None:
                 on_arrive()
 
+        if not self.walking:
+            SoundPlayer.stop_sound(room.walk_sound)
+
 
 @dataclass
 class Region:
@@ -792,7 +793,7 @@ class Room:
     walkable_areas: list[Polygon] = field(default_factory=list)
     player_variant: PlayerVariant = "default"
     music: Sounds | None = None
-    walk_sound: Sounds | None = None
+    walk_sound: Sounds = Sounds.SFX_WALK_INDOORS
 
     @classmethod
     def from_room_data(cls, data: RoomData, *, overwrite=False) -> Self:
