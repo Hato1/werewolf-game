@@ -13,6 +13,7 @@ from my_game.core.input_manager import InputState
 from my_game.core.logger import get_logger
 from my_game.core.renderer import Renderer
 from my_game.werewolf.assets import Images, Sounds
+from my_game.werewolf.controllers.sound import SoundPlayer
 from my_game.werewolf.inputs import Action
 from my_game.werewolf.interactions.definitions import InteractionData, WalkDirection
 from my_game.werewolf.room.geometry import Point, Polygon, point_in_polygon
@@ -498,6 +499,7 @@ class Character:
             # Clamp the unrounded feet point so slow diagonal movement is not lost to rounding.
             if keep_in_bounds:
                 self.movement_controller.clamp_to_screen_bounds()
+                SoundPlayer.play_sound(room.walk_sound)
 
         self.frame_time += dt
         while self.frame_time >= self.FRAME_DURATION:
@@ -669,6 +671,9 @@ class Player(Character):
             if on_arrive is not None:
                 on_arrive()
 
+        if not self.walking:
+            SoundPlayer.stop_sound(room.walk_sound)
+
 
 @dataclass
 class Region:
@@ -788,6 +793,7 @@ class Room:
     walkable_areas: list[Polygon] = field(default_factory=list)
     player_variant: PlayerVariant = "default"
     music: Sounds | None = None
+    walk_sound: Sounds = Sounds.SFX_WALK_INDOORS
 
     @classmethod
     def from_room_data(cls, data: RoomData, *, overwrite=False) -> Self:
@@ -803,6 +809,7 @@ class Room:
             walkable_areas=list(data.walkable_areas),
             player_variant=data.player_variant,
             music=data.music,
+            walk_sound=data.walk_sound,
         )
         cls.registry[data] = room
         return room
@@ -886,3 +893,10 @@ class Room:
         # clear light data
         if renderer.gl_renderer is not None:
             renderer.gl_renderer.reset_lit_to_defaults()
+        # clear sound data
+        self.cleanup_previous_audio()
+
+    def cleanup_previous_audio(self):
+        """Stop any lingering audio from the previous room/state."""
+        # stop player walk sfx
+        SoundPlayer.stop_sound(self.walk_sound)

@@ -114,3 +114,4 @@ class RoomData:
     walkable_areas: tuple[Polygon, ...] = field(default_factory=tuple)
     player_variant: PlayerVariant = "default"
     music: Sounds | None = None
+    walk_sound: Sounds = Sounds.SFX_WALK_INDOORS

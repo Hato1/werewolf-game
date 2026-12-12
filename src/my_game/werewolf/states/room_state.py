@@ -288,8 +288,6 @@ class RoomState(State[WerewolfState, WerewolfTransitionData]):
     def enter_dialogue_state(
         self, dialogue: DialogueFile, dialogue_entry_point: str | None, *, fade_in: int | None = None
     ) -> None:
-        """Enter a dialogue state with the given dialogue."""
-
         # Add to transition data here.
         self.transition_data.dialogue = dialogue
         self.transition_data.dialogue_entry_point = dialogue_entry_point

@@ -4,8 +4,11 @@ import sys
 import pygame as pg
 
 from my_game.constants import DEFAULT_MIXER_BUFFER, EMSCRIPTEN_MIXER_BUFFER
+from my_game.core.logger import get_logger
 from my_game.werewolf.assets import Sounds
 from my_game.werewolf.settings import Settings
+
+logger = get_logger(__name__)
 
 
 def mixer_init_kwargs(platform: str) -> dict[str, int]:
@@ -32,14 +35,23 @@ class _SoundPlayer:
             if sound.name.startswith("MUSIC"):
                 sound.load()
 
-    def play_sound(self, sound: Sounds, *, volume: float = 1, loops: int = 0) -> None:
+    def play_sound(self, sound: Sounds, *, volume: float = 1, loops: int = 0, allowed_overlaps: int = 0) -> None:
         volume = self.sound_effects_volume * max(0.0, min(1.0, volume))
         if volume <= 0:
             return
 
-        sound_surface = sound.load()
-        sound_surface.set_volume(volume)
-        sound_surface.play(loops=loops)
+        if sound is not None:
+            sound_surface: pg.Sound = sound.load()
+            # Don't: allow most sounds (walk sfx, enter/exit riff) to overlap
+            # Do: allow certain sounds (player clicks a bell, etc.) to overlap
+            if sound_surface.get_num_channels() <= allowed_overlaps:
+                sound_surface.set_volume(volume)
+                sound_surface.play(loops=loops)
+
+    def stop_sound(self, sound: Sounds | None):
+        if sound is not None:
+            cur_sound = sound.load()
+            cur_sound.stop()
 
     def play_dialogue_sound(self, sound: Sounds, length: int) -> None:
         dialogue_cadence = 15
