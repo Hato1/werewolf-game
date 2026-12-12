@@ -643,7 +643,7 @@ WOODS = RoomData(
         ),
         PropData(
             id="branch pile",
-            description="A suspicius pile of branches",
+            description="A suspicius pile of branches, hiding something?",
             image=Images.BRANCHES1,
             normal_image=Images.BRANCHES1_NORMAL,
             position=(135, 151),
@@ -807,7 +807,7 @@ WOODS = RoomData(
         RegionData(
             id="unwalkable",
             description="Room bounds outside the walkable area",
-            polygon=((0, 0), (0, 160), (480, 160), (480, 0)),
+            polygon=((0, 0), (-1, 168), (480, 165), (480, 0)),
             draw_order=0,
             clickable=False,
             interactions=(),
